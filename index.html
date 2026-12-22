@@ -847,7 +847,7 @@ window.sell = (id, qty) => {
       showFeed(id,'sale',qty);
       if(!p.ondemand) await updateDoc(doc(db,'parts',id),{stock:p.stock-qty});
       await addDoc(collection(db,'history'),{
-        type:'sale', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy,
+        type:'sale', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy, left:p.ondemand?null:p.stock-qty,
         user: userName
       });
     }
@@ -865,7 +865,7 @@ window.restock = (id, qty) => {
       showFeed(id,'restock',qty);
       await updateDoc(doc(db,'parts',id),{stock:p.stock+qty});
       await addDoc(collection(db,'history'),{
-        type:'in', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy,
+        type:'in', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy, left:p.ondemand?null:p.stock+qty,
         user: userName
       });
     }
@@ -880,7 +880,7 @@ window.setStock = async (id, val) => {
   await updateDoc(doc(db,'parts',id),{stock:v});
   await addDoc(collection(db,'history'),{
     type:diff<0?'sale':'in', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'',
-    qty:Math.abs(diff), price:p.buy, user:userName
+    qty:Math.abs(diff), price:p.buy, left:p.ondemand?null:v, user:userName
   });
 };
 
@@ -1086,6 +1086,19 @@ window.renderInv = renderInv;
 
 let histLimit=30, histSig='';
 window.addEventListener('resize',()=>{});
+// 거래 직후 재고: 저장된 값(left)이 있으면 그대로, 없으면 현재 재고에서 거꾸로 계산
+const stockAfter = () => {
+  const bal={}, out={}; parts.forEach(p=>{bal[p._id]=p.ondemand?null:p.stock;});
+  hist.forEach(h=>{
+    if(!(h.pid in bal)) return;
+    if(bal[h.pid]===null){ out[h._id]='주문형'; return; }
+    const v=Number.isFinite(h.left)?h.left:bal[h.pid];
+    if(v>=0) out[h._id]=v;
+    bal[h.pid]=v-(h.type==='sale'?-h.qty:h.qty);
+  });
+  return out;
+};
+
 const renderHist = () => {
   const ht=document.getElementById('h-type').value;
   const hm=document.getElementById('h-mon').value;
@@ -1102,6 +1115,8 @@ const renderHist = () => {
   if(sumEl) sumEl.innerHTML=`<div class="st-hero"><div><div class="st-hero-l">${hm?hm.replace('-','년 ')+'월':'전체 기간'} 판매 <small style="opacity:.7;font-size:11px">조건에 맞는 내역 기준</small></div><div class="st-hero-n">${sq}<small>개</small></div><div class="st-hero-s"><span>판매 원가 <b>${stWon(sa)}</b></span><span>판매 <b>${sale.length}건</b></span></div></div>
     <div class="st-hero-r"><div class="st-kpi"><span>입고</span><b>${iq}개</b></div><div class="st-kpi"><span>전체 내역</span><b>${list.length}건</b></div></div></div>`;
   const shown=list.slice(0,histLimit);
+  const after=stockAfter();
+  const leftTag=h=>{const v=after[h._id]; return v===undefined?'':`<div style="font-size:11px;font-weight:500;margin-top:2px;color:${v==='주문형'?'#98a4b8':v<=2?'#c0392b':'#51607a'}">${v==='주문형'?v:'재고 '+v+'개'}</div>`;};
   const byDay={}; shown.forEach(h=>{(byDay[h.date]=byDay[h.date]||[]).push(h);});
   const wd=['일','월','화','수','목','금','토'];
   document.getElementById('hist-list').innerHTML=shown.length?Object.keys(byDay).map(day=>{
@@ -1119,7 +1134,7 @@ const renderHist = () => {
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-        <div style="font-weight:700;white-space:nowrap;color:${h.type==='sale'?'#0b3d91':'#168a58'}">${h.type==='sale'?'−':'+'}${h.qty}개</div>
+        <div style="font-weight:700;white-space:nowrap;text-align:right;color:${h.type==='sale'?'#0b3d91':'#168a58'}">${h.type==='sale'?'−':'+'}${h.qty}개${leftTag(h)}</div>
         <button onclick="deleteHist('${h._id}')" style="font-size:11px;color:#aaa;background:none;border:none;cursor:pointer;padding:6px;white-space:nowrap">삭제</button>
       </div>
     </div>`;}).join('');}).join('')+(list.length>histLimit?`<button class="btn" style="width:100%;margin-top:12px;padding:12px" onclick="histLimit+=30;renderHist()">더 보기 (${list.length-histLimit}건 남음)</button>`:''):'<div class="empty">내역 없음</div>';
