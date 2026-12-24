@@ -481,8 +481,8 @@ body>div[style*="rgba(0,0,0,.85)" i] img{border-radius:16px!important}
   <h1>재고 관리</h1>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <button class="notif-btn" id="notif-btn" onclick="requestNotif()">🔔 알림 허용</button>
-    <div class="user-badge">
-      <span id="user-name-badge">대표</span>
+    <div class="user-badge" onclick="userBadgeClick()" role="button" tabindex="0" style="cursor:pointer">
+      <span id="user-name-badge">로그인</span>
     </div>
     <div class="sync-badge" id="sync-status">
       <div class="spinner" style="width:12px;height:12px;border-width:1.5px"></div> 연결 중...
@@ -618,6 +618,23 @@ body>div[style*="rgba(0,0,0,.85)" i] img{border-radius:16px!important}
 </div>
 </div>
 
+<!-- 로그인 (닫을 수 있음. 한 번 로그인하면 이 기기에 유지) -->
+<div class="overlay" id="login-wrap" style="z-index:300">
+<div class="modal" style="width:380px">
+  <div class="modal-hd">재고 관리 로그인</div>
+  <div class="mform">
+    <div id="login-msg" style="font-size:13px;line-height:1.6;color:#667085;white-space:pre-line">한 번 로그인하면 이 기기에서는 계속 유지돼요.</div>
+    <div class="fg"><label>이메일</label><input type="email" id="login-email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+    <div class="fg"><label>비밀번호</label><input type="password" id="login-pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="login-err" style="display:none;font-size:13px;color:#c0392b"></div>
+  </div>
+  <div class="modal-ft">
+    <button class="btn" onclick="closeLogin()">닫기</button>
+    <button class="btn btn-p" id="login-btn" onclick="doLogin()">로그인</button>
+  </div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -625,10 +642,10 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/fireba
 import {
   getFirestore, collection, doc,
   onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc,
-  serverTimestamp, query, orderBy
+  serverTimestamp, query, orderBy, runTransaction
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import {
-  getAuth, onAuthStateChanged
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import {
   getStorage, ref, uploadBytes, getDownloadURL, deleteObject
@@ -679,6 +696,7 @@ const badgeSt = s => {
 // 사진 미리보기
 let currentPhotoFile = null;
 let currentPhotoURL = null;
+let editStock0 = null; // 수정창을 열 때의 재고 (그 사이 바뀐 재고를 덮어쓰지 않기 위해)
 
 window.previewPhoto = el => {
   const file = el.files[0]; if(!file) return;
@@ -718,10 +736,69 @@ const setSyncStatus = ok => {
     : '<span style="color:#c0392b">⚠ 연결 오류</span>';
 };
 
-// 로그인 불필요. 기존 기기의 처리자 이름만 읽으며 앱 시작을 기다리게 하지 않는다.
+// 로그인: 규칙을 잠그기 전에는 로그인 없이도 그대로 쓸 수 있다.
+// 로그인하면 처리자가 계정 이름(대표/과장)으로 기록되고, 한 번 로그인하면 이 기기에 유지된다.
+const ALLOWED_EMAILS = Object.keys(USER_NAMES);
+let listenFailed = false;
+const userLabel = () => currentUser ? (USER_NAMES[(currentUser.email||'').toLowerCase()] || currentUser.email || '대표') : '대표';
+const isDenied = e => /permission|unauthenticated/i.test(String((e&&(e.code||e.message))||''));
+const renderUserBadge = () => {
+  const el=document.getElementById('user-name-badge'); if(!el) return;
+  el.textContent = currentUser ? (userLabel()+' · '+(currentUser.email||'')) : '로그인';
+  el.title = currentUser ? '눌러서 로그아웃' : '눌러서 로그인';
+};
+window.openLogin = msg => {
+  document.getElementById('login-msg').textContent = msg || '한 번 로그인하면 이 기기에서는 계속 유지돼요.';
+  document.getElementById('login-err').style.display='none';
+  document.getElementById('login-wrap').classList.add('open');
+};
+window.closeLogin = () => {
+  document.getElementById('login-pw').value='';
+  document.getElementById('login-wrap').classList.remove('open');
+};
+window.doLogin = async () => {
+  const email=document.getElementById('login-email').value.trim().toLowerCase(), pw=document.getElementById('login-pw').value;
+  const err=document.getElementById('login-err'), btn=document.getElementById('login-btn');
+  const say=t=>{err.textContent=t;err.style.display='block';};
+  err.style.display='none';
+  if(!email||!pw){ say('이메일과 비밀번호를 입력해 주세요.'); return; }
+  if(!ALLOWED_EMAILS.includes(email)){ say('대표 또는 문과장 계정으로 로그인해 주세요.'); return; }
+  btn.disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth,email,pw);
+    closeLogin(); showToast('로그인했어요');
+  }catch(e){
+    const c=String((e&&e.code)||'');
+    say(c.includes('network')?'인터넷 연결을 확인해 주세요.':c.includes('too-many-requests')?'잠시 후 다시 시도해 주세요.':'이메일 또는 비밀번호가 맞지 않아요.');
+  }finally{ btn.disabled=false; }
+};
+window.userBadgeClick = () => {
+  if(!currentUser){ openLogin(); return; }
+  showConfirm('로그아웃','이 기기에서 로그아웃할까요?\n\n'+(currentUser.email||''),'로그아웃', async()=>{
+    try{ await signOut(auth); showToast('로그아웃했어요'); }
+    catch(e){ showToast('로그아웃하지 못했어요. 잠시 후 다시 해 주세요.'); }
+  });
+};
+// 권한(로그인) 오류면 안내하고 true, 다른 오류면 false
+let deniedWarned = false;
+const authErr = (e, msg, quiet) => {
+  if(!isDenied(e)) return false;
+  if(!currentUser){ openLogin(msg); return true; }
+  if(quiet && deniedWarned) return true;
+  deniedWarned = true;
+  alert('이 계정('+(currentUser.email||'')+')은 사용 권한이 없어요.\n대표 또는 문과장 계정으로 다시 로그인해 주세요.');
+  return true;
+};
+let authInit = false;
 onAuthStateChanged(auth, user => {
+  const first = !authInit; authInit = true;
+  const changed = (currentUser&&currentUser.uid)!==(user&&user.uid);
   currentUser = user || null;
-  document.getElementById('user-name-badge').textContent = user ? (USER_NAMES[user.email] || user.email) : '대표';
+  deniedWarned = false;
+  renderUserBadge();
+  if(user) closeLogin();
+  // 로그인·로그아웃으로 계정이 바뀌었거나 연결이 끊겨 있었으면 다시 연결한다
+  if(listenersStarted && (listenFailed || (!first && changed))) startListeners();
 }, error => console.warn('처리자 정보 확인 생략:',error.code));
 
 // ── 푸시 알림 ──
@@ -763,13 +840,19 @@ const checkAndNotify = () => {
 };
 
 // ── Firestore 리스너 ──
-let unsubParts=null, unsubHist=null;
+let unsubParts=null, unsubHist=null, listenersStarted=false;
 async function startListeners(){
   if(unsubParts) unsubParts();
   if(unsubHist)  unsubHist();
+  listenersStarted = true; listenFailed = false;
 
   // 즐겨찾기는 백그라운드로 로드
   loadFavs();
+
+  const onErr = err => {
+    console.error(err); listenFailed = true; setSyncStatus(false);
+    authErr(err, '재고를 보려면 로그인해 주세요.', true);
+  };
 
   // 실시간 리스너
   unsubParts = onSnapshot(
@@ -784,7 +867,7 @@ async function startListeners(){
       const activeTab = document.querySelector('.tab.on')?.textContent?.trim();
       if(activeTab==='통계') renderDash();
     },
-    err => { console.error(err); setSyncStatus(false); }
+    onErr
   );
 
   unsubHist = onSnapshot(
@@ -799,7 +882,8 @@ async function startListeners(){
       const activeTab = document.querySelector('.tab.on')?.textContent?.trim();
       if(activeTab==='거래 내역') renderHist();
       if(activeTab==='통계') renderDash();
-    }
+    },
+    onErr
   );
 }
 
@@ -835,39 +919,67 @@ const showFeed = (id, type, qty) => {
 };
 
 // ── 판매 / 입고 ──
+// 재고는 서버에 있는 현재 수량을 기준으로 계산하고, 재고와 거래 기록을 한 번에(둘 다 되거나 둘 다 안 되게) 저장한다.
+// 두 기기에서 동시에 처리해도 수량이 어긋나지 않는다.
+const appErr = (code, extra) => Object.assign(new Error(code), {code}, extra||{});
+const stockBusy = new Set();
+const changeStock = (id, mode, n) => {
+  const pref = doc(db,'parts',id), href = doc(collection(db,'history'));
+  const userName = userLabel();
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(pref);
+    if(!snap.exists()) throw appErr('app/gone');
+    const p = snap.data(), cur = Number(p.stock)||0, od = !!p.ondemand;
+    let type, qty, next;
+    if(mode==='sale'){ type='sale'; qty=n; if(!od && cur<qty) throw appErr('app/short',{cur}); next = od ? cur : cur-qty; }
+    else if(mode==='in'){ type='in'; qty=n; next = cur+qty; }
+    else { next = n; if(next===cur) return {same:true, next}; type = next<cur ? 'sale' : 'in'; qty = Math.abs(next-cur); }
+    if(next!==cur) tx.update(pref,{stock:next});
+    tx.set(href,{
+      type, date:today(), ts:serverTimestamp(), pid:id, pname:p.name||'', pspec:p.spec||'', qty, price:p.buy??0, left:od?null:next,
+      user:userName
+    });
+    return {type, qty, next};
+  });
+};
+const stockFailed = e => {
+  const c = String((e&&e.code)||'');
+  if(c==='app/short'){ showToast('재고 부족! (지금 '+e.cur+'개)'); return; }
+  if(c==='app/gone'){ showToast('삭제된 부품이에요'); return; }
+  console.error(e);
+  if(authErr(e,'저장하려면 로그인해 주세요.\n로그인한 뒤 다시 눌러 주세요.')) return;
+  alert('저장하지 못했어요.\n인터넷 연결을 확인하고 다시 눌러 주세요.\n(재고와 거래 내역은 바뀌지 않았어요)');
+};
+const runStock = async (id, mode, n) => {
+  if(stockBusy.has(id)){ showToast('처리 중이에요'); return null; }
+  stockBusy.add(id);
+  try{ return await changeStock(id, mode, n); }
+  catch(e){ stockFailed(e); renderQuick(); return null; }
+  finally{ stockBusy.delete(id); }
+};
+
 window.sell = (id, qty) => {
   const p = parts.find(x=>x._id===id); if(!p) return;
-  const userName = USER_NAMES[currentUser?.email] || currentUser?.email || '대표';
   showConfirm(
     '판매 확인',
-    `${p.name} ${qty}개를 판매 처리할까요?\n\n처리자: ${userName}`,
+    `${p.name} ${qty}개를 판매 처리할까요?\n\n처리자: ${userLabel()}`,
     '판매',
     async () => {
-      if(!p.ondemand && p.stock < qty){ showToast('재고 부족!'); return; }
-      showFeed(id,'sale',qty);
-      if(!p.ondemand) await updateDoc(doc(db,'parts',id),{stock:p.stock-qty});
-      await addDoc(collection(db,'history'),{
-        type:'sale', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy, left:p.ondemand?null:p.stock-qty,
-        user: userName
-      });
+      const r = await runStock(id,'sale',qty);
+      if(r) showFeed(id,'sale',qty);
     }
   );
 };
 
 window.restock = (id, qty) => {
   const p = parts.find(x=>x._id===id); if(!p) return;
-  const userName = USER_NAMES[currentUser?.email] || currentUser?.email || '대표';
   showConfirm(
     '입고 확인',
-    `${p.name} ${qty}개를 입고 처리할까요?\n\n처리자: ${userName}`,
+    `${p.name} ${qty}개를 입고 처리할까요?\n\n처리자: ${userLabel()}`,
     '입고',
     async () => {
-      showFeed(id,'restock',qty);
-      await updateDoc(doc(db,'parts',id),{stock:p.stock+qty});
-      await addDoc(collection(db,'history'),{
-        type:'in', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'', qty, price:p.buy, left:p.ondemand?null:p.stock+qty,
-        user: userName
-      });
+      const r = await runStock(id,'in',qty);
+      if(r) showFeed(id,'restock',qty);
     }
   );
 };
@@ -875,13 +987,8 @@ window.restock = (id, qty) => {
 window.setStock = async (id, val) => {
   const p=parts.find(x=>x._id===id); if(!p) return;
   const v=Math.max(0,parseInt(val)||0);
-  const diff=v-p.stock; if(diff===0) return;
-  const userName = USER_NAMES[currentUser?.email] || currentUser?.email || '대표';
-  await updateDoc(doc(db,'parts',id),{stock:v});
-  await addDoc(collection(db,'history'),{
-    type:diff<0?'sale':'in', date:today(), ts:serverTimestamp(), pid:id, pname:p.name, pspec:p.spec||'',
-    qty:Math.abs(diff), price:p.buy, left:p.ondemand?null:v, user:userName
-  });
+  if(v===p.stock) return;
+  await runStock(id,'set',v);
 };
 
 // ── 전체 내역 삭제 ──
@@ -913,7 +1020,7 @@ const loadFavs = async () => {
 
 const saveFavs = async () => {
   try { await setDoc(FAV_DOC(), {ids: favorites}); }
-  catch(e){ console.error(e); }
+  catch(e){ console.error(e); if(!authErr(e,'저장하려면 로그인해 주세요.')) showToast('즐겨찾기를 저장하지 못했어요'); }
 };
 
 window.toggleFav = async id => {
@@ -1249,7 +1356,7 @@ window.goTab = (id, btn) => {
 
 window.openAdd = () => {
   document.getElementById('m-title').textContent='부품 추가';
-  document.getElementById('m-id').value='';
+  document.getElementById('m-id').value=''; editStock0=null;
   ['m-name','m-spec'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('m-stock').value=0;
   document.getElementById('m-min').value=0;
@@ -1268,7 +1375,7 @@ window.openEdit = id => {
   document.getElementById('m-id').value=id;
   document.getElementById('m-name').value=p.name;
   document.getElementById('m-spec').value=p.spec||'';
-  document.getElementById('m-stock').value=p.stock;
+  document.getElementById('m-stock').value=p.stock; editStock0=p.stock;
   document.getElementById('m-min').value=p.min;
   document.getElementById('m-buy').value=p.buy.toLocaleString();
   document.getElementById('m-ondemand').checked=p.ondemand||false;
@@ -1361,33 +1468,63 @@ window.savePart = async (force) => {
       const storageRef = ref(storage, `parts/${Date.now()}_${currentPhotoFile.name}`);
       await uploadBytes(storageRef, currentPhotoFile);
       d.photoURL = await getDownloadURL(storageRef);
+      currentPhotoURL = d.photoURL; currentPhotoFile = null; // 다시 저장할 때 사진을 또 올리지 않게
     } else if(currentPhotoURL){
       d.photoURL = currentPhotoURL;
     } else {
       d.photoURL = null;
     }
-    if(id){ await updateDoc(doc(db,'parts',id),d); showToast('수정 완료!'); }
+    if(id){
+      if(d.stock===editStock0){
+        // 재고 칸을 고치지 않았으면 재고는 저장하지 않는다 (수정창을 연 사이 다른 기기에서 바뀐 재고를 덮어쓰지 않게)
+        delete d.stock;
+        await updateDoc(doc(db,'parts',id),d);
+      }else{
+        // 재고 칸을 고쳤으면, 수정창을 연 뒤로 서버 재고가 그대로일 때만 저장한다
+        const pref=doc(db,'parts',id);
+        await runTransaction(db, async tx=>{
+          const snap=await tx.get(pref);
+          if(!snap.exists()) throw appErr('app/gone');
+          const cur=Number(snap.data().stock)||0;
+          if(cur!==editStock0) throw appErr('app/changed',{cur});
+          tx.update(pref,d);
+        });
+      }
+      showToast('수정 완료!');
+    }
     else { d.createdAt=serverTimestamp(); await addDoc(collection(db,'parts'),d); showToast('부품 추가 완료!'); }
     closeModal();
-  }catch(e){alert('오류: '+e.message);}
+  }catch(e){
+    const c=String((e&&e.code)||'');
+    if(c==='app/changed'){
+      document.getElementById('m-stock').value=e.cur; editStock0=e.cur;
+      alert('수정창을 연 사이에 재고가 '+e.cur+'개로 바뀌었어요.\n재고 칸을 '+e.cur+'개로 맞춰 두었어요. 확인하고 다시 저장해 주세요.');
+    }
+    else if(c==='app/gone'){ alert('이미 삭제된 부품이에요.'); closeModal(); }
+    else if(!authErr(e,'저장하려면 로그인해 주세요.\n로그인한 뒤 저장을 다시 눌러 주세요. 입력한 내용은 그대로 있어요.')) alert('오류: '+e.message);
+  }
   btn.disabled=false; btn.textContent='저장';
 };
 
 window.deleteHist = id => {
   showConfirm('내역 삭제','이 거래 내역을 삭제할까요?','삭제', async()=>{
-    await deleteDoc(doc(db,'history',id));
-    showToast('내역 삭제 완료');
+    try{
+      await deleteDoc(doc(db,'history',id));
+      showToast('내역 삭제 완료');
+    }catch(e){ console.error(e); if(!authErr(e,'삭제하려면 로그인해 주세요.')) alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
   });
 };
 
 window.delPart = id => {
   showConfirm('부품 삭제','이 부품을 삭제할까요?','삭제', async()=>{
-    await deleteDoc(doc(db,'parts',id));
-    showToast('삭제 완료');
+    try{
+      await deleteDoc(doc(db,'parts',id));
+      showToast('삭제 완료');
+    }catch(e){ console.error(e); if(!authErr(e,'삭제하려면 로그인해 주세요.')) alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
   });
 };
 
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); confirmCancel(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); confirmCancel(); closeLogin(); } });
 
 // 서비스워커 등록
 if('serviceWorker' in navigator){
