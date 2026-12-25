@@ -11,6 +11,12 @@
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 당겨서 새로고침(2026-12-25): 브라우저 자체 새로고침·튕김과 겹치지 않게 한다 */
+html,body{overscroll-behavior-y:contain}
+#ptr{height:0;overflow:hidden;background:#12304f;color:#fff;display:flex;align-items:flex-end;justify-content:center;transition:height .2s ease-out}#ptr.mv{transition:none}
+#ptr div{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;height:76px;font-size:24px;line-height:1.2;white-space:nowrap}#ptrt{padding-top:4px}
+#ptri{flex:none;width:18px;height:18px;border:solid #ffd43b;border-width:0 5px 5px 0;transform:translateY(-5px) rotate(45deg);transition:transform .15s}#ptr.rdy #ptri{transform:translateY(5px) rotate(225deg)}
+#ptr.go #ptri{width:28px;height:28px;border:5px solid rgba(255,255,255,.3);border-top-color:#ffd43b;border-radius:50%;transform:none;transition:none;animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
 body{font-family:GS,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#eef0f3;color:#111827;word-break:keep-all;overflow-wrap:anywhere;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 button,input{font-family:inherit}[hidden]{display:none!important}
 header{position:sticky;top:0;z-index:5;background:#12304f;color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
@@ -56,6 +62,7 @@ footer{font-size:17px;line-height:1.55;color:#4b5563;padding:6px 16px 4px}
 <div id="gate"><div class="in"><h1>매물앱</h1><p id="gmsg">불러오는 중입니다.</p><button class="btn" id="gre" type="button" hidden>다시 열기</button></div></div>
 <header><div class="top"><h1>매물앱</h1><span id="sum"></span><button id="upd" type="button">새로 받기</button></div>
 <div id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="매물 검색" placeholder="기계 이름 검색"><button id="qx" type="button">지우기</button></div></header>
+<div id="ptr" aria-hidden="true"><div><i id="ptri"></i><span id="ptrt">당겨서 새로고침</span></div></div>
 <div id="warn" hidden></div>
 <main><div id="instmain"></div>
 <div id="chips" aria-label="자주 찾는 기계"></div>
@@ -82,15 +89,18 @@ window.__bootT=setTimeout(function(){if(window.__up)return;document.getElementBy
 (async()=>{
 // 자료: 사장님 맥이 암호화해 올리는 파일(publish.mjs). 열쇠는 이 주소 뒤(#k=)에만 있고 이 파일에는 없다.
 const RAW='https://raw.githubusercontent.com/psk5147-bot/parts-inventory/deals-data/deals.bin',LS='maemulKey';
+// 손으로 새로 받을 때 함께 쓰는 주소. RAW는 깃허브가 5분쯤 옛 파일을 주기도 해서, 같은 파일을 깃허브 API로도 받는다(공개 저장소라 로그인·토큰 없음, 한 인터넷 주소에서 1시간 60번까지).
+const API='https://api.github.com/repos/psk5147-bot/parts-inventory/contents/deals.bin?ref=deals-data';
 const N={daum:'모여라',joongna:'중고나라',daangn:'당근',naver186:'벼룩 범용',naver185:'벼룩 CNC'},DAY=864e5,NEW=3*DAY,CH=['선반','밀링','머시닝','CNC','연마','보링'];
 const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),md=t=>{const d=new Date(t);return d.getMonth()+1+'월 '+d.getDate()+'일'},same=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const hk=t=>{const d=new Date(t);return(same(t,Date.now())?'':md(t)+' ')+d.getHours()+'시 '+String(d.getMinutes()).padStart(2,'0')+'분'};
 const dh=(t,dateOnly)=>{const n=Date.now();return(same(t,n)?'오늘':same(t,n-DAY)?'어제':md(t))+(dateOnly?'':' '+hm(t))};
 const T0=x=>x.t0===undefined?(x.bumped&&x.src==='joongna'?null:x.ts):x.t0,T1=x=>x.t1||x.ts;
 const when=x=>{const a=T0(x);return a==null?'끌올 '+dh(T1(x)):dh(a,x.dateOnly)};
 // 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
 const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';const link=(a,u)=>{if(web(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}};
-let D=null,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,tT=0;
+let D=null,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,tT=0,apiOff=0,job=null,jobM=false;
 const toast=m=>{clearTimeout(tT);$('toast').textContent=m;$('toast').hidden=false;tT=setTimeout(()=>$('toast').hidden=true,3200)};
 const gate=(m,re)=>{window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=false;$('gmsg').textContent=m;$('gre').hidden=!re;$('gre').onclick=()=>location.reload()};
 
@@ -125,7 +135,7 @@ function draw(force){const n=Date.now(),W=[];
  const ts=terms(),key=ts.join(' ')+(comp?'~':'');if(!force&&D.at===last&&key===lastQ&&n-drawn<10*6e4)return;
  const moved=key.replace('~','')!==lastQ.replace('~','');last=D.at;drawn=n;lastQ=key;const L=$('list');
  const fr=items.filter(x=>{const a=T0(x);return a!=null&&n-a<NEW}).sort((a,b)=>T0(b)-T0(a)),ol=items.filter(x=>!fr.includes(x)).sort((a,b)=>T1(b)-T1(a));
- $('foot').textContent='모여라·중고나라·당근 글을 모은 것입니다(당근은 일부만). 15분마다 새로 모으고, 휴대폰에는 5분쯤 늦게 보일 수 있습니다. 팔린 글·삽니다·부품 글은 뺐습니다.';
+ $('foot').textContent='모여라·중고나라·당근 글을 모은 것입니다(당근은 일부만). 15분마다 새로 모으고, 휴대폰에는 5분쯤 늦게 보일 수 있습니다. 맨 위에서 화면을 아래로 당기면 바로 새로 받습니다. 팔린 글·삽니다·부품 글은 뺐습니다.';
  if(ts.length){const ok=[...fr,...ol].filter(x=>hit(x,ts)),h=E('h2','',`"${Q.trim()}" 찾은 글 ${ok.length}건`);h.append(E('small','',ok.length?'글을 누르면 원문이 열립니다':'다른 낱말로 찾아 보거나 "지우기"를 눌러 주세요'));
   const c=E('a','cafe',`벼룩시장에서 "${Q.trim()}" 찾기`);link(c,'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q='+encodeURIComponent(Q.trim())+'&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
   L.replaceChildren(h,...ok.map(x=>row(x,n)),c);$('nv').hidden=true;if(moved)scrollTo(0,0);return}
@@ -134,21 +144,50 @@ function draw(force){const n=Date.now(),W=[];
  const kids=[h1,...fr.map(x=>row(x,n))];if(!fr.length)kids.push(E('div','card','최근 3일 안에 새로 올라온 글이 없습니다.'));kids.push(h2,...ol.map(x=>row(x,n)));
  L.replaceChildren(...kids);if(moved)scrollTo(0,0)}
 
-async function pull(manual){if(busy)return;busy=true;lastPull=Date.now();if(manual||!D)draw();let wrong=false;
- try{const r=await fetch(RAW,{cache:'no-cache'});if(!r.ok)throw Error('자료 '+r.status);
-  const b=new Uint8Array(await r.arrayBuffer());if(b.length<32||b[0]!==72||b[1]!==68||b[2]!==49)throw Error('자료 형식이 다름');
-  let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(3,15),additionalData:b.subarray(0,3)},KEY,b.subarray(15))}catch{wrong=true;throw Error('열쇠')}
-  const d=JSON.parse(new TextDecoder().decode(pt));if(!d||!Array.isArray(d.items))throw Error('자료 내용이 다름');
-  const changed=!D||D.at!==d.at;D=d;netFail=0;keep();window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=true;if(manual)toast(changed?'새 자료를 받았습니다':'새로 올라온 것이 없습니다')}
- catch(e){if(wrong&&!D){busy=false;if(!fromUrl){try{localStorage.removeItem(LS)}catch{}}gate('주소의 열쇠가 맞지 않습니다. 주소가 바뀌었을 수 있으니 형록이에게 새 주소를 받아 주세요.');return}
+// 파일 받기. 자동 갱신은 평소 주소(RAW)만 쓴다. 손으로 새로 받을 때(당기기·노란 버튼)는 API와 RAW를 함께 받아 더 새것을 쓴다(둘의 깃허브 캐시가 따로다: API 1분쯤, RAW 5분쯤).
+async function get(u,ms,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(u,h?{cache:'no-cache',signal:c.signal,headers:h}:{cache:'no-cache',signal:c.signal});if(!r.ok)throw Object.assign(Error('자료 '+r.status),{res:r});
+  const b=new Uint8Array(await r.arrayBuffer());if(b.length<32||b[0]!==72||b[1]!==68||b[2]!==49)throw Error('자료 형식이 다름');return b}finally{clearTimeout(t)}}
+function grab(manual){if(!manual)return get(RAW,20000).then(b=>[{b}]);
+ return new Promise((ok,no)=>{const out=[];let left=1,t=0;const fin=()=>{clearTimeout(t);out.length?ok(out):no(Error('자료를 받지 못함'))},step=()=>{if(--left<=0)fin();else if(out.length&&!t)t=setTimeout(fin,3000)}; // 하나가 오면 다른 하나는 3초만 더 기다린다
+  if(Date.now()>apiOff){left=2;get(API,10000,{accept:'application/vnd.github.raw'}).then(b=>{out.push({b,fresh:true})},e=>{const r=e.res;if(r&&(r.status===403||r.status===429)){const n=Date.now(),x=(+r.headers.get('x-ratelimit-reset')||0)*1000;apiOff=x>n&&x<n+36e5?x:n+10*6e4}}).then(step)} // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 RAW만
+  get(RAW,20000).then(b=>{out.push({b})},()=>{}).then(step)})}
+async function pull1(manual){if(busy)return'busy';busy=true;lastPull=Date.now();if(manual||!D)draw();let wrong=false,res='fail';
+ try{let d=null,fresh=false,bad=0;
+  for(const o of await grab(manual)){try{let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.b.subarray(3,15),additionalData:o.b.subarray(0,3)},KEY,o.b.subarray(15))}catch{bad++;continue}
+    const x=JSON.parse(new TextDecoder().decode(pt));if(!x||!Array.isArray(x.items))continue;if(o.fresh)fresh=true;if(!d||x.at>d.at)d=x}catch{}}
+  if(!d){wrong=bad>0;throw Error(wrong?'열쇠':'자료 내용이 다름')}
+  const changed=!D||d.at>D.at;if(!D||d.at>=D.at)D=d; // 깃허브 캐시가 더 옛 자료를 주면 버린다(뒤로 가지 않게)
+  netFail=0;keep();window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=true;res=changed?'new':'same';
+  if(manual)toast(hk(D.at)+(changed?' 매물로 바뀌었습니다':fresh?' 매물이 가장 새것입니다':' 매물 그대로입니다. 새 매물은 5분쯤 늦게 올 수 있습니다'))}
+ catch(e){if(wrong&&!D){busy=false;if(!fromUrl){try{localStorage.removeItem(LS)}catch{}}gate('주소의 열쇠가 맞지 않습니다. 주소가 바뀌었을 수 있으니 형록이에게 새 주소를 받아 주세요.');return res}
   netFail++;if(!D)gate('매물을 받지 못했습니다. 인터넷(와이파이·데이터)을 확인하고 아래 버튼을 눌러 주세요.',true);else if(manual)toast('받지 못했습니다. 인터넷을 확인해 주세요.')}
- finally{busy=false;if(D)draw()}}
+ finally{busy=false;if(D)draw()}return res}
+// 받는 중에 또 부르면 같은 일을 기다린다. 자동으로 받는 중에 손으로 당기면 그게 끝난 뒤 한 번 더(가장 새것으로) 받는다.
+function pull(manual){if(job&&(jobM||!manual))return job;const prev=job;jobM=!!manual;const p=(async()=>{if(prev){try{await prev}catch{}}return pull1(manual)})(),done=()=>{if(job===p){job=null;jobM=false}};job=p;p.then(done,done);return p}
 const find=()=>{Q=$('q').value;$('qx').className=Q?'on':'';chips();draw()};
 $('q').addEventListener('input',e=>{comp=e.isComposing;find()});$('q').addEventListener('compositionend',()=>{comp=false;find()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('q').blur()});
 $('qx').onclick=()=>{$('q').value='';comp=false;find();scrollTo(0,0)};$('upd').onclick=()=>pull(true);
 setInterval(()=>{if(document.hidden)return;if(Date.now()-lastPull>5*6e4-5000)pull();else if(D)draw()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastPull>6e4)pull()});addEventListener('online',()=>pull());addEventListener('pageshow',e=>{if(e.persisted)pull()});
+
+// 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·안내 화면에서는 하지 않는다.
+{const P=$('ptr'),PT=$('ptrt'),TH=76,MX=128,vv=window.visualViewport;let g=null,spin=false,noTap=0;
+ const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0,blocked=()=>!$('gate').hidden||!!(vv&&(vv.scale>1.01||vv.offsetTop>1));
+ const show=(h,c,t)=>{P.className=c;PT.textContent=t;P.style.height=h+'px'},shut=()=>{P.className='';P.style.height='0px'};
+ const drop=()=>{if(g&&g.on&&!g.idle){noTap=Date.now()+400;shut()}g=null};
+ addEventListener('touchstart',e=>{if(g)drop();if(e.touches.length!==1||blocked()||!top())return;const el=e.target;if(el&&el.closest&&el.closest('input,textarea,select,#gate'))return;
+  const t=e.touches[0];g={id:t.identifier,x:t.clientX,y:t.clientY,on:false,idle:spin,h:0}},{passive:true});
+ addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];if(e.touches.length!==1||t.identifier!==g.id){drop();return}
+  const dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(!g.on){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;if(dy<=0||Math.abs(dx)>=dy||!e.cancelable||!top()||blocked()){g=null;return}g.on=true} // 위·옆으로 움직이면 평소 스크롤에 맡긴다
+  if(e.cancelable)e.preventDefault();noTap=Date.now()+400;if(g.idle||spin)return; // 받는 중에 또 당기면 화면만 잡아 둔다
+  g.h=Math.max(0,Math.min(MX,dy*.55));const rdy=g.h>=TH;show(g.h,rdy?'mv rdy':'mv',rdy?'놓으면 새로고침':'당겨서 새로고침')},{passive:false});
+ const go=async()=>{spin=true;show(TH,'go','새 매물 받는 중');try{await Promise.race([pull(true),new Promise(r=>setTimeout(r,40000))])}catch{}spin=false;shut();if(top()||scrollY<300)scrollTo(0,0)};
+ const end=e=>{if(!g)return;for(const t of e.changedTouches)if(t.identifier===g.id){const s=g;g=null;if(!s.on)return;noTap=Date.now()+400;if(s.idle||spin)return;if(e.type==='touchend'&&s.h>=TH)go();else shut();return}};
+ addEventListener('touchend',end);addEventListener('touchcancel',end);
+ addEventListener('click',e=>{if(Date.now()<noTap){e.preventDefault();e.stopPropagation()}},true)} // 당기다 뗀 자리의 글이 눌리지 않게
 
 // 홈 화면에 넣는 법(이미 홈 화면 아이콘으로 열었으면 숨긴다)
 const ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
