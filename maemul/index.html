@@ -35,7 +35,7 @@ a.r{display:block;background:#fff;border-radius:14px;padding:12px 12px 10px;marg
 a.r:active{background:#e6edf5}a.r.new{border-left-color:#e11d48}a.r.ours{background:#e3edf9}a.r.gone .t{color:#4b5563}
 .hd{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:center}
 .ph{width:116px;height:92px;border-radius:10px;background:#dfe3e8;display:grid;place-items:center;font-size:17px;color:#4b5563;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.t{font-size:23px;line-height:1.32;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-top:2px}
+.t{font-size:23px;line-height:1.32;padding-top:2px}
 .n{background:#e11d48;color:#fff;border-radius:6px;padding:3px 8px 0;font-size:17px;margin-right:7px;vertical-align:2px;white-space:nowrap}
 .p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:9px}.p strong{font-size:29px;line-height:1.3;font-weight:400;color:#0f172a}.p strong.q{font-size:23px;color:#4b5563}.p span{font-size:17px;line-height:1.4;color:#374151}
 .m{font-size:19px;line-height:1.45;color:#374151;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:4px}.m b{color:#be123c;font-weight:400}.m i{font-style:normal;color:#1d4ed8}.m .g{color:#92400e}
@@ -80,6 +80,7 @@ const gate=(m,re)=>{window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=
 const pick=s=>{const m=/(?:^|[#?&])k=([A-Za-z0-9_-]{43})(?:=|&|$)/.exec(s||'');return m?m[1]:''};
 let ks=pick(location.hash)||pick(location.search);const fromUrl=!!ks;
 if(!ks){try{ks=pick('k='+(localStorage.getItem(LS)||''))}catch{}}
+addEventListener('hashchange',()=>{if(!D&&pick(location.hash))location.reload()});
 if(!ks){gate('문자로 받은 주소를 눌러서 열어 주세요. 이 주소만으로는 매물을 볼 수 없습니다. 안 되면 형록이에게 알려 주세요.');return}
 try{const raw=Uint8Array.from(atob(ks.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));if(raw.length!==32)throw 0;KEY=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
 catch{gate('주소가 잘못되었습니다. 문자로 받은 주소를 다시 눌러 주세요. 안 되면 형록이에게 알려 주세요.');return}
