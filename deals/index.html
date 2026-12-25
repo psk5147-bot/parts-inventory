@@ -1,0 +1,232 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12304f"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
+<title>새 매물판</title><style>
+/* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
+@font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:GS,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f3f4f6;color:#111827;word-break:keep-all;overflow-wrap:anywhere;min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input{font-family:inherit}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:#12304f;color:#fff;padding:calc(7px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:8px}h1{font-size:18px;line-height:1.2;white-space:nowrap;padding-top:2px}
+#sum{flex:1;min-width:0;font-size:12px;line-height:1.25;color:#cfe0f2;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#upd{flex:none;border:0;border-radius:9px;min-height:38px;padding:5px 10px 3px;font-size:13px;line-height:1.2;color:#fff;background:#1e4a75;white-space:nowrap}#upd.bad{background:#b91c1c}
+#find{display:flex;gap:6px;margin-top:7px}#q{flex:1;min-width:0;height:44px;border:2px solid #fff;border-radius:10px;padding:3px 12px 0;font-size:16px;color:#111827;background:#fff;-webkit-appearance:none;appearance:none}#q::placeholder{color:#5b6472}#q:focus{outline:none;border-color:#ffd43b}
+#q::-webkit-search-cancel-button{display:none}#qx{display:none;border:0;border-radius:10px;padding:3px 14px 0;font-size:15px;background:#ffd43b;color:#3b2a00}#qx.on{display:block}
+#warn{background:#b91c1c;color:#fff;font-size:14px;line-height:1.4;padding:7px 12px 6px}
+main{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))}
+.card{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px;line-height:1.5}
+#inst{border:2px solid #12304f}#inst b{display:block;font-weight:400;font-size:16px;color:#12304f;margin-bottom:3px}#inst .bt{display:flex;gap:8px;margin-top:9px}
+.btn{flex:1;display:block;text-align:center;border:0;border-radius:10px;min-height:46px;padding:14px 8px 10px;font-size:16px;line-height:1.25;background:#1d4ed8;color:#fff;text-decoration:none}.btn.g{background:#e5e7eb;color:#111827}.btn.r{background:#b91c1c}
+#nv{background:#ffd43b;color:#3b2a00;border-radius:12px;padding:8px 9px 9px;margin-bottom:8px}#nv p{font-size:13px;line-height:1.35;margin:0 2px 6px}#nv div{display:flex;gap:8px}
+#nv a{flex:1 1 0;min-width:0;display:block;text-align:center;background:#111827;color:#fff;border-radius:10px;min-height:46px;padding:14px 4px 10px;font-size:16px;line-height:1.25;text-decoration:none}
+#src{display:flex;gap:6px;margin-bottom:6px}.s{flex:1 1 0;min-width:0;border-radius:9px;padding:6px 7px 5px;background:#e4f3e8;color:#14532d;text-decoration:none;font-size:13px;line-height:1.3}.s small{display:block;font-size:11.5px;line-height:1.35}.s.bad{background:#b91c1c;color:#fff}.s.gap{background:#ffe08a;color:#5b3a00}
+a.cafe{display:inline-block;margin:0 2px 10px;padding:12px 14px 9px;border-radius:10px;background:#ffd43b;color:#3b2a00;font-size:15px;line-height:1.3;text-decoration:none}
+h2{font-size:16px;color:#12304f;padding:9px 3px 6px;line-height:1.3}h2 small{display:block;font-size:12px;color:#4b5563;margin-top:1px}
+a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px 8px 6px;margin-bottom:7px;min-height:92px;text-decoration:none;color:inherit;border-left:6px solid transparent}
+a.r:active{background:#eef2f7}a.r.new{border-left-color:#e11d48}a.r.ours{background:#e3edf9}a.r.gone .t{color:#4b5563}
+.ph{width:96px;height:76px;border-radius:8px;background:#dfe3e8;display:grid;place-items:center;font-size:12px;color:#4b5563;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bx{min-width:0}.t{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.n{background:#e11d48;color:#fff;border-radius:5px;padding:2px 6px 0;font-size:12px;margin-right:5px;vertical-align:1px}
+.p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:2px}.p strong{font-size:19px;font-weight:400;color:#0f172a}.p strong.q{font-size:15px;color:#4b5563}.p span{font-size:12px;color:#374151}.p .c{background:#ffe08a;color:#5b3a00;border-radius:5px;padding:2px 6px 0}
+.m{font-size:12.5px;line-height:1.4;color:#4b5563;display:flex;flex-wrap:wrap;align-items:center;gap:1px 7px;margin-top:2px}.m b{color:#be123c;font-weight:400}.m i{font-style:normal;color:#1d4ed8}.m .g{color:#92400e}
+.k{border-radius:5px;padding:2px 6px 0;font-size:11.5px;color:#fff;background:#4b5563;white-space:nowrap}.k.daum{background:#1d4ed8}.k.joongna{background:#15803d}.k.daangn{background:#c2410c}
+details{background:#fff;border-radius:12px;padding:4px 12px;margin-top:10px}summary{font-size:15px;color:#12304f;line-height:1.35;padding:11px 0 9px}summary small{font-size:12px;color:#4b5563;display:block;margin-top:2px}
+a.h{display:block;font-size:14px;line-height:1.4;color:#111827;text-decoration:none;padding:11px 0 9px;border-top:1px solid #e5e7eb}a.h em{font-style:normal;color:#92400e;margin-right:6px}a.h small{display:block;font-size:12px;color:#4b5563}
+footer{font-size:12px;line-height:1.5;color:#4b5563;padding:10px 14px 4px}footer button{border:0;background:none;color:#1d4ed8;font-size:13px;min-height:44px;padding:14px 16px 12px 0;text-decoration:underline}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(243,244,246,.96);border-top:1px solid #d1d5db;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#wbtn{display:block;width:100%;height:56px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;font-size:20px;padding-top:4px;box-shadow:0 2px 8px rgba(29,78,216,.35)}#wbtn:active{background:#1e40af}
+#sh{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.55);display:flex;align-items:flex-end}
+#sh .box{width:100%;max-height:100%;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#sh h3{font-size:19px;color:#12304f;margin:0 2px 4px}#sh p{font-size:13px;line-height:1.45;color:#374151;margin:6px 2px}#sh p.y{background:#fff4c2;color:#3b2a00;border-radius:9px;padding:8px 10px 6px;margin:8px 0}
+a.w{display:block;min-height:58px;border-radius:12px;background:#12304f;color:#fff;text-decoration:none;font-size:18px;line-height:1.25;padding:12px 14px 9px;margin-top:8px}a.w small{display:block;font-size:12px;color:#cfe0f2;margin-top:1px}a.w.jn{background:#15803d}a.w.jn small{color:#dcfce7}a.w.dg{background:#c2410c}a.w.dg small{color:#ffedd5}a.w:active{opacity:.8}
+#shx{width:100%;margin-top:10px}
+#lg,#boot{position:fixed;inset:0;z-index:30;background:#12304f;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#lg .in,#boot .in{max-width:420px;margin:0 auto}#lg h1,#boot h1{font-size:26px;color:#fff;margin-bottom:4px}#lg .sub,#boot .sub{font-size:14px;line-height:1.5;color:#cfe0f2;margin-bottom:14px;white-space:normal}
+#lg label{display:block;font-size:13px;color:#374151;margin:10px 0 4px}#lg input{width:100%;height:50px;border:2px solid #cbd5e1;border-radius:10px;padding:3px 12px 0;font-size:16px;color:#111827;background:#fff}#lg input:focus{outline:none;border-color:#1d4ed8}
+#lgerr{color:#b91c1c;font-size:14px;line-height:1.4;margin-top:10px}#lgbtn{width:100%;margin-top:14px;min-height:52px;font-size:18px}#lgbtn:disabled{opacity:.6}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;font-size:14px;line-height:1.3;padding:10px 16px 8px;border-radius:999px;max-width:88vw;text-align:center}
+</style></head><body>
+<div id="boot"><div class="in"><h1>새 매물판</h1><p class="sub" id="bootmsg">불러오는 중입니다.</p><button class="btn" id="bootre" type="button" hidden>다시 열기</button></div></div>
+<div id="lg" hidden><div class="in"><h1>새 매물판</h1><p class="sub">대표·문과장 전용입니다. 재고 앱과 같은 계정으로 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
+<div id="insthome"></div>
+<form class="card" id="lgform" autocomplete="on"><label for="lgemail">이메일</label><input id="lgemail" type="email" name="username" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="재고 앱 로그인 이메일">
+<label for="lgpw">비밀번호</label><input id="lgpw" type="password" name="password" autocomplete="current-password">
+<p id="lgerr" hidden></p><button class="btn" id="lgbtn" type="submit">로그인</button></form></div></div>
+<header><div class="top"><h1>새 매물판</h1><span id="sum"></span><button id="upd" type="button" aria-label="지금 다시 받기">확인 중</button></div>
+<div id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="매물 검색" placeholder="검색: 기계, 모델, 지역, 출처"><button id="qx" type="button">지우기</button></div></header>
+<div id="warn" hidden></div>
+<main><div id="instmain"></div>
+<div id="nv"><p>네이버 CNC 벼룩시장 글은 여기에 자동으로 안 나옵니다. 눌러서 직접 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩 범용 보기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩 CNC 보기</a></div></div>
+<nav id="src"></nav><div id="list"></div></main>
+<footer><p id="foot"></p><p id="who"></p><button id="insthow" type="button" hidden>홈 화면에 추가하는 법</button><button id="out" type="button">로그아웃</button></footer>
+<div id="bar"><button id="wbtn" type="button">글쓰기</button></div>
+<div id="sh" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shh"><h3 id="shh">어디에 글을 쓸까요?</h3><p>누르면 그 사이트의 글쓰기 화면이 새 창으로 열립니다. 글은 직접 쓰고 등록합니다.</p>
+<p class="y">벼룩시장은 네이버 계정 휴대길(bossking0)로 로그인한 상태에서 써야 합니다. 다른 계정이면 네이버에서 먼저 바꾸세요.</p>
+<a class="w" id="w186" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 범용<small>네이버 카페 CNC 벼룩시장 · 범용 공작기계</small></a>
+<a class="w" id="w185" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 CNC<small>네이버 카페 CNC 벼룩시장 · CNC 공작기계</small></a>
+<a class="w jn" id="wjn" href="https://web.joongna.com/product/form?type=regist" target="_blank" rel="noopener noreferrer">중고나라<small>중고나라 판매글 쓰기</small></a>
+<a class="w dg" id="wdg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 앱 열기<small id="wdgs">당근은 앱에서만 글을 쓸 수 있습니다. 앱이 열리면 글쓰기를 누르세요.</small></a>
+<button class="btn g" id="shx" type="button">닫기</button></div></div>
+<div id="toast" hidden></div>
+<script>
+// 8초 안에 화면이 안 뜨면(인터넷 끊김 등) 안내한다
+window.__bootT=setTimeout(function(){if(window.__up)return;document.getElementById('bootmsg').textContent='화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.';var b=document.getElementById('bootre');b.hidden=false;b.onclick=function(){location.reload()}},8000);
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+// 재고 앱과 같은 Firebase(같은 주소라 같은 브라우저면 로그인이 이어진다)
+const auth = getAuth(initializeApp({ apiKey: "AIzaSyB-wYELUMAs85APk_P4wRIpX216Tw50-2U", authDomain: "parts-inventory-71606.firebaseapp.com", projectId: "parts-inventory-71606", storageBucket: "parts-inventory-71606.firebasestorage.app", messagingSenderId: "216547721139", appId: "1:216547721139:web:c99ed4ea1c66be198515c6" }));
+const ALLOWED = ['mohoro@naver.com', 'mixfactorydj@gmail.com'];
+// 암호화된 자료(사장님 맥이 15분마다 올림)와, 로그인한 두 계정만 읽을 수 있는 열쇠 문서
+const RAW = 'https://raw.githubusercontent.com/psk5147-bot/parts-inventory/deals-data/deals.bin';
+const KEYDOC = 'https://firestore.googleapis.com/v1/projects/parts-inventory-71606/databases/(default)/documents/dealboard/mobile';
+const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['joongna', '중고나라', 'https://web.joongna.com/search?category=257&sort=RECENT_SORT'], ['daangn', '당근 (일부)', 'https://www.daangn.com/kr/buy-sell/?search=' + encodeURIComponent('밀링머신')]];
+const N = { daum: '모여라', joongna: '중고나라', daangn: '당근', naver186: '벼룩 범용', naver185: '벼룩 CNC' }, DAY = 864e5, NEW = 3 * DAY;
+const $ = i => document.getElementById(i), E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }), md = t => { const d = new Date(t); return d.getMonth() + 1 + '/' + d.getDate(); }, same = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const dh = (t, dateOnly) => { const n = Date.now(); return (same(t, n) ? '오늘' : same(t, n - DAY) ? '어제' : md(t)) + (dateOnly ? '' : ' ' + hm(t)); };
+const T0 = x => x.t0 === undefined ? (x.bumped && x.src === 'joongna' ? null : x.ts) : x.t0, T1 = x => x.t1 || x.ts;
+const when = x => { const a = T0(x); return a == null ? '끌올 ' + dh(T1(x)) : dh(a, x.dateOnly) + (x.bumped ? ' 올림 · 끌올 ' + dh(T1(x)) : ''); };
+// 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
+const web = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+const link = (a, u) => { if (web(u)) { a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; } };
+let D = null, KEY = null, busy = false, netFail = 0, denied = false, last = 0, drawn = 0, lastQ = '', lastPull = 0, tT = 0;
+const toast = m => { clearTimeout(tT); $('toast').textContent = m; $('toast').hidden = false; tT = setTimeout(() => $('toast').hidden = true, 2600); };
+
+function row(x, n) {
+  const a0 = T0(x), isNew = a0 != null && n - a0 < DAY, a = E('a', 'r' + (isNew ? ' new' : '') + (x.ours ? ' ours' : '') + (x.goneIn ? ' gone' : '')); link(a, x.url);
+  const ph = E('div', 'ph', '사진 없음'); if (web(x.img)) { const i = E('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { ph.textContent = '사진 없음'; }; i.src = x.img; ph.replaceChildren(i); }
+  const t = E('div', 't'); if (isNew) t.append(E('span', 'n', '새 글')); t.append(String(x.title || ''));
+  const p = E('div', 'p'); p.append(E('strong', x.man == null ? 'q' : '', x.price)); if (x.priceRaw) p.append(E('span', '', x.priceRaw)); if (x.sise) { p.append(E('span', '', x.sise.text)); if (x.sise.check) p.append(E('span', 'c', '확인 필요')); }
+  const m = E('div', 'm'); m.append(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src), E('b', '', when(x)), E('span', '', x.region || '지역 원문 확인')); if (x.year) m.append(E('span', '', x.year + '년식')); if (x.ours) m.append(E('i', '', x.ours)); if (x.gone) m.append(E('span', 'g', x.goneIn ? '목록에서 사라짐 · 팔렸거나 지워진 듯' : '최근 목록 밖 · ' + dh(x.gone, true) + ' 마지막 확인'));
+  const bx = E('div', 'bx'); bx.append(t, p, m); a.append(ph, bx); return a;
+}
+function hrow(x) { const a = E('a', 'h'); link(a, x.url); a.append(E('em', '', x.why), String(x.title || ''), E('small', '', x.price + ' · ' + (N[x.src] || x.src) + ' · ' + dh(x.t1, true))); return a; }
+// 검색: 띄어쓰기·하이픈·대소문자 무시, 낱말이 여러 개면 모두 들어간 글만. 한글 조합 중에는 자모로 풀어 비교한다.
+let Q = '', comp = false; const nz = s => String(s || '').normalize('NFC').toLowerCase().replace(/[\s\-_.,·/()\[\]]+/g, '');
+const terms = () => Q.normalize('NFC').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\s+/).map(nz).filter(Boolean);
+const hit = (x, ts) => { const f = [x.title, x.region, N[x.src] || x.src, x.year ? x.year + '년식' : '', x.ours, x.why].map(nz).join('|'), d = comp ? f.normalize('NFD') : f; return ts.every(t => d.includes(comp ? t.normalize('NFD') : t)); };
+
+function draw(forceList) {
+  const n = Date.now(), W = [];
+  if (!auth.currentUser) return;
+  if (denied) { $('upd').textContent = '권한 없음'; $('upd').className = 'bad'; $('sum').textContent = ''; $('src').replaceChildren();
+    const c = E('div', 'card', '이 계정(' + (auth.currentUser.email || '') + ')은 매물판을 볼 권한이 없습니다. 대표 또는 문과장 계정으로 다시 로그인해 주세요.'); $('list').replaceChildren(c); $('warn').hidden = true; return; }
+  if (!D) { $('upd').textContent = busy ? '받는 중' : '자료 없음'; $('upd').className = busy ? '' : 'bad';
+    if (!busy) { $('warn').hidden = false; $('warn').textContent = netFail ? '자료를 받지 못했습니다. 인터넷 연결을 확인하고 위의 빨간 칸을 눌러 다시 받아 주세요.' : '아직 자료가 없습니다.'; } return; }
+  const late = (n - D.at) / 6e4; $('upd').textContent = (same(D.at, n) ? '' : md(D.at) + ' ') + hm(D.at) + ' 갱신 · ' + (late < 1 ? '방금' : late < 90 ? Math.floor(late) + '분 전' : Math.floor(late / 60) + '시간 전'); $('upd').className = late > 35 ? 'bad' : '';
+  if (late > 35) W.push(`자동 갱신이 멈췄습니다(사장님 맥이 꺼졌거나 인터넷이 끊김). 아래는 ${md(D.at)} ${hm(D.at)} 자료라 새 글이 더 있을 수 있습니다.`);
+  if (netFail > 1) W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷 연결을 확인해 주세요.');
+  $('src').replaceChildren(...S0.map(([k, l, u]) => { const s = (D.sources || {})[k], bad = !s || s.error || !s.lastOk || n - s.lastOk > 65 * 6e4, gap = !bad && s.gap, a = E('a', 's' + (bad ? ' bad' : gap ? ' gap' : ''), l); link(a, u);
+    a.append(E('small', '', gap ? '끊긴 동안 글을 놓쳤을 수 있음' : (bad ? (s && s.error || '갱신 안 됨') + ' · ' : '') + (s && s.lastOk ? (bad ? '마지막 ' : '') + (same(s.lastOk, n) ? '' : md(s.lastOk) + ' ') + hm(s.lastOk) + (bad ? '' : ' · ' + (s.count || 0) + '건') : '성공 없음')));
+    if (gap) W.push(`${l}: ${md(s.gap.from)} ${hm(s.gap.from)}부터 ${md(s.gap.to)} ${hm(s.gap.to)}까지 수집이 끊겨 그 사이 글을 놓쳤을 수 있습니다.`); return a; }));
+  $('warn').hidden = !W.length; $('warn').textContent = W.join(' ');
+  const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''); if (!forceList && D.at === last && key === lastQ && n - drawn < 10 * 6e4) return;
+  const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = D.at; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
+  const items = Array.isArray(D.items) ? D.items : [];
+  const fr = items.filter(x => { const a = T0(x); return a != null && n - a < NEW; }).sort((a, b) => T0(b) - T0(a)), ol = items.filter(x => !fr.includes(x)).sort((a, b) => T1(b) - T1(a)), d1 = fr.filter(x => n - T0(x) < DAY).length, tot = D.total || items.length;
+  $('sum').textContent = `전체 ${tot}건`;
+  $('foot').textContent = '당근은 검색어 4개 결과만 봅니다(전국 전체 아님, 지역은 동 이름 위주). 3개월 넘은 글과 판매완료·삽니다·프레스·방전기·MV 밀링·부품은 숨깁니다. 자료는 사장님 맥이 15분마다 올리고, 휴대폰에는 5분쯤 늦게 보일 수 있습니다.';
+  if (ts.length) { const ok = [...fr, ...ol].filter(x => hit(x, ts)), hs = (D.hiddenList || []).filter(x => hit(x, ts)), h = E('h2', '', `'${Q.trim()}' 검색 결과 ${ok.length}건`);
+    h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + ' · 벼룩시장은 빠져 있음'));
+    const c = E('a', 'cafe', '벼룩시장에서도 찾기'); link(c, 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(Q.trim()) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
+    const k = [h, c, ...ok.map(x => row(x, n))]; if (hs.length) { const d = E('details'); d.open = true; d.append(E('summary', '', `숨긴 글 중 ${hs.length}건`)); for (const x of hs) d.append(hrow(x)); k.push(d); }
+    L.replaceChildren(...k); if (moved) scrollTo(0, 0); return; }
+  const h1 = E('h2', '', `새 글 ${fr.length}건`); h1.append(E('small', '', `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
+  const h2 = E('h2', '', `끌올·이전 글 ${ol.length}건`); h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (tot > items.length ? ` · 오래된 ${tot - items.length}건은 생략` : '')));
+  const kids = [h1, ...fr.map(x => row(x, n))]; if (!fr.length) kids.push(E('div', 'card', '최근 3일 안에 새로 올라온 글이 없습니다.')); kids.push(h2, ...ol.map(x => row(x, n)));
+  const hc = Object.entries(D.hidden || {}), hn = hc.reduce((a, [, v]) => a + v, 0);
+  if (hn) { const d = E('details'); d.open = open; const s = E('summary', '', `숨긴 글 ${hn}건 보기`); s.append(E('small', '', hc.map(([k, v]) => k + ' ' + v).join(', ') + ' · 기계인데 숨었으면 알려 주세요')); d.append(s); for (const x of D.hiddenList || []) d.append(hrow(x)); kids.push(d); }
+  L.replaceChildren(...kids); if (moved) scrollTo(0, 0);
+}
+
+// 열쇠는 로그인한 계정의 권한으로만 읽고, 기기에 저장하지 않는다(메모리에만 둔다)
+async function getKey(fresh) {
+  if (KEY && !fresh) return KEY;
+  const r = await fetch(KEYDOC, { headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, cache: 'no-store' });
+  if (r.status === 401 || r.status === 403) throw Object.assign(Error('denied'), { denied: true });
+  if (!r.ok) throw Error('열쇠 ' + r.status);
+  const k = ((((await r.json()).fields || {}).k || {}).stringValue) || '';
+  KEY = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); return KEY;
+}
+const open1 = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(3, 15), additionalData: b.subarray(0, 3) }, key, b.subarray(15));
+async function pull(manual) {
+  if (!auth.currentUser || busy) return; busy = true; lastPull = Date.now(); const uid = auth.currentUser.uid; if (manual || !D) draw();
+  try {
+    const r = await fetch(RAW, { cache: 'no-cache' }); if (!r.ok) throw Error('자료 ' + r.status);
+    const b = new Uint8Array(await r.arrayBuffer()); if (b.length < 32 || b[0] !== 72 || b[1] !== 68 || b[2] !== 49) throw Error('자료 형식이 다름');
+    let pt; try { pt = await open1(await getKey(), b); } catch (e) { if (e.denied) throw e; pt = await open1(await getKey(true), b); }
+    const d = JSON.parse(new TextDecoder().decode(pt)); if (!d || !Array.isArray(d.items)) throw Error('자료 내용이 다름');
+    if (!auth.currentUser || auth.currentUser.uid !== uid) return; // 그 사이 로그아웃했으면 버린다
+    const changed = !D || D.at !== d.at; D = d; netFail = 0; denied = false; if (manual) toast(changed ? '새 자료를 받았습니다' : '바뀐 것이 없습니다');
+  } catch (e) { if (e.denied) denied = true; else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
+  finally { busy = false; draw(); }
+}
+const find = () => { Q = $('q').value; $('qx').className = Q ? 'on' : ''; draw(); };
+$('q').addEventListener('input', e => { comp = e.isComposing; find(); }); $('q').addEventListener('compositionend', () => { comp = false; find(); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('q').blur(); });
+$('qx').onclick = () => { $('q').value = ''; comp = false; find(); };
+$('upd').onclick = () => pull(true);
+setInterval(() => { if (document.hidden || !auth.currentUser) return; if (Date.now() - lastPull > 5 * 6e4 - 5000) pull(); else draw(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && auth.currentUser && Date.now() - lastPull > 6e4) pull(); });
+addEventListener('online', () => { if (auth.currentUser) pull(); });
+
+// 글쓰기 창. 당근은 웹에서 글을 쓸 수 없어 앱을 연다.
+const ua = navigator.userAgent, AND = /Android/i.test(ua), IOS = !AND && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+if (AND) $('wdg').href = 'intent://open?from=website#Intent;scheme=karrot;package=com.towneers.www;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.towneers.www') + ';end';
+else if (IOS) $('wdg').href = 'https://daangn.onelink.me/oWdR?af_dp=' + encodeURIComponent('karrot://open?from=website') + '&deep_link_value=' + encodeURIComponent('karrot://open?from=website') + '&af_force_deeplink=true';
+else { $('wdg').firstChild.textContent = '당근 열기'; $('wdgs').textContent = '당근은 휴대폰 앱에서만 글을 쓸 수 있습니다. 여기서는 당근 홈만 열립니다.'; }
+const shut = () => { if (!$('sh').hidden) { $('sh').hidden = true; if (history.state && history.state.sh) history.back(); } };
+$('wbtn').onclick = () => { $('sh').hidden = false; history.pushState({ sh: 1 }, ''); };
+$('shx').onclick = shut; $('sh').addEventListener('click', e => { if (e.target === $('sh')) shut(); });
+addEventListener('popstate', () => { $('sh').hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+
+// 홈 화면에 추가 안내(이미 홈 화면 앱으로 열렸으면 숨긴다)
+const alone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const INAPP = /KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|everytimeApp|; wv\)/i.test(ua) || (IOS && !alone() && !/Safari\//.test(ua));
+let bip = null, instBox = null; const HIDE = 'dealsInstallHide';
+function inst(forceShow) {
+  if (instBox) { instBox.remove(); instBox = null; }
+  const mobile = AND || IOS; $('insthow').hidden = alone() || !mobile;
+  if (alone() || !mobile) return; let hid = false; try { hid = !!localStorage.getItem(HIDE); } catch {} if (hid && !forceShow) return;
+  const c = E('div', 'card'); c.id = 'inst'; const bt = E('div', 'bt'), x = E('button', 'btn g', '닫기'); x.type = 'button'; x.onclick = () => { try { localStorage.setItem(HIDE, '1'); } catch {} inst(); };
+  if (INAPP) { c.append(E('b', '', '바깥 브라우저로 열어 주세요'), IOS ? '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 화면 아래나 위의 공유 또는 점 세 개 메뉴에서 "Safari로 열기"(다른 브라우저로 열기)를 누르세요.' : '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 아래 버튼을 누르거나, 점 세 개 메뉴에서 "다른 브라우저로 열기"를 누르세요.');
+    if (AND) { const a = E('a', 'btn', '크롬으로 열기'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; bt.append(a); }
+    const cp = E('button', 'btn', '주소 복사'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('주소를 복사했습니다'); } catch { toast(location.origin + location.pathname); } }; bt.append(cp);
+  } else if (IOS) { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), /CriOS|FxiOS|EdgiOS/.test(ua) ? '공유 버튼을 누르고 "홈 화면에 추가"를 누르세요. 안 보이면 사파리로 이 주소를 여세요. 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.' : '사파리 아래 가운데 공유 버튼(네모에서 화살표가 올라가는 모양)을 누르고 "홈 화면에 추가"를 누르세요. 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.');
+  } else { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), bip ? '아래 버튼을 누르면 홈 화면에 "새 매물판" 아이콘이 생깁니다.' : '브라우저 오른쪽 위(또는 아래) 점 세 개 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 누르세요.');
+    if (bip) { const b = E('button', 'btn', '홈 화면에 추가'); b.type = 'button'; b.onclick = async () => { const p = bip; if (!p) return; bip = null; try { p.prompt(); await p.userChoice; } catch {} inst(); }; bt.append(b); } }
+  bt.append(x); c.append(bt); instBox = c; (auth.currentUser ? $('instmain') : $('insthome')).append(c);
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; inst(); });
+addEventListener('appinstalled', () => { bip = null; try { localStorage.setItem(HIDE, '1'); } catch {} inst(); toast('홈 화면에 추가했습니다'); });
+$('insthow').onclick = () => { inst(true); scrollTo(0, 0); };
+
+// 로그인
+const say = t => { $('lgerr').textContent = t; $('lgerr').hidden = !t; };
+$('lgform').addEventListener('submit', async e => {
+  e.preventDefault(); const email = $('lgemail').value.trim().toLowerCase(), pw = $('lgpw').value; say('');
+  if (!email || !pw) return say('이메일과 비밀번호를 입력해 주세요.');
+  if (!ALLOWED.includes(email)) return say('대표 또는 문과장 계정으로 로그인해 주세요.');
+  $('lgbtn').disabled = true;
+  try { await signInWithEmailAndPassword(auth, email, pw); $('lgpw').value = ''; }
+  catch (x) { const c = String((x && x.code) || ''); say(c.includes('network') ? '인터넷 연결을 확인해 주세요.' : c.includes('too-many-requests') ? '잠시 후 다시 시도해 주세요.' : '이메일 또는 비밀번호가 맞지 않습니다.'); }
+  finally { $('lgbtn').disabled = false; }
+});
+$('out').onclick = async () => { if (!confirm('로그아웃할까요?\n이 기기의 재고 앱도 같이 로그아웃됩니다.')) return; try { await signOut(auth); } catch { toast('로그아웃하지 못했습니다. 잠시 후 다시 해 주세요.'); } };
+onAuthStateChanged(auth, user => {
+  window.__up = 1; clearTimeout(window.__bootT); $('boot').hidden = true;
+  // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
+  D = null; KEY = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
+  $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
+  if (user) pull();
+}, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script></body></html>
