@@ -29,7 +29,13 @@ main{padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-ar
 .btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;min-height:58px;padding:16px 10px 11px;font-size:22px;line-height:1.25;background:#12304f;color:#fff;text-decoration:none;margin-top:10px}.btn.g{background:#e2e5ea;color:#111827}
 #nv{background:#ffd43b;color:#3b2a00;border-radius:14px;padding:12px 12px 12px;margin-bottom:12px}#nv p{font-size:19px;line-height:1.4;margin:0 2px 9px}#nv div{display:flex;gap:10px}
 #nv a{flex:1 1 0;min-width:0;display:block;text-align:center;background:#111827;color:#fff;border-radius:12px;min-height:76px;padding:13px 4px 9px;font-size:22px;line-height:1.3;text-decoration:none}#nv a:active{background:#374151}
-#dg{display:block;text-align:center;background:#c2410c;color:#fff;border-radius:14px;padding:16px 12px 12px;margin-bottom:12px;font-size:25px;line-height:1.3;text-decoration:none}#dg:active{background:#9a3412}#dg small{display:block;font-size:18px;line-height:1.4;margin-top:3px}
+#wb{display:block;width:100%;border:0;background:#c2410c;color:#fff;border-radius:14px;padding:16px 12px 12px;margin-bottom:12px;font-size:25px;line-height:1.3}#wb:active{background:#9a3412}#wb small,#dg small{display:block;font-size:18px;line-height:1.4;margin-top:3px}
+#wb.on{background:#e2e5ea;color:#111827;font-size:22px;padding:15px 12px 11px}#wb.on:active{background:#cfd4db}
+/* 당근 글쓰기 안내(2026-12-25): 주황 칸은 일반당근(아버지가 직접), 파란 칸은 비즈채널(깍두기가 올림) */
+.wr{background:#fff;border:3px solid #c2410c;border-radius:14px;overflow:hidden;margin-bottom:12px}.wr h3{background:#c2410c;color:#fff;font-size:23px;font-weight:400;line-height:1.3;padding:12px 12px 8px}
+.wr .in{padding:6px 12px 12px}.wr p,.wr ol{font-size:20px;line-height:1.45;margin-top:7px}.wr ol{padding-left:27px}.wr li{margin-bottom:3px}.wr.biz{border-color:#1d4ed8}.wr.biz h3{background:#1d4ed8}
+#dg,.sms{display:block;text-align:center;border-radius:12px;padding:17px 10px 13px;margin-top:10px;font-size:23px;line-height:1.3;text-decoration:none}#dg{background:#c2410c;color:#fff;font-size:25px;padding:15px 10px 11px}#dg:active{background:#9a3412}
+.sms{background:#ffedd5;color:#7c2d12}.sms:active{background:#fed7aa}.biz .sms{background:#1d4ed8;color:#fff}.biz .sms:active{background:#1e40af}#wx{margin:0 0 12px}
 a.cafe{display:block;text-align:center;margin:0 0 12px;padding:16px 12px 11px;border-radius:12px;background:#ffd43b;color:#3b2a00;font-size:21px;line-height:1.3;text-decoration:none}
 h2{font-size:23px;color:#12304f;padding:8px 4px 8px;line-height:1.3}h2 small{display:block;font-size:17px;color:#4b5563;margin-top:2px}
 a.r{display:block;background:#fff;border-radius:14px;padding:12px 12px 10px;margin-bottom:12px;text-decoration:none;color:inherit;border-left:9px solid transparent;box-shadow:0 1px 3px rgba(17,24,39,.12)}
@@ -54,7 +60,17 @@ footer{font-size:17px;line-height:1.55;color:#4b5563;padding:6px 16px 4px}
 <main><div id="instmain"></div>
 <div id="chips" aria-label="자주 찾는 기계"></div>
 <div id="nv"><p>네이버 벼룩시장 글은 여기에 안 나옵니다. 아래를 눌러서 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩시장<br>범용 열기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩시장<br>CNC 열기</a></div></div>
-<a id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근에 글쓰기<small id="dgs">당근 앱이 열리면 "글쓰기"를 누르세요</small></a>
+<button id="wb" type="button" aria-expanded="false" aria-controls="wbox"><span id="wbt">당근에 글쓰기</span><small id="wbs">누르면 올리는 방법이 나옵니다</small></button>
+<div id="wbox" hidden><section class="wr"><h3>일반당근 글은 직접 씁니다</h3><div class="in"><p>아버지 이름으로 파는 글입니다.</p>
+<ol><li>아래 "당근 열고 글쓰기"를 누릅니다.</li><li>당근 첫 화면에서 "+ 글쓰기"를 누르고 "내 물건 팔기"를 누릅니다.</li><li>사진을 넣고 제목, 가격, 설명을 적어 올립니다.</li></ol>
+<p>사진을 넣을 때 아래에 "AI로 작성해요"가 보이면 켜 보세요. 당근이 제목과 설명을 써 줍니다. 틀린 곳만 고치면 됩니다.</p>
+<p>전화번호는 적지 않습니다. 문의는 당근 채팅으로 받습니다.</p>
+<a id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 열고 글쓰기<small id="dgs">당근에서 "+ 글쓰기"를 누르세요</small></a>
+<p>쓰기 어려우면 깍두기(비서방)에게 물건 이름과 가격을 문자로 보내세요. 글을 써서 답장해 드립니다.</p>
+<a class="sms" data-b="일반당근에 올릴 글 써 줘. 물건: " href="sms:+821054246147">깍두기에게 써 달라고 하기</a></div></section>
+<section class="wr biz"><h3>비즈채널 글은 깍두기가 올립니다</h3><div class="in"><p>"화천이티씨" 가게 이름으로 나가는 소식입니다. 여기서는 올리지 않습니다. 지금처럼 깍두기에게 사진과 내용을 문자로 보내시면 올려 드립니다.</p>
+<a class="sms" data-b="비즈채널에 올려 줘. 물건: " href="sms:+821054246147">비즈채널 글<br>깍두기에게 부탁하기</a></div></section>
+<button class="btn g" id="wx" type="button">안내 닫기</button></div>
 <div id="list"></div></main>
 <footer><p id="foot"></p><button class="btn g" id="insthow" type="button" hidden>홈 화면에 넣는 법 보기</button></footer>
 <div id="toast" hidden></div>
@@ -141,6 +157,12 @@ const ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.tes
 if(AND)a.href='intent://open?from=website#Intent;scheme=karrot;package=com.towneers.www;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.towneers.www')+';end';
 else if(IOS)a.href='https://daangn.onelink.me/oWdR?af_dp='+k+'&deep_link_value='+k+'&af_force_deeplink=true';
 else $('dgs').textContent='당근 글은 휴대폰 당근 앱에서만 쓸 수 있습니다'}
+// 당근 글쓰기 안내 펼치기·접기. 펼치면 버튼이 머리띠 바로 아래에 오게 올려서 안내가 한눈에 들어오게 한다.
+const wset=o=>{const b=$('wb');$('wbox').hidden=!o;b.className=o?'on':'';b.setAttribute('aria-expanded',o?'true':'false');$('wbt').textContent=o?'글쓰기 안내 닫기':'당근에 글쓰기';$('wbs').hidden=o;
+ const hh=document.querySelector('header').offsetHeight,y=b.getBoundingClientRect().top;if(o||y<hh)scrollTo(0,Math.max(0,y+scrollY-hh-8))};
+$('wb').onclick=()=>wset($('wbox').hidden);$('wx').onclick=()=>wset(false);
+// 깍두기(비서방) 문자: 첫 마디를 미리 적어 준다(보내기는 아버지가 직접). 아이폰은 &body, 안드로이드는 ?body
+for(const a of document.querySelectorAll('a.sms'))a.href='sms:+821054246147'+(IOS&&!AND?'&':'?')+'body='+encodeURIComponent(a.dataset.b)
 const alone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const INAPP=/KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|; wv\)/i.test(ua)||(IOS&&!alone()&&!/Safari\//.test(ua)),HIDE='maemulInstHide';let box=null;
 function inst(show){if(box){box.remove();box=null}const mob=AND||IOS;$('insthow').hidden=alone()||!mob;if(alone()||!mob)return;let hid=false;try{hid=!!localStorage.getItem(HIDE)}catch{}if(hid&&!show)return;
