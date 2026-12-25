@@ -65,7 +65,7 @@ a.w{display:block;min-height:58px;border-radius:12px;background:#12304f;color:#f
 <div id="nv"><p>네이버 CNC 벼룩시장 글은 여기에 자동으로 안 나옵니다. 눌러서 직접 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩 범용 보기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩 CNC 보기</a></div></div>
 <nav id="src"></nav><div id="list"></div></main>
 <footer><p id="foot"></p><p id="who"></p><button id="insthow" type="button" hidden>홈 화면에 추가하는 법</button><button id="out" type="button">로그아웃</button></footer>
-<div id="bar"><button id="wbtn" type="button">글쓰기</button></div>
+<div id="bar" hidden><button id="wbtn" type="button">글쓰기</button></div>
 <div id="sh" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shh"><h3 id="shh">어디에 글을 쓸까요?</h3><p>누르면 그 사이트의 글쓰기 화면이 새 창으로 열립니다. 글은 직접 쓰고 등록합니다.</p>
 <p class="y">벼룩시장은 네이버 계정 휴대길(bossking0)로 로그인한 상태에서 써야 합니다. 다른 계정이면 네이버에서 먼저 바꾸세요.</p>
 <a class="w" id="w186" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 범용<small>네이버 카페 CNC 벼룩시장 · 범용 공작기계</small></a>
@@ -225,6 +225,8 @@ onAuthStateChanged(auth, user => {
   window.__up = 1; clearTimeout(window.__bootT); $('boot').hidden = true;
   // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
   D = null; KEY = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
+  // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25)
+  $('bar').hidden = !(user && user.email === 'mixfactorydj@gmail.com');
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
   if (user) pull();
 }, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });

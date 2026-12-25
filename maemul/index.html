@@ -29,6 +29,7 @@ main{padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-ar
 .btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;min-height:58px;padding:16px 10px 11px;font-size:22px;line-height:1.25;background:#12304f;color:#fff;text-decoration:none;margin-top:10px}.btn.g{background:#e2e5ea;color:#111827}
 #nv{background:#ffd43b;color:#3b2a00;border-radius:14px;padding:12px 12px 12px;margin-bottom:12px}#nv p{font-size:19px;line-height:1.4;margin:0 2px 9px}#nv div{display:flex;gap:10px}
 #nv a{flex:1 1 0;min-width:0;display:block;text-align:center;background:#111827;color:#fff;border-radius:12px;min-height:76px;padding:13px 4px 9px;font-size:22px;line-height:1.3;text-decoration:none}#nv a:active{background:#374151}
+#dg{display:block;text-align:center;background:#c2410c;color:#fff;border-radius:14px;padding:16px 12px 12px;margin-bottom:12px;font-size:25px;line-height:1.3;text-decoration:none}#dg:active{background:#9a3412}#dg small{display:block;font-size:18px;line-height:1.4;margin-top:3px}
 a.cafe{display:block;text-align:center;margin:0 0 12px;padding:16px 12px 11px;border-radius:12px;background:#ffd43b;color:#3b2a00;font-size:21px;line-height:1.3;text-decoration:none}
 h2{font-size:23px;color:#12304f;padding:8px 4px 8px;line-height:1.3}h2 small{display:block;font-size:17px;color:#4b5563;margin-top:2px}
 a.r{display:block;background:#fff;border-radius:14px;padding:12px 12px 10px;margin-bottom:12px;text-decoration:none;color:inherit;border-left:9px solid transparent;box-shadow:0 1px 3px rgba(17,24,39,.12)}
@@ -53,6 +54,7 @@ footer{font-size:17px;line-height:1.55;color:#4b5563;padding:6px 16px 4px}
 <main><div id="instmain"></div>
 <div id="chips" aria-label="자주 찾는 기계"></div>
 <div id="nv"><p>네이버 벼룩시장 글은 여기에 안 나옵니다. 아래를 눌러서 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩시장<br>범용 열기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩시장<br>CNC 열기</a></div></div>
+<a id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근에 글쓰기<small id="dgs">당근 앱이 열리면 "글쓰기"를 누르세요</small></a>
 <div id="list"></div></main>
 <footer><p id="foot"></p><button class="btn g" id="insthow" type="button" hidden>홈 화면에 넣는 법 보기</button></footer>
 <div id="toast" hidden></div>
@@ -134,6 +136,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 
 // 홈 화면에 넣는 법(이미 홈 화면 아이콘으로 열었으면 숨긴다)
 const ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// 일반 당근 글쓰기(아버지만). 당근은 웹 글쓰기가 없어 앱을 연다.
+{const a=$('dg'),k=encodeURIComponent('karrot://open?from=website');if(AND||IOS)a.removeAttribute('target');
+if(AND)a.href='intent://open?from=website#Intent;scheme=karrot;package=com.towneers.www;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.towneers.www')+';end';
+else if(IOS)a.href='https://daangn.onelink.me/oWdR?af_dp='+k+'&deep_link_value='+k+'&af_force_deeplink=true';
+else $('dgs').textContent='당근 글은 휴대폰 당근 앱에서만 쓸 수 있습니다'}
 const alone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const INAPP=/KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|; wv\)/i.test(ua)||(IOS&&!alone()&&!/Safari\//.test(ua)),HIDE='maemulInstHide';let box=null;
 function inst(show){if(box){box.remove();box=null}const mob=AND||IOS;$('insthow').hidden=alone()||!mob;if(alone()||!mob)return;let hid=false;try{hid=!!localStorage.getItem(HIDE)}catch{}if(hid&&!show)return;
