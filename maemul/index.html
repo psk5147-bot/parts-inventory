@@ -127,20 +127,23 @@ body{padding-bottom:0}
 }
 @media (min-width:62em) and (max-height:46em){#w1 textarea{height:8rem;min-height:8rem}}
 @media (min-width:62em) and (max-height:36.5em){#side{position:static;height:auto;overflow:visible}}
+/* 글쓰기 화면 제목 "일반당근에 글쓰기"(2026-12-26, "당근"보다 두 글자 길다): 폭 360px 휴대폰에서 "…"로 잘려서, 폭 390px 미만에서는 제목 글씨를 20px로 하고 사이 간격을 조금 좁혀 한 줄에 넣는다. 그래도 자리가 모자라면(더 좁은 화면, 글자 확대) 자르지 않고 두 줄로 내린다(두 줄이어도 띠 높이는 같다) */
+#wtt{white-space:normal;text-overflow:clip}
+@media (max-width:24.3em){#wtop{gap:.5rem}#wtt{font-size:1.25rem}}
 </style></head><body>
 <div id="sb" aria-hidden="true"></div>
-<div id="gate"><div class="in"><h1>매물앱</h1><p id="gmsg">불러오는 중입니다.</p><button class="big" id="gre" type="button" hidden>다시 열기</button><button class="qb" id="gdr" type="button" hidden>당근에 글쓰기</button></div></div>
+<div id="gate"><div class="in"><h1>매물앱</h1><p id="gmsg">불러오는 중입니다.</p><button class="big" id="gre" type="button" hidden>다시 열기</button><button class="qb" id="gdr" type="button" hidden>일반당근에 글쓰기</button></div></div>
 <div id="app"><div id="side">
 <header id="hd"><div class="hl"><h1>매물앱</h1><p id="sum"></p></div><button id="upd" type="button">새로 받기</button></header>
 <div id="ptr" aria-hidden="true"><div><i id="ptri"></i><span id="ptrt">당겨서 새로고침</span></div></div>
-<div id="wbw"><button id="wb" type="button"><span id="wbt">당근에 글쓰기</span><small id="wbs" hidden></small></button></div>
+<div id="wbw"><button id="wb" type="button"><span id="wbt">일반당근에 글쓰기</span><small id="wbs" hidden></small></button></div>
 <div id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="매물 검색" placeholder="기계 이름 검색"><button id="qx" type="button">지우기</button></div>
 <div id="chips" aria-label="자주 찾는 기계"></div>
 <div class="nv sd" id="nvs"><p>네이버 벼룩시장은 따로 엽니다</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">범용 열기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">CNC 열기</a></div></div>
 </div><main id="home"><div id="warn" hidden></div><div id="list"></div><div id="instmain"></div>
 <footer><p id="foot"></p><button class="qb" id="insthow" type="button" hidden>홈 화면에 넣는 법 보기</button></footer></main></div>
-<section id="wv" hidden aria-label="당근에 글쓰기">
-<div id="wtop"><button id="wback" type="button">뒤로</button><b id="wtt">당근에 글쓰기</b><span id="wst">1 / 3</span></div>
+<section id="wv" hidden aria-label="일반당근에 글쓰기">
+<div id="wtop"><button id="wback" type="button">뒤로</button><b id="wtt">일반당근에 글쓰기</b><span id="wst">1 / 3</span></div>
 <div class="wbody">
 <form id="w1" novalidate autocomplete="off"><h2 class="wh" tabindex="-1">팔 물건을 적어 주세요</h2>
 <div class="np"><div><label for="fn">물건 이름</label><input id="fn" type="text" maxlength="60" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예) 화천 선반 HL-460"></div>
@@ -158,16 +161,16 @@ body{padding-bottom:0}
 <div class="w2b"><button class="big mob" id="wgo" type="button">설명 복사하기</button><button class="big pc" id="wqr" type="button">휴대폰으로 옮기기</button>
 <button class="qb" id="wedit" type="button">고치기</button></div></div>
 <div id="w3" hidden>
-<div id="w3m" class="mob"><h2 class="wh" tabindex="-1">당근에서 올리세요</h2><p class="ok" id="cok" role="status" hidden>설명을 복사했습니다.</p>
+<div id="w3m" class="mob"><h2 class="wh" tabindex="-1">일반당근에 올리세요</h2><p class="ok" id="cok" role="status" hidden>설명을 복사했습니다.</p>
 <div id="cfb" hidden><p>복사가 되지 않았습니다. 아래 글을 길게 누른 뒤 "전체 선택", "복사"를 차례로 눌러 주세요.</p><textarea id="cft" readonly rows="6" aria-label="복사할 설명"></textarea></div>
-<ol class="steps"><li>당근에서 "+ 글쓰기"를 누르고 "내 물건 팔기"를 누릅니다.</li><li>사진을 넣습니다.</li><li>제목과 가격을 적습니다. 가격은 원으로 적습니다.<div class="ref"><span>제목</span><b id="rt"></b><span>가격</span><b id="rp"></b></div></li><li>설명 칸을 길게 누르고 "붙여넣기"를 누릅니다.</li></ol>
-<a class="big" id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 열기</a>
+<ol class="steps"><li>당근 앱에서 "+ 글쓰기"를 누르고 "내 물건 팔기"를 누릅니다.</li><li>사진을 넣습니다.</li><li>제목과 가격을 적습니다. 가격은 원으로 적습니다.<div class="ref"><span>제목</span><b id="rt"></b><span>가격</span><b id="rp"></b></div></li><li>설명 칸을 길게 누르고 "붙여넣기"를 누릅니다.</li></ol>
+<a class="big" id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 앱 열기</a>
 <button class="qb" id="wcopy" type="button">설명 다시 복사</button></div>
 <div id="w3p" class="pc"><h2 class="wh" tabindex="-1">휴대폰으로 옮기세요</h2>
 <div class="err" id="qrerr" hidden><p>글이 너무 길어 옮길 수 없습니다. 설명을 조금 줄여 주세요.</p><button class="qb" id="qrfix" type="button">고치기</button></div>
 <div class="qrw"><div id="qr" role="img" aria-label="휴대폰 카메라로 비추는 그림"></div>
-<div class="qrs" id="qrs"><div id="qrhow"><p class="note">당근 글은 휴대폰에서만 올릴 수 있습니다.</p><ol class="steps"><li>휴대폰 카메라를 켜서 이 그림을 비춥니다.</li><li>휴대폰 화면에 주소가 뜨면 누릅니다.</li><li>휴대폰에 이 글이 나옵니다. "설명 복사하기"를 누르고 당근에 올립니다.</li></ol>
-<p class="hint">그림이 안 읽히면 휴대폰 매물앱에서 "당근에 글쓰기"를 눌러 쓰셔도 됩니다.</p></div></div></div></div>
+<div class="qrs" id="qrs"><div id="qrhow"><p class="note">일반당근 글은 휴대폰에서만 올릴 수 있습니다.</p><ol class="steps"><li>휴대폰 카메라를 켜서 이 그림을 비춥니다.</li><li>휴대폰 화면에 주소가 뜨면 누릅니다.</li><li>휴대폰에 이 글이 나옵니다. "설명 복사하기"를 누르고 일반당근에 올립니다.</li></ol>
+<p class="hint">그림이 안 읽히면 휴대폰 매물앱에서 "일반당근에 글쓰기"를 눌러 쓰셔도 됩니다.</p></div></div></div></div>
 <div class="wend" id="wend"><button class="qb" id="whome" type="button">목록으로</button></div></div>
 </div></section>
 <div id="dlg" hidden><div class="dbox" role="alertdialog" aria-modal="true" aria-labelledby="dmsg"><p id="dmsg"></p><div class="drow"><button id="dno" type="button">아니요</button><button id="dyes" type="button">지우고 새로 쓰기</button></div></div></div>
@@ -213,7 +216,7 @@ const ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.tes
 document.documentElement.className=(MOB?'mob':'pc')+(navigator.standalone===true?' isa':'');
 let tT=0;const toast=m=>{clearTimeout(tT);$('toast').textContent=m;$('toast').hidden=false;tT=setTimeout(()=>$('toast').hidden=true,Math.max(3200,m.length*180))};
 
-// ===== 당근 글쓰기(일반 당근, 아버지가 직접) =====
+// ===== 일반당근 글쓰기(아버지가 직접 올리는 개인 중고거래 글. 2026-12-26 사장님: 화면에서는 "당근"이라 하지 않고 "일반당근"이라고 한다, 비즈채널과 헷갈리지 않게. 휴대폰 앱을 여는 말만 "당근 앱") =====
 // 적은 글은 이 기기(localStorage maemulDraft)에만 둔다. 어디로도 보내지 않는다. 열쇠가 없어도 쓸 수 있게 매물 받기보다 먼저 준비한다.
 const DK='maemulDraft',SMS='sms:+821054246147',HALF=18e5;
 let dr={n:'',p:'',d:'',s:1,o:0,t:0};
@@ -259,7 +262,7 @@ let wOpen=false,wPush=false,wExit=false,imported=false,cst='none',homeY=0,dOpen=
 try{history.scrollRestoration='manual'}catch(e){}
 const fpv=()=>{const v=man(dr.p),ok=!!dr.p.trim()&&priceOk();$('fpv').hidden=!ok;$('fpv').textContent=ok?manTxt(v)+' ('+comma(won(v))+'원)':''};
 const fill=()=>{$('fn').value=dr.n;$('fp').value=dr.p;$('fd').value=dr.d;fpv();$('wnew').hidden=!has();$('werr').hidden=true};
-// 첫 화면 단추 이름은 늘 "당근에 글쓰기"다. 쓰던 글이 있으면 그 아래 작은 글씨로 알려 준다. 매물을 못 여는 안내 화면에서도 글쓰기는 할 수 있게 단추를 보인다.
+// 첫 화면 단추 이름은 늘 "일반당근에 글쓰기"다. 쓰던 글이 있으면 그 아래 작은 글씨로 알려 준다. 매물을 못 여는 안내 화면에서도 글쓰기는 할 수 있게 단추를 보인다.
 function wbLabel(){const h=has();$('wbs').hidden=!h;$('wbs').textContent=h?(title()?'쓰던 글: '+title():'쓰던 글이 있습니다'):'';$('gdr').hidden=!gStuck}
 // 복사는 누른 그 순간에 한다(아이폰은 누른 순간이 아니면 막는다). 두 방법을 다 쓰고, 둘 다 안 되면 길게 눌러 복사하는 칸을 보여 준다.
 function copyNow(t){let ok=false;const a=document.activeElement;
@@ -307,7 +310,7 @@ function next(){const e=$('werr');e.hidden=true;e.textContent='';
  imported=false;show(2)}
 const wipe=()=>{dr.n=dr.p=dr.d='';dr.s=1;imported=false;cst='none';save()};
 const fresh=()=>ask('지금 적은 글을 지우고 새로 쓸까요?','지우고 새로 쓰기',()=>{wipe();show(1);toast('모두 지웠습니다')});
-// 첫 화면의 "당근에 글쓰기": 방금(30분 안) 쓰던 글은 하던 데서 잇는다. 오래된 글이나 마지막 단계(올리기)까지 갔던 글이 남아 있으면 이어 쓸지 새로 쓸지 먼저 묻는다(그래서 마지막 단계에는 "새로 쓰기" 단추를 따로 두지 않는다).
+// 첫 화면의 "일반당근에 글쓰기": 방금(30분 안) 쓰던 글은 하던 데서 잇는다. 오래된 글이나 마지막 단계(올리기)까지 갔던 글이 남아 있으면 이어 쓸지 새로 쓸지 먼저 묻는다(그래서 마지막 단계에는 "새로 쓰기" 단추를 따로 두지 않는다).
 const start=()=>{if(!has())return openW(1);const s=Math.min(dr.s,2);if(dr.s<3&&Date.now()-dr.t<HALF)return openW(s);ask('쓰던 글이 있습니다.'+(title()?'\n'+title():''),'지우고 새로 쓰기',()=>{wipe();openW(1)},'이어서 쓰기',()=>openW(s))};
 for(const id of['fn','fp','fd'])$(id).addEventListener('input',()=>{dr[id.charAt(1)]=$(id).value;save();if(id==='fp')fpv();$('wnew').hidden=!has();$('werr').hidden=true});
 $('w1').addEventListener('submit',e=>{e.preventDefault();next()});
