@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="매물앱">
 <title>매물앱</title><style>
-/* 매물앱(아버지용). 2026-12-26 고침: 당근 글쓰기 3단계(적기, 확인, 올리기), 컴퓨터 넓은 화면, 글씨 20px 이상. 설명: 사장님 맥 integrations/deal-board/README.md */
+/* 매물앱(아버지용). 2026-12-26 고침: 당근 글쓰기 3단계(적기, 확인, 올리기), 컴퓨터 넓은 화면, 글씨 20px 이상. 같은 날 밤: 돌아오는 법 안내(#bk, 휴대폰만). 설명: 사장님 맥 integrations/deal-board/README.md */
 /* 글씨는 G마켓 산스 Bold 하나다. 굵기 400·700 어느 쪽으로 불러도 같은 파일을 써서 덧굵게 그리지 않게 한다. 크기는 rem이라 브라우저 글자 크기·확대를 따라간다(1rem=16px 기준). */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -111,6 +111,29 @@ body.w #app,body.w #gate{display:none!important}
 #gate{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:var(--navy);color:var(--on-navy);overflow-y:auto;padding:calc(2.25rem + var(--top)) max(1.25rem,env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left))}
 #gate .in{max-width:34rem;margin:0 auto}#gate h1{font-size:2.125rem;margin-bottom:.9rem}#gate p{font-size:1.375rem;line-height:1.55;color:var(--on-navy-soft);margin-bottom:.5rem}#gre{background:var(--yellow);color:var(--on-yellow)}#gre:active{background:var(--yellow-on)}
 #toast{position:fixed;left:50%;bottom:calc(1.75rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--toast);color:var(--toast-ink);font-size:1.25rem;line-height:1.4;padding:.85rem 1.25rem .6rem;border-radius:.9rem;width:max-content;max-width:90vw;text-align:center;pointer-events:none}
+/* 돌아오는 법 안내(2026-12-26 밤, 휴대폰만). 매물을 누르면 원문이 바깥(다른 앱이나 아이폰 안쪽 브라우저)으로 열리는데 그 화면에는 우리 단추를 둘 수 없다. 그래서 나가기 직전에 돌아오는 자리를 그림으로 먼저 보여 준다.
+   그림 속 휴대폰은 머리띠와 같은 남색, 표시는 노랑이라 밝은 화면과 어두운 화면에서 똑같이 보인다(새 색 없이 있던 변수만 쓴다). 화면이 낮거나 글씨를 키워 한 화면에 다 안 들어가면 안내 안에서만 스크롤된다(뒤의 목록은 움직이지 않는다) */
+#bk{position:fixed;top:0;right:0;bottom:0;left:0;z-index:55;background:var(--dim);overflow-y:auto;overscroll-behavior:contain}
+.bkw{display:flex;min-height:100%;padding:calc(.75rem + var(--top)) max(.75rem,env(safe-area-inset-right)) calc(.75rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
+.bkb{margin:auto;width:100%;max-width:27rem;background:var(--card);box-shadow:var(--card-ring);border-radius:1.1rem;padding:.75rem 1rem 1rem}.bkb:focus{outline:none}
+.bkh{display:flex;align-items:center;gap:.75rem}.bkh b{flex:1;min-width:0;font-size:1.5rem;line-height:1.3;color:var(--title);padding-top:.2rem}
+#bkx{flex:none;border:0;border-radius:.75rem;min-height:3rem;padding:.6rem 1rem .3rem;font-size:1.25rem;line-height:1.2;background:var(--gray-btn);color:var(--ink);white-space:nowrap}#bkx:active{background:var(--gray-on)}
+.bkp{max-width:21rem;margin:.6rem auto 0}.bkp svg{display:block;width:100%;height:auto}
+.bkp .f{fill:var(--navy);stroke:var(--frame);stroke-width:4}.bkp .l{fill:var(--on-navy);opacity:.18}.bkp .w{fill:var(--on-navy)}.bkp .h{opacity:.75}.bkp .wl{fill:none;stroke:var(--on-navy);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.bkp .y{fill:none;stroke:var(--yellow);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.bkp .yf{fill:var(--yellow)}.bkp .s0{stop-color:var(--card);stop-opacity:0}.bkp .s1{stop-color:var(--card)}
+.bkp .rg{transform-box:fill-box;transform-origin:center;animation:bkr 1.6s ease-in-out infinite}@keyframes bkr{50%{transform:scale(1.1);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bkp .rg{animation:none}}
+#bkm{text-align:center;margin-top:.6rem}#bkm span{display:block;font-size:1.375rem;line-height:1.45;color:var(--ink2)}#bkm b{display:block;font-size:1.75rem;line-height:1.35;margin:.15rem 0}
+#bkm em{font-style:normal;background:var(--yellow);color:var(--on-yellow);border-radius:.4rem;padding:.3rem .4rem .05rem;margin-right:.1rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem .5rem;margin-top:.7rem;font-size:1.25rem;line-height:1.4;color:var(--sub)}.bks span{flex:1 1 100%;text-align:center}
+.bks i{font-style:normal;background:var(--navy);color:var(--on-navy);box-shadow:0 0 0 1px var(--frame);border-radius:.5rem;padding:.35rem .7rem .1rem;white-space:nowrap}
+.bks i.t::before{content:"";display:inline-block;border:solid transparent;border-width:.4rem .6rem .4rem 0;border-right-color:var(--on-navy);margin:0 .35rem .05rem 0}
+#bkn{font-size:1.25rem;line-height:1.45;color:var(--ink2);text-align:center;margin-top:.7rem}#bkn span{white-space:nowrap}
+/* 화면이 낮거나 글씨를 키워 안내가 한 화면을 넘을 때도 큰 단추는 늘 보이게 아래쪽에 붙여 둔다(다 들어갈 때는 제자리 그대로다). 단추 둘레와 그 아래는 카드 색 그림자로 가려서 지나가는 글이 비치지 않게 하고, 아래 작은 단추는 그 그림자 위에 그린다 */
+#bkgo,#bkok{margin-top:.9rem;position:-webkit-sticky;position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:1;box-shadow:0 0 0 .5rem var(--card),0 calc(.75rem + env(safe-area-inset-bottom)) 0 .5rem var(--card)}
+#bkoff{position:relative;z-index:2;display:block;width:100%;margin-top:.6rem;border:2px solid var(--edge);border-radius:.9rem;background:var(--card);color:var(--ink2);min-height:3.25rem;padding:.75rem .75rem .45rem;font-size:1.25rem;line-height:1.3}#bkoff:active{background:var(--tap)}
+#dgb{text-align:center;margin-top:.6rem}
+@media (hover:hover){#bkx:hover{background:var(--gray-on)}#bkoff:hover{background:var(--tap)}}
 @media (hover:hover){a.r:hover{box-shadow:0 0 0 3px var(--frame)}#chips button:hover{background:var(--chip-tap)}#chips button.on:hover{background:var(--chip-on)}.qb:hover,.nv a:hover,a.cafe:hover{background:var(--gray-on)}.big:hover,#wb:hover{background:var(--orange-btn-on)}#upd:hover,#wback:hover,#gre:hover{background:var(--yellow-on)}.err .qb:hover{background:var(--red-on)}}
 /* 글자를 아주 크게 쓰거나 화면을 많이 확대한 좁은 화면: 사진을 위로 올려 글 자리를 넓힌다 */
 @media (max-width:19em){a.r{grid-template-columns:minmax(0,1fr)}.ph{width:100%;height:9rem}#hd{flex-wrap:wrap}.nv div,.drow{flex-direction:column}.nv a{flex:none}}
@@ -145,7 +168,7 @@ body{padding-bottom:0}
 <div id="chips" aria-label="자주 찾는 기계"></div>
 <div class="nv sd" id="nvs"><p>네이버 벼룩시장은 따로 엽니다</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">범용 열기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">CNC 열기</a></div></div>
 </div><main id="home"><div id="warn" hidden></div><div id="list"></div><div id="instmain"></div>
-<footer><p id="foot"></p><button class="qb" id="insthow" type="button" hidden>홈 화면에 넣는 법 보기</button></footer></main></div>
+<footer><p id="foot"></p><button class="qb" id="insthow" type="button" hidden>홈 화면에 넣는 법 보기</button><button class="qb mob" id="bkhow" type="button">돌아오는 법 보기</button></footer></main></div>
 <section id="wv" hidden aria-label="일반당근에 글쓰기">
 <div id="wtop"><button id="wback" type="button">뒤로</button><b id="wtt">일반당근에 글쓰기</b><span id="wst">1 / 3</span></div>
 <div class="wbody">
@@ -169,6 +192,7 @@ body{padding-bottom:0}
 <div id="cfb" hidden><p>복사가 되지 않았습니다. 아래 글을 길게 누른 뒤 "전체 선택", "복사"를 차례로 눌러 주세요.</p><textarea id="cft" readonly rows="6" aria-label="복사할 설명"></textarea></div>
 <ol class="steps"><li>당근 앱에서 "+ 글쓰기"를 누르고 "내 물건 팔기"를 누릅니다.</li><li>사진을 넣습니다.</li><li>제목과 가격을 적습니다. 가격은 원으로 적습니다.<div class="ref"><span>제목</span><b id="rt"></b><span>가격</span><b id="rp"></b></div></li><li>설명 칸을 길게 누르고 "붙여넣기"를 누릅니다.</li></ol>
 <a class="big" id="dg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 앱 열기</a>
+<p class="hint" id="dgb">매물앱으로 돌아오려면 화면 왼쪽 맨 위를 누르세요.</p>
 <button class="qb" id="wcopy" type="button">설명 다시 복사</button></div>
 <div id="w3p" class="pc"><h2 class="wh" tabindex="-1">휴대폰으로 옮기세요</h2>
 <div class="err" id="qrerr" hidden><p>글이 너무 길어 옮길 수 없습니다. 설명을 조금 줄여 주세요.</p><button class="qb" id="qrfix" type="button">고치기</button></div>
@@ -178,6 +202,25 @@ body{padding-bottom:0}
 <div class="wend" id="wend"><button class="qb" id="whome" type="button">목록으로</button></div></div>
 </div></section>
 <div id="dlg" hidden><div class="dbox" role="alertdialog" aria-modal="true" aria-labelledby="dmsg"><p id="dmsg"></p><div class="drow"><button id="dno" type="button">아니요</button><button id="dyes" type="button">지우고 새로 쓰기</button></div></div></div>
+<div id="bk" hidden><div class="bkw"><div class="bkb" id="bkb" role="dialog" aria-modal="true" aria-labelledby="bkt" aria-describedby="bkm" tabindex="-1">
+<div class="bkh"><b id="bkt">돌아오는 법</b><button id="bkx" type="button">닫기</button></div>
+<div class="bkp" id="bkp1" aria-hidden="true"><svg viewBox="0 0 320 160"><defs><linearGradient id="bkg1" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>
+<rect class="f" x="12" y="6" width="296" height="260" rx="38"/><path class="w" d="M37 36l12-8.5v17z"/><text class="w" id="bkcn" x="55" y="43.5" font-size="20">매물앱</text>
+<path class="w h" d="M236 43v-6h4v6zm7 0v-9h4v9zm7 0v-12h4v12z"/><rect class="w h" x="264" y="30" width="24" height="13" rx="4"/>
+<rect class="l" x="34" y="84" width="100" height="13" rx="6.5"/><rect class="l" x="34" y="108" width="140" height="13" rx="6.5"/><rect class="l" x="34" y="132" width="110" height="13" rx="6.5"/>
+<rect x="0" y="122" width="320" height="38" fill="url(#bkg1)"/><rect class="y rg" x="24" y="14" width="116" height="44" rx="22"/>
+<path class="y" d="M212 96c-14-20-34-32-58-37"/><path class="yf" d="M140 56l20-7-4 22z"/><text class="yf" x="218" y="118" font-size="27">여기</text></svg></div>
+<div class="bkp" id="bkp2" aria-hidden="true" hidden><svg viewBox="0 0 320 160"><defs><linearGradient id="bkg2" x1="0" y1="1" x2="0" y2="0"><stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>
+<rect class="f" x="12" y="-106" width="296" height="260" rx="38"/><rect class="l" x="176" y="20" width="110" height="13" rx="6.5"/><rect class="l" x="146" y="44" width="140" height="13" rx="6.5"/>
+<rect x="0" y="0" width="320" height="38" fill="url(#bkg2)"/><path class="w h" d="M82 106h4v24h-4zm9 0h4v24h-4zm9 0h4v24h-4z"/><rect class="wl h" x="149" y="107" width="22" height="22" rx="7"/>
+<path class="wl" d="M234 105l-13 13 13 13"/><rect class="y rg" x="190" y="94" width="76" height="48" rx="24"/>
+<path class="y" d="M122 62c26 2 46 12 62 30"/><path class="yf" d="M194 104l-21-5 15-16z"/><text class="yf" x="52" y="72" font-size="27">여기</text></svg></div>
+<p id="bkm"><span>다 보셨으면</span><b id="bkw"><em>왼쪽 맨 위</em>를 누르세요</b><span>매물앱으로 돌아옵니다</span></p>
+<p class="bks" id="bks"><span>이 가운데 하나가 보입니다</span><i class="t">매물앱</i><i>완료</i><i>X</i></p>
+<p id="bkn" hidden></p>
+<a class="big" id="bkgo" target="_blank" rel="noopener noreferrer">매물 보러 가기</a><button class="big" id="bkok" type="button" hidden>확인</button>
+<button id="bkoff" type="button">이제 알아요, 그만 보기</button>
+</div></div></div>
 <div id="toast" role="status" hidden></div>
 <script>
 // 아이폰 홈 화면 앱이면 표시해 둔다(맨 위 흐림 대비, 위 CSS의 html.isa)
@@ -293,7 +336,7 @@ function show(s){clearTimeout(tT);$('toast').hidden=true;if(s>1&&!valid())s=1;dr
  if(s===3)paint3();
  scrollTo(0,0);const h=$('w'+s).querySelector(MOB||s<3?'.wh':'#w3p .wh'),f=!MOB&&s===1&&!title()?$('fn'):!MOB&&s===2?$('wqr'):h;try{f.focus({preventScroll:true})}catch(e){}}
 // 화면을 다시 불러온 뒤처럼 이미 글쓰기 자리에 있으면 뒤로 기록을 또 쌓지 않는다
-function openW(s){if(!wOpen){homeY=window.scrollY||0;wOpen=true;wPush=false;try{if(!(history.state&&history.state.w)){history.pushState({w:1},'');wPush=true}}catch(e){}document.body.classList.add('w');$('wv').hidden=false}show(s)}
+function openW(s){bkClose(1);if(!wOpen){homeY=window.scrollY||0;wOpen=true;wPush=false;try{if(!(history.state&&history.state.w)){history.pushState({w:1},'');wPush=true}}catch(e){}document.body.classList.add('w');$('wv').hidden=false}show(s)}
 function closeW(){wOpen=false;wExit=false;wPush=false;dr.o=0;save();document.body.classList.remove('w');$('wv').hidden=true;wbLabel();scrollTo(0,homeY);if(has())toast('쓰던 글은 그대로 있습니다')}
 const dClose=()=>{dOpen=false;dYes=dNo=null;$('dlg').hidden=true;try{if(dPrev)dPrev.focus()}catch(e){}};
 // 한 번 더 묻는 창. 위 단추(n)는 글을 지키는 쪽, 아래 단추(y)는 지우는 쪽이다. Esc·뒤로·바깥을 누르면 아무 일도 하지 않고 닫는다.
@@ -338,6 +381,70 @@ const smsH=biz=>SMS+(IOS&&!AND?'&':'?')+'body='+encodeURIComponent(smsB(biz));
 [['sms1',0],['sms2',1]].forEach(v=>{const a=$(v[0]);a.href=smsH(v[1]);a.addEventListener('click',()=>{a.href=smsH(v[1])})});
 // 화면이 가려질 때(당근으로 넘어갈 때)도 한 번 더 저장해 둔다
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&wOpen)save()});
+// ===== 돌아오는 법 안내(휴대폰만) =====
+// 2026-12-26 사장님: 매물을 누르면 일반당근 같은 바깥 화면이 열리는데, 아버지가 매물앱으로 돌아오는 자리(화면 왼쪽 맨 위)를 모를 수 있다.
+// 바깥 화면에는 우리 단추를 넣을 수 없어서 나가기 직전에 알려 준다. 매물이나 벼룩시장 링크를 누르면 안내(#bk)가 먼저 뜨고, 그 안의 큰 단추(진짜 링크)를 직접 눌러서 나간다. 스크립트로 창을 열지 않는다(그러면 아이폰에서 앱으로 넘어가지 않는다).
+// "이제 알아요, 그만 보기"를 누르면 이 기기(localStorage maemulBackOff)에 적어 두고 그 뒤로는 전처럼 바로 연다. 저장이 막힌 기기에서도 켜 둔 동안은 기억한다. 목록 맨 아래 "돌아오는 법 보기"로 언제든 다시 보고 다시 켤 수 있다.
+// 컴퓨터에서는 아무것도 하지 않는다(전과 같다). 글쓰기의 "당근 앱 열기"는 건드리지 않고 그 아래에 한 줄만 적었다.
+// (여기에 둔 까닭: 글쓰기 화면의 뒤로 가기 처리보다 나중에 듣고, 바로 아래에서 글쓰기 화면이 처음 열리기 전에 준비돼 있어야 한다)
+const BKK='maemulBackOff';let bkOff=false,bkOn=false,bkRev=false,bkGone=false,bkGoT=0,bkY=0,bkPrev=null,bkQuiet=0,bkT=0,bkBack=0,bkBackT=0,bkTy=0;
+try{bkOff=localStorage.getItem(BKK)==='1'}catch(e){}
+// 뒤로 가기: 안내를 열 때 기록을 한 칸 쌓아서({bk:1}) 휴대폰의 뒤로 단추나 옆으로 밀기로도 안내만 닫히게 한다. 화면의 단추로 닫으면 그 칸을 치운다(bkPop). 그 때문에 오는 popstate는 사람이 누른 뒤로 가기가 아니므로 세어 둔다(bkBack, 2초 지나면 잊는다)
+const bkSt=()=>{try{return!!(history.state&&history.state.bk)}catch(e){return false}},bkMine=()=>bkBack>0&&Date.now()-bkBackT<2000;
+const bkPop=()=>{if(!bkMine())bkBack=0;bkBack++;bkBackT=Date.now();try{history.back()}catch(e){bkBack--}};
+// a: 누른 링크. 없으면 다시 보기(목록 맨 아래 "돌아오는 법 보기")로 연 것이라 나가는 단추 대신 "확인"을 보인다
+function bkOpen(a){if(bkOn||!MOB)return;const go=$('bkgo'),rev=!a;bkRev=rev;bkGone=false;clearTimeout(bkT);
+ if(a){go.href=a.href;go.textContent=a.closest('.nv')||a.classList.contains('cafe')?'벼룩시장 보러 가기':'매물 보러 가기'}else go.removeAttribute('href');
+ go.hidden=rev;$('bkok').hidden=!rev;$('bkoff').textContent=rev&&bkOff?'매물 누를 때마다 다시 보기':'이제 알아요, 그만 보기';
+ clearTimeout(tT);$('toast').hidden=true;bkPrev=document.activeElement;bkY=window.scrollY||0;bkOn=true;bkQuiet=Date.now()+450;
+ if(!bkSt()){try{history.pushState({bk:1},'')}catch(e){}}
+ $('bk').hidden=false;$('bk').scrollTop=0;try{$('bkb').focus({preventScroll:true})}catch(e){}}
+// hold: 기록은 그대로 둔다(뒤로 가기로 닫히는 중이거나, 바깥 화면으로 넘어가는 중이라 기록을 건드리면 안 될 때). 목록은 보던 자리 그대로 둔다
+function bkClose(hold){if(!bkOn)return;bkOn=false;clearTimeout(bkT);$('bk').hidden=true;bkQuiet=Date.now()+400;
+ const p=bkPrev;bkPrev=null;try{if(p&&p!==document.body&&document.contains(p))p.focus({preventScroll:true})}catch(e){}
+ if(Math.abs((window.scrollY||0)-bkY)>1)scrollTo(0,bkY);
+ if(!hold&&bkSt())bkPop()}
+if(MOB){
+ // 화면을 다시 불러와 안내 기록 칸에서 시작했으면 보통 칸으로 바꿔 둔다
+ try{if(bkSt())history.replaceState(null,'')}catch(e){}
+ // 기종에 맞는 그림과 말. 아이폰 홈 화면 앱(아버지)은 적어 둔 그대로다: 앱으로 넘어가면 왼쪽 맨 위에 작은 글자 "매물앱", 안쪽 창으로 열리면 "완료"나 X.
+ // 안드로이드는 돌아오는 길이 아래 뒤로 단추다. 아이폰 브라우저(홈 화면에 넣기 전)는 작은 글자가 브라우저 이름이고, 새 창으로 열리면 그 창의 뒤로 화살표다
+ const bkAlone=navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>{try{return matchMedia('(display-mode: '+m+')').matches}catch(e){return false}});
+ if(AND){$('bkp1').hidden=true;$('bkp2').hidden=false;$('bkw').replaceChildren(E('em','','아래 뒤로 단추'),'를 누르세요');$('bks').hidden=true;
+  $('bkn').replaceChildren(E('span','','"<"'),' 모양 단추입니다. 안 보이면 화면 옆 끝에서 안쪽으로 미세요.');$('bkn').hidden=false;$('dgb').textContent='매물앱으로 돌아오려면 아래 뒤로 단추를 누르세요.'}
+ else if(!bkAlone){$('bkcn').textContent=/CriOS/.test(ua)?'Chrome':/Safari\//.test(ua)&&!/FxiOS|EdgiOS|Whale|NAVER|KAKAOTALK|DaumApps/i.test(ua)?'Safari':'뒤로';$('bks').hidden=true;
+  $('bkn').replaceChildren('새 창으로 열리면 화면 아래 왼쪽의 ',E('span','','"<"를'),' 누르세요.');$('bkn').hidden=false}
+ // 바깥으로 나가는 링크(새 창으로 여는 https 링크: 매물, 벼룩시장 열기·찾기)를 누르면 안내를 먼저 띄운다. 글쓰기의 "당근 앱 열기"(#dg)와 문자 링크는 해당 없다
+ const bkLink=t=>{const a=t&&t.closest?t.closest('a[href]'):null;return a&&a.id!=='bkgo'&&a.id!=='dg'&&a.target==='_blank'&&/^https?:$/.test(a.protocol)?a:null};
+ document.addEventListener('click',e=>{const n=Date.now(),t=e.target,stop=()=>{e.preventDefault();e.stopPropagation()};
+  if(bkOn){const g=t&&t.closest?t.closest('#bkgo'):null;
+   if(n<bkQuiet)return stop(); // 안내가 막 떴을 때 이어서 눌린 것은 버린다(두 번 빠르게 눌러도 읽기 전에 나가지 않게)
+   if(!g){if(bkLink(t))stop();return}
+   if(bkGone||!g.getAttribute('href'))return stop(); // 두 번 눌러도 한 번만 연다
+   bkGone=true;bkGoT=n;clearTimeout(bkT);bkT=setTimeout(()=>bkClose(1),400);return} // 링크는 막지 않는다(사람이 직접 누른 그대로 열린다). 안내는 곧 닫아 두어 돌아왔을 때 목록이 바로 보이게 한다
+  if(n<bkQuiet)return stop(); // 안내를 막 닫았을 때 이어서 눌린 것도 버린다(뒤에 있던 매물이 열리지 않게)
+  if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=bkLink(t);if(!a||bkOff)return; // 그만 보기로 해 두었으면 전처럼 바로 연다
+  stop();bkOpen(a)},true);
+ $('bkx').onclick=$('bkok').onclick=()=>bkClose();$('bkhow').onclick=()=>bkOpen(null);
+ $('bk').addEventListener('click',e=>{if(!$('bkb').contains(e.target))bkClose()}); // 바깥을 누르면 닫는다
+ $('bkoff').onclick=()=>{const on=bkRev&&bkOff;bkOff=!on;try{if(on)localStorage.removeItem(BKK);else localStorage.setItem(BKK,'1')}catch(e){}bkClose();
+  toast(on?'이제 매물을 누를 때마다 돌아오는 법을 먼저 보여 드립니다':'이제 매물을 누르면 바로 열립니다. 맨 아래 "돌아오는 법 보기"에서 다시 볼 수 있습니다')};
+ // Esc는 닫기, Tab은 안내 안에서만 돈다
+ addEventListener('keydown',e=>{if(!bkOn)return;
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();bkClose();return}
+  if(e.key==='Tab'){const f=[$('bkx'),bkRev?$('bkok'):$('bkgo'),$('bkoff')],k=f.length,i=f.indexOf(document.activeElement);e.preventDefault();f[i<0?(e.shiftKey?k-1:0):(i+(e.shiftKey?k-1:1))%k].focus()}},true);
+ // (컴퓨터에서 보낸 글 조각 #w= 이 들어온 것은 뒤로가 아니다. 그때는 글쓰기 화면이 열리면서 openW가 안내를 닫는다)
+ addEventListener('popstate',()=>{if(/[#&]w=/.test(location.hash||''))return;const b=bkSt();if(bkBack>0&&!bkMine())bkBack=0;
+  if(bkBack>0&&!b){bkBack--;if(bkOn){try{history.pushState({bk:1},'')}catch(e){}}return} // 내가 치운 칸이다. 그 사이 안내가 다시 열렸으면 칸을 새로 쌓는다
+  if(bkOn){if(!b)bkClose(1);return} // 사람이 누른 뒤로 가기: 안내만 닫는다
+  if(b&&!wOpen&&!dOpen)bkPop()}); // 안내가 닫혀 있는데 안내 칸에 왔으면(앞으로 가기 등) 한 칸 더 뒤로 가서 목록 칸에 선다
+ // 바깥으로 넘어갔으면 안내를 닫아 두고, 돌아왔을 때 남아 있는 기록 칸을 치운다(넘어가는 도중에는 기록을 건드리지 않는다)
+ const bkRet=()=>{if(bkOn&&bkGone)bkClose(1);if(!bkOn&&!wOpen&&!dOpen&&bkGoT&&Date.now()-bkGoT>1500&&!document.hidden&&bkSt()&&!bkMine()){bkGoT=0;bkPop()}};
+ document.addEventListener('visibilitychange',bkRet);addEventListener('pageshow',bkRet);addEventListener('focus',bkRet);
+ // 안내가 한 화면에 다 들어가 있으면(또는 안내 안에서 끝까지 밀었으면) 뒤의 목록이 따라 움직이지 않게 잡는다. 두 손가락 확대와 확대한 화면 옮기기는 그대로 둔다
+ {const b=$('bk'),vv=window.visualViewport;b.addEventListener('touchstart',e=>{if(e.touches.length===1)bkTy=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchmove',e=>{if(e.touches.length!==1||!e.cancelable||(vv&&vv.scale>1.01))return;const dy=e.touches[0].clientY-bkTy,up=b.scrollTop>0,dn=b.scrollTop+b.clientHeight<b.scrollHeight-1;if((!up&&!dn)||(dy>0&&!up)||(dy<0&&!dn))e.preventDefault()},{passive:false})}
+}
 addEventListener('hashchange',()=>{const r=takeHash();if(r===1){if(dOpen)dClose();imported=true;cst='none';if(wOpen)show(2);else openW(2)}else if(r===-1)toast('글을 가져오지 못했습니다. 컴퓨터에서 다시 해 주세요.')});
 {const r=takeHash();if(r===1){imported=true;openW(2)}else if(dr.o&&has()&&Date.now()-dr.t<HALF)openW(dr.s);else{dr.o=0;wbLabel()}if(r===-1)toast('글을 가져오지 못했습니다. 컴퓨터에서 다시 해 주세요.')}
 
@@ -450,9 +557,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 // 글쓰기에서 뒤로 돌아온 자리의 주소에도 열쇠가 남아 있게 한다(그 상태로 홈 화면에 넣어도 열리도록)
 addEventListener('popstate',()=>{if(D)keep()});
 
-// 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·안내 화면·글쓰기 화면에서는 하지 않는다. 같은 일을 노란 "새로 받기" 단추로도 한다.
+// 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·안내 화면·글쓰기 화면·돌아오는 법 안내에서는 하지 않는다. 같은 일을 노란 "새로 받기" 단추로도 한다.
 {const P=$('ptr'),PT=$('ptrt'),TH=76,MX=128,vv=window.visualViewport;let g=null,spin=false,noTap=0;
- const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0,blocked=()=>!$('gate').hidden||document.body.classList.contains('w')||!$('dlg').hidden||!!(vv&&(vv.scale>1.01||vv.offsetTop>1));
+ const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0,blocked=()=>!$('gate').hidden||document.body.classList.contains('w')||!$('dlg').hidden||bkOn||!!(vv&&(vv.scale>1.01||vv.offsetTop>1));
  const show=(h,c,t)=>{P.className=c;PT.textContent=t;P.style.height=h+'px'},shut=()=>{P.className='';P.style.height='0px'};
  const drop=()=>{if(g&&g.on&&!g.idle){noTap=Date.now()+400;shut()}g=null};
  addEventListener('touchstart',e=>{if(g)drop();if(e.touches.length!==1||blocked()||!top())return;const el=e.target;if(el&&el.closest&&el.closest('input,textarea,select,#gate'))return;
