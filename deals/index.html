@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261226-6"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261226-7"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -41,7 +41,8 @@ main{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-
 #nv{background:#ffd43b;color:#3b2a00;border-radius:12px;padding:8px 9px 9px;margin-bottom:8px}#nv p{font-size:13px;line-height:1.35;margin:0 2px 6px}#nv div{display:flex;gap:8px}
 #nv a{flex:1 1 0;min-width:0;display:block;text-align:center;background:#111827;color:#fff;border-radius:10px;min-height:46px;padding:14px 4px 10px;font-size:16px;line-height:1.25;text-decoration:none}
 #src{display:flex;gap:6px;margin-bottom:6px}.s{flex:1 1 0;min-width:0;border-radius:9px;padding:6px 7px 5px;background:#e4f3e8;color:#14532d;text-decoration:none;font-size:13px;line-height:1.3}.s small{display:block;font-size:11.5px;line-height:1.35}.s.bad{background:#b91c1c;color:#fff}.s.gap{background:#ffe08a;color:#5b3a00}
-a.cafe{display:inline-block;margin:0 2px 10px;padding:12px 14px 9px;border-radius:10px;background:#ffd43b;color:#3b2a00;font-size:15px;line-height:1.3;text-decoration:none}
+/* 검색할 때 찾은 글(과 숨긴 글) 다음 맨 아래에 두는 벼룩시장 검색 단추(2026-12-26 제목 아래에서 맨 아래로 옮김). 누르기 쉽게 높이 46px, 위아래 간격을 둔다. 찾은 글이 없으면 제목 바로 아래에 붙는다 */
+a.cafe{display:block;width:-webkit-fit-content;width:fit-content;max-width:calc(100% - 4px);min-height:46px;margin:14px 2px 6px;padding:14px 14px 10px;border-radius:10px;background:#ffd43b;color:#3b2a00;font-size:15px;line-height:1.3;text-decoration:none}h2+a.cafe{margin-top:0}
 h2{font-size:16px;color:#12304f;padding:9px 3px 6px;line-height:1.3}h2 small{display:block;font-size:12px;color:#4b5563;margin-top:1px}
 a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px 8px 6px;margin-bottom:7px;min-height:92px;text-decoration:none;color:inherit;border-left:6px solid transparent}
 a.r:active{background:#eef2f7}a.r.new{border-left-color:#e11d48}a.r.ours{background:#e3edf9}a.r.gone .t{color:#4b5563}
@@ -188,9 +189,10 @@ function draw(forceList) {
   $('sum').textContent = nu ? `새 글 ${fr.length}건\n전체 ${tot}건` : `전체 ${tot}건`;
   $('foot').textContent = '당근은 검색어 4개 결과만 봅니다(전국 전체 아님, 지역은 동 이름 위주). 3개월 넘은 글과 판매완료·삽니다·프레스·방전기·MV 밀링·부품은 숨깁니다. 자료는 문과장님 사무실 컴이 15분마다 올리고(멈추면 사장님 컴이 대신), 휴대폰에는 5분쯤 늦게 보일 수 있습니다. 맨 위에서 화면을 아래로 당기면 바로 새로 받습니다.';
   if (ts.length) { const ok = [...fr, ...ol].filter(x => hit(x, ts)), hs = (D.hiddenList || []).filter(x => hit(x, ts)), h = E('h2', '', `'${Q.trim()}' 검색 결과 ${ok.length}건`);
-    h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + (flea ? ' · 벼룩시장은 받아 온 글만' : ' · 벼룩시장은 빠져 있음')));
-    const c = E('a', 'cafe', '벼룩시장에서도 찾기'); link(c, 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(Q.trim()) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
-    const k = [h, c, ...ok.map(x => row(x, n))]; if (hs.length) { const d = E('details'); d.open = true; d.append(E('summary', '', `숨긴 글 중 ${hs.length}건`)); for (const x of hs) d.append(hrow(x)); k.push(d); }
+    h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + (flea ? ' · 벼룩시장은 최근 글만' : ' · 벼룩시장은 빠져 있음')));
+    // 벼룩시장 검색 단추(2026-12-26): 찾은 글과 숨긴 글 다음, 맨 아래에 하나만 둔다(찾은 글이 없으면 제목 바로 아래). 자료에 벼룩시장 글이 있으면 목록에는 최근 글만 있으므로 '지난 글 더 찾기', 없으면 '벼룩시장에서도 찾기'다. 누르면 가는 주소는 같다
+    const c = E('a', 'cafe', flea ? '벼룩시장 지난 글 더 찾기' : '벼룩시장에서도 찾기'); link(c, 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(Q.trim()) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
+    const k = [h, ...ok.map(x => row(x, n))]; if (hs.length) { const d = E('details'); d.open = true; d.append(E('summary', '', `숨긴 글 중 ${hs.length}건`)); for (const x of hs) d.append(hrow(x)); k.push(d); } k.push(c);
     L.replaceChildren(...k); if (moved) scrollTo(0, 0); return; }
   const h1 = E('h2', nu ? 'i' : '', `새 글 ${fr.length}건`); h1.append(E('small', '', nu ? `24시간 ${d1}건` : `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
   const cut = tot > items.length ? `오래된 ${tot - items.length}건은 생략` : '', h2 = E('h2', nu ? 'i' : '', `끌올·이전 글 ${ol.length}건`); if (!nu) h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (cut ? ' · ' + cut : ''))); else if (cut) h2.append(E('small', '', cut));

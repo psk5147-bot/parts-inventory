@@ -394,7 +394,8 @@ function draw(force){const n=Date.now(),W=[];
  $('foot').textContent='모여라·중고나라·당근'+(nvIn?'·벼룩시장':'')+' 글을 15분마다 모읍니다. 팔린 글, 삽니다 글, 부품 글은 뺐습니다.';
  if(ts.length){const ok=[...fr,...ol].filter(x=>hit(x,ts)),h=E('h2','',`"${Q.trim()}" 찾은 글 ${ok.length}건`),kids=[h];
   if(!ok.length)kids.push(E('div','card','찾는 글이 없습니다. 다른 낱말로 찾아 보세요.'));
-  const c=E('a','cafe',`벼룩시장에서 "${Q.trim()}" 찾기`);link(c,'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q='+encodeURIComponent(Q.trim())+'&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
+  // 벼룩시장 검색 단추는 찾은 글 다음 맨 아래에 하나만 둔다(찾은 글이 없으면 안내 바로 아래). 자료에 벼룩시장 글이 있으면 목록에는 최근 글만 있으므로 '지난 글 더 찾기', 없으면 '벼룩시장에서도 찾기'다(2026-12-26). 누르면 가는 주소는 같다
+  const c=E('a','cafe',nvIn?'벼룩시장 지난 글 더 찾기':'벼룩시장에서도 찾기');link(c,'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q='+encodeURIComponent(Q.trim())+'&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
   kids.push(...ok.map(x=>row(x,n)),c);L.replaceChildren(...kids);if(moved)toTop();return}
  const kids=[E('h2','',`새로 올라온 글 ${fr.length}건`),...fr.map(x=>row(x,n))];if(!fr.length)kids.push(E('div','card','최근 3일 안에 새로 올라온 글이 없습니다.'));
  kids.push(NVI,E('h2','',`이전 글 ${ol.length}건`),...ol.map(x=>row(x,n)));L.replaceChildren(...kids);if(moved)toTop()}
