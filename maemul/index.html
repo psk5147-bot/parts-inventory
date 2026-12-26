@@ -23,7 +23,7 @@ body{font-family:GS,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-se
 :root{--top:calc(env(safe-area-inset-top) + min(100*env(safe-area-inset-top),36px))}
 #sb{position:fixed;top:0;left:0;right:0;height:var(--top);background-color:#12304f;z-index:7}
 html.isa #sb{min-height:12px}
-html.isa body{background-color:#12304f}html.isa body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;background:#eef0f3;z-index:-1}
+html.isa{scrollbar-color:rgba(0,0,0,.4) transparent}html.isa body{background-color:#12304f}html.isa body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;background:#eef0f3;z-index:-1}
 button,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:4px solid #f59e0b;outline-offset:2px}
 .pc .mob,.mob .pc{display:none!important}
@@ -336,10 +336,12 @@ addEventListener('hashchange',()=>{const r=takeHash();if(r===1){if(dOpen)dClose(
 
 // ===== 매물 목록 =====
 (async()=>{
-// 자료: 문과장 맥미니가 암호화해 올리는 파일. 열쇠는 이 주소 뒤(#k=)에만 있고 이 파일에는 없다.
-const RAW='https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-data/deals.bin',LS='maemulKey';
-// 손으로 새로 받을 때 함께 쓰는 주소. RAW는 깃허브가 5분쯤 옛 파일을 주기도 해서, 같은 파일을 깃허브 API로도 받는다(공개 저장소라 로그인·토큰 없음, 한 인터넷 주소에서 1시간 60번까지).
-const API='https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/deals.bin?ref=deals-data';
+// 자료: 암호화된 파일 두 벌이다(같은 형식·같은 열쇠). 열쇠는 이 주소 뒤(#k=)에만 있고 이 파일에는 없다.
+//  own: 사장님 맥이 올림(deals-owner, 벼룩시장 글이 들어 있다). 이것을 먼저 받고, 없거나 깨졌거나 35분 넘게 오래됐으면 moon도 받아 더 새것을 보인다. 사장님 폰 화면(deals/)과 같은 규칙이다(2026-12-26 사장님 "문과장컴보다 내컴을 이용하게", 사장님 맥은 끄지 않는다). 어느 쪽 자료인지는 화면에 적지 않는다
+//  moon: 문과장 맥미니가 올림(deals-data)
+// raw는 평소 주소, api는 손으로 새로 받을 때 함께 쓰는 주소다. raw는 깃허브가 5분쯤 옛 파일을 주기도 해서, 같은 파일을 깃허브 API로도 받는다(공개 저장소라 로그인·토큰 없음, 한 인터넷 주소에서 1시간 60번까지).
+const SRC={own:{raw:'https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-owner/deals.bin',api:'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/deals.bin?ref=deals-owner'},
+ moon:{raw:'https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-data/deals.bin',api:'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/deals.bin?ref=deals-data'}},STALE=35*6e4,LS='maemulKey';
 // 벼룩시장(네이버 카페 범용 186·CNC 185) 글도 자료에 들어오면 다른 글과 같은 칸으로 날짜순에 섞어 보여 준다. 이름표는 둘 다 "벼룩시장"
 const N={daum:'모여라',joongna:'중고나라',daangn:'당근',naver186:'벼룩시장',naver185:'벼룩시장'},NV=x=>x.src==='naver186'||x.src==='naver185',DAY=864e5,NEW=3*DAY,CH=['선반','밀링','머시닝','CNC','연마','보링'];
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),md=t=>{const d=new Date(t);return d.getMonth()+1+'월 '+d.getDate()+'일'},same=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
@@ -349,7 +351,7 @@ const T0=x=>x.t0===undefined?(x.bumped&&x.src==='joongna'?null:x.ts):x.t0,T1=x=>
 const when=x=>{const a=T0(x);if(a!=null)return dh(a,x.dateOnly);const b=dh(T1(x));return b?'다시 올림 '+b:''};
 // 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
 const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';const link=(a,u)=>{if(web(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}};
-let D=null,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,apiOff=0,job=null,jobM=false;
+const BEST={own:null,moon:null};let D=null,DS='',ownMiss=false,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,apiOff=0,job=null,jobM=false;
 const gate=(m,re)=>{window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=false;$('gmsg').textContent=m;$('gre').hidden=!re;$('gre').onclick=()=>location.reload();gStuck=true;wbLabel()};
 
 // 열쇠 찾기: 주소 뒤(#k=) → 주소 물음표(?k=) → 이 기기에 저장해 둔 것. 아이폰 홈 화면 앱은 사파리와 저장 공간이 달라서 주소에 든 열쇠가 기본이다. 컴퓨터도 한 번 열쇠 주소로 열면 저장되어 다음부터 그대로 열린다.
@@ -387,8 +389,8 @@ function draw(force){const n=Date.now(),W=[];
  const late=(n-D.at)/6e4,items=Array.isArray(D.items)?D.items:[];
  if(late>45)W.push(`자료가 ${same(D.at,n)?'오늘':md(D.at)} ${hm(D.at)} 것에서 멈춰 있습니다. 새 글이 더 있을 수 있습니다.`);if(netFail>1)W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷을 확인해 주세요.');
  $('warn').hidden=!W.length;$('warn').textContent=W.join(' ');$('sum').textContent=`${items.length}건 · ${same(D.at,n)?'오늘':md(D.at)} ${hm(D.at)}`;
- const ts=terms(),key=ts.join(' ')+(comp?'~':'');if(!force&&D.at===last&&key===lastQ&&n-drawn<10*6e4)return;
- const moved=key.replace('~','')!==lastQ.replace('~','');last=D.at;drawn=n;lastQ=key;const L=$('list');
+ const ts=terms(),key=ts.join(' ')+(comp?'~':'');if(!force&&DS+D.at===last&&key===lastQ&&n-drawn<10*6e4)return;
+ const moved=key.replace('~','')!==lastQ.replace('~','');last=DS+D.at;drawn=n;lastQ=key;const L=$('list');
  const fr=items.filter(x=>{const a=T0(x);return a!=null&&n-a<NEW}).sort((a,b)=>T0(b)-T0(a)),ol=items.filter(x=>!fr.includes(x)).sort((a,b)=>(T1(b)||0)-(T1(a)||0));
  const nvIn=items.some(NV),nvT=nvIn?'네이버 벼룩시장 바로 가기':'네이버 벼룩시장은 따로 엽니다';$('nvs').firstChild.textContent=nvT;NVI.firstChild.textContent=nvT;
  $('foot').textContent='모여라·중고나라·당근'+(nvIn?'·벼룩시장':'')+' 글을 15분마다 모읍니다. 팔린 글, 삽니다 글, 부품 글은 뺐습니다.';
@@ -400,20 +402,30 @@ function draw(force){const n=Date.now(),W=[];
  const kids=[E('h2','',`새로 올라온 글 ${fr.length}건`),...fr.map(x=>row(x,n))];if(!fr.length)kids.push(E('div','card','최근 3일 안에 새로 올라온 글이 없습니다.'));
  kids.push(NVI,E('h2','',`이전 글 ${ol.length}건`),...ol.map(x=>row(x,n)));L.replaceChildren(...kids);if(moved)toTop()}
 
-// 파일 받기. 자동 갱신은 평소 주소(RAW)만 쓴다. 손으로 새로 받을 때(당기기·노란 단추)는 API와 RAW를 함께 받아 더 새것을 쓴다(둘의 깃허브 캐시가 따로다: API 1분쯤, RAW 5분쯤).
+// 파일 받기. 자동 갱신은 평소 주소(raw)만 쓴다. 손으로 새로 받을 때(당기기·노란 단추)는 api와 raw를 함께 받아 더 새것을 쓴다(둘의 깃허브 캐시가 따로다: api 1분쯤, raw 5분쯤).
 async function get(u,ms,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(u,h?{cache:'no-cache',signal:c.signal,headers:h}:{cache:'no-cache',signal:c.signal});if(!r.ok)throw Object.assign(Error('자료 '+r.status),{res:r});
   const b=new Uint8Array(await r.arrayBuffer());if(b.length<32||b[0]!==72||b[1]!==68||b[2]!==49)throw Error('자료 형식이 다름');return b}finally{clearTimeout(t)}}
-function grab(manual){if(!manual)return get(RAW,20000).then(b=>[{b}]);
+function grab(s,manual){const A=SRC[s];if(!manual)return get(A.raw,20000).then(b=>[{b}]);
  return new Promise((ok,no)=>{const out=[];let left=1,t=0;const fin=()=>{clearTimeout(t);out.length?ok(out):no(Error('자료를 받지 못함'))},step=()=>{if(--left<=0)fin();else if(out.length&&!t)t=setTimeout(fin,3000)}; // 하나가 오면 다른 하나는 3초만 더 기다린다
-  if(Date.now()>apiOff){left=2;get(API,10000,{accept:'application/vnd.github.raw'}).then(b=>{out.push({b,fresh:true})},e=>{const r=e.res;if(r&&(r.status===403||r.status===429)){const n=Date.now(),x=(+r.headers.get('x-ratelimit-reset')||0)*1000;apiOff=x>n&&x<n+36e5?x:n+10*6e4}}).then(step)} // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 RAW만
-  get(RAW,20000).then(b=>{out.push({b})},()=>{}).then(step)})}
+  if(Date.now()>apiOff){left=2;get(A.api,10000,{accept:'application/vnd.github.raw'}).then(b=>{out.push({b,fresh:true})},e=>{const r=e.res;if(r&&(r.status===403||r.status===429)){const n=Date.now(),x=(+r.headers.get('x-ratelimit-reset')||0)*1000;apiOff=x>n&&x<n+36e5?x:n+10*6e4}}).then(step)} // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 raw만
+  get(A.raw,20000).then(b=>{out.push({b})},()=>{}).then(step)})}
+// 한 벌을 받아 푼다. 못 받았거나 깨졌으면 x가 없다. bad: 받았는데 열쇠로 풀리지 않은 파일 수
+async function load(s,manual){let x=null,fresh=false,bad=0,got=[];try{got=await grab(s,manual)}catch{}
+ for(const o of got){try{let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.b.subarray(3,15),additionalData:o.b.subarray(0,3)},KEY,o.b.subarray(15))}catch{bad++;continue}
+   const d=JSON.parse(new TextDecoder().decode(pt));if(!d||!Array.isArray(d.items)||!(d.at>0))continue;if(o.fresh)fresh=true;if(!x||d.at>x.at)x=d}catch{}}
+ return{x,fresh,bad}}
 async function pull1(manual){if(busy)return'busy';busy=true;lastPull=Date.now();if(manual||!D)draw();let wrong=false,res='fail';
- try{let d=null,fresh=false,bad=0;
-  for(const o of await grab(manual)){try{let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.b.subarray(3,15),additionalData:o.b.subarray(0,3)},KEY,o.b.subarray(15))}catch{bad++;continue}
-    const x=JSON.parse(new TextDecoder().decode(pt));if(!x||!Array.isArray(x.items))continue;if(o.fresh)fresh=true;if(!d||x.at>d.at)d=x}catch{}}
-  if(!d){wrong=bad>0;throw Error(wrong?'열쇠':'자료 내용이 다름')}
-  const changed=!D||d.at>D.at;if(!D||d.at>=D.at)D=d; // 깃허브 캐시가 더 옛 자료를 주면 버린다(뒤로 가지 않게)
+ try{ // old: 없거나 35분 넘게 오래됨. pick: 전에 본 것과 이번에 받은 것 중 새것(깃허브 캐시가 더 옛 자료를 주면 버린다, 뒤로 가지 않게)
+  const R={},old=x=>!x||Date.now()-x.at>STALE,pick=s=>{const a=BEST[s],b=R[s]&&R[s].x;return b&&(!a||b.at>=a.at)?b:a};
+  if(ownMiss||(BEST.own&&old(BEST.own)))[R.own,R.moon]=await Promise.all([load('own',manual),load('moon',manual)]); // 사장님 맥 자료가 없거나 오래된 줄 이미 알면 둘을 함께 받는다
+  else{R.own=await load('own',manual);if(old(pick('own')))R.moon=await load('moon',manual)} // 평소에는 사장님 맥 자료만 받고, 받아 보니 없거나 깨졌거나 오래됐을 때만 맥미니 자료도 받는다
+  ownMiss=!R.own.x;const rs=Object.values(R);
+  if(!rs.some(r=>r.x)){wrong=rs.every(r=>r.bad);throw Error(wrong?'열쇠':'자료를 받지 못함')} // 받아 본 쪽이 모두 열쇠로 안 풀릴 때만 열쇠 탓으로 본다(한쪽만 깨졌고 다른 쪽은 못 받은 것은 열쇠 탓이 아니다)
+  for(const s in R)BEST[s]=pick(s);
+  // 사장님 맥 자료가 35분 안이면 그것, 아니면 둘 중 더 새것
+  const o=BEST.own,m=BEST.moon,w=!o?'moon':!old(o)||!m||m.at<=o.at?'own':'moon',d=w==='own'?o:m;
+  const changed=!D||DS+D.at!==w+d.at,fresh=!!(R[w]&&R[w].fresh);D=d;DS=w;
   netFail=0;keep();window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=true;res=changed?'new':'same';
   if(manual)toast(hk(D.at)+(changed?' 매물로 바뀌었습니다':fresh?' 매물이 가장 새것입니다':' 매물 그대로입니다. 새 매물은 5분쯤 늦게 올 수 있습니다'))}
  catch(e){if(wrong&&!D){busy=false;if(!fromUrl){try{localStorage.removeItem(LS)}catch{}}gate('주소의 열쇠가 맞지 않습니다. 주소가 바뀌었을 수 있으니 형록이에게 새 주소를 받아 주세요.');return res}
@@ -425,7 +437,8 @@ const find=()=>{Q=$('q').value;$('qx').className=Q?'on':'';chips();draw()};
 $('q').addEventListener('input',e=>{comp=e.isComposing;find()});$('q').addEventListener('compositionend',()=>{comp=false;find()});
 $('q').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){if(MOB)$('q').blur()}else if(e.key==='Escape'&&$('q').value){$('q').value='';comp=false;find()}});
 $('qx').onclick=()=>{$('q').value='';comp=false;find();toTop();if(!MOB)$('q').focus()};$('upd').onclick=()=>pull(true);
-setInterval(()=>{if(document.hidden)return;if(Date.now()-lastPull>5*6e4-5000)pull();else if(D)draw()},60000);
+// 사장님 맥 자료가 35분을 막 넘겼으면 5분을 채우지 않고 바로 한 번 다시 받는다(맥미니 자료와 견주게). 넘긴 뒤에는 평소대로 5분마다다
+setInterval(()=>{if(document.hidden)return;const n=Date.now(),o=BEST.own;if(n-lastPull>5*6e4-5000||(o&&n-o.at>STALE&&lastPull<o.at+STALE))pull();else if(D)draw()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastPull>6e4)pull()});addEventListener('online',()=>pull());addEventListener('pageshow',e=>{if(e.persisted)pull()});
 // 글쓰기에서 뒤로 돌아온 자리의 주소에도 열쇠가 남아 있게 한다(그 상태로 홈 화면에 넣어도 열리도록)
 addEventListener('popstate',()=>{if(D)keep()});
