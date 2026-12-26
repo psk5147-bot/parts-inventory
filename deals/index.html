@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261226-10"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261226-11"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -13,6 +13,8 @@
    색 표와 쓰임: 사장님 맥 integrations/deal-board/dark-colors.md. 색을 새로 쓸 때는 값을 바로 적지 말고 변수를 만들어 두 값(밝음, 어두움)을 다 정한다. 사진은 어둡게 하지 않는다. */
 :root{color-scheme:light dark;--bg:#f3f4f6;--card:#fff;--card-ring:none;--tap:#eef2f7;--ours:#e3edf9;--ph:#dfe3e8;--field:#fff;--ink:#111827;--ink-strong:#0f172a;--ink2:#374151;--sub:#4b5563;--hint:#5b6472;--title:#12304f;--link:#1d4ed8;--red-ink:#b91c1c;--rose-ink:#be123c;--amber-ink:#92400e;--line:#e5e7eb;--field-line:#cbd5e1;--q-line:#fff;--frame:#12304f;--navy:#12304f;--navy2:#1e4a75;--navy-btn:#12304f;--on-navy:#fff;--on-navy-sub:#cfe0f2;--yellow:#ffd43b;--yellow-on:#f2c200;--on-yellow:#3b2a00;--on-yellow-sub:#5b3a00;--pill:#111827;--t-gray:#4b5563;--t-blue:#1d4ed8;--t-green:#15803d;--t-orange:#c2410c;--on-tag:#fff;--new:#e11d48;--new-tag:#e11d48;--red:#b91c1c;--ok-bg:#e4f3e8;--ok-ink:#14532d;--warn-bg:#ffe08a;--warn-ink:#5b3a00;--man-bg:#fff1cc;--man-ink:#6b4300;--blue-btn:#1d4ed8;--green-btn:#15803d;--on-green-sub:#dcfce7;--orange-btn:#c2410c;--gray-btn:#e5e7eb;--toast:#111827;--toast-ink:#fff;--dim:rgba(15,23,42,.55);--shadow:rgba(15,23,42,.25);--scroll:rgba(0,0,0,.4)}
 @media (prefers-color-scheme:dark){:root{--bg:#0e151f;--card:#1c2838;--card-ring:0 0 0 1px #3a4b64;--tap:#25344a;--ours:#172c48;--ph:#2b384b;--field:#151f2d;--ink:#f1f5f9;--ink-strong:#f8fafc;--ink2:#d5dde8;--sub:#b4c0cf;--hint:#93a1b3;--title:#c8dcf5;--link:#99bfff;--red-ink:#ffa3a3;--rose-ink:#ffa3b5;--amber-ink:#f5b872;--line:#2e3b4e;--field-line:#5d7391;--q-line:#6b93c7;--frame:#6b93c7;--navy-btn:#27568b;--new:#f43f5e;--new-tag:#be123c;--red:#ad1c1c;--ok-bg:#1f5a36;--ok-ink:#dcfce7;--warn-bg:#614500;--warn-ink:#ffe9a8;--man-bg:#5c4a1f;--man-ink:#fff1cc;--blue-btn:#1c49cc;--green-btn:#166534;--orange-btn:#9a3412;--gray-btn:#3a4a60;--toast:#e8edf3;--toast-ink:#111827;--dim:rgba(0,0,0,.66);--shadow:rgba(0,0,0,.5);--scroll:rgba(255,255,255,.4)}}
+/* 자리표시 글자: 색 규칙이 따로 없는 입력칸(로그인 이메일)은 브라우저 기본 회색이라 어두운 칸에서 흐리다(3.6:1). 어두운 화면에서만 색을 정한다. 밝은 화면은 브라우저 기본 그대로다 */
+@media (prefers-color-scheme:dark){input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* 당겨서 새로고침(2026-12-25): 브라우저 자체 새로고침·튕김과 겹치지 않게 한다 */
