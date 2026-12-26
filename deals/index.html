@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261226-2"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261226-3"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -39,31 +39,36 @@ a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:c
 a.r:active{background:#eef2f7}a.r.new{border-left-color:#e11d48}a.r.ours{background:#e3edf9}a.r.gone .t{color:#4b5563}
 .ph{width:96px;height:76px;border-radius:8px;background:#dfe3e8;display:grid;place-items:center;font-size:12px;color:#4b5563;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .bx{min-width:0}.t{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.n{background:#e11d48;color:#fff;border-radius:5px;padding:2px 6px 0;font-size:12px;margin-right:5px;vertical-align:1px}
+.n{background:#e11d48;color:#fff;border-radius:5px;padding:2px 6px 0;font-size:12px;margin-right:5px;vertical-align:1px;white-space:nowrap}
 .p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:2px}.p strong{font-size:19px;font-weight:400;color:#0f172a}.p strong.q{font-size:15px;color:#4b5563}.p span{font-size:12px;color:#374151}.p .c{background:#ffe08a;color:#5b3a00;border-radius:5px;padding:2px 6px 0}
 .m{font-size:12.5px;line-height:1.4;color:#4b5563;display:flex;flex-wrap:wrap;align-items:center;gap:1px 7px;margin-top:2px}.m b{color:#be123c;font-weight:400}.m i{font-style:normal;color:#1d4ed8}.m .g{color:#92400e}
-.k{border-radius:5px;padding:2px 6px 0;font-size:11.5px;color:#fff;background:#4b5563;white-space:nowrap}.k.daum{background:#1d4ed8}.k.joongna{background:#15803d}.k.daangn{background:#c2410c}
+.k{border-radius:5px;padding:2px 6px 0;font-size:11.5px;color:#fff;background:#4b5563;white-space:nowrap}.k.daum{background:#1d4ed8}.k.joongna{background:#15803d}.k.daangn{background:#c2410c}.k.naver186,.k.naver185{background:#ffd43b;color:#3b2a00}
 details{background:#fff;border-radius:12px;padding:4px 12px;margin-top:10px}summary{font-size:15px;color:#12304f;line-height:1.35;padding:11px 0 9px}summary small{font-size:12px;color:#4b5563;display:block;margin-top:2px}
 a.h{display:block;font-size:14px;line-height:1.4;color:#111827;text-decoration:none;padding:11px 0 9px;border-top:1px solid #e5e7eb}a.h em{font-style:normal;color:#92400e;margin-right:6px}a.h small{display:block;font-size:12px;color:#4b5563}
 footer{font-size:12px;line-height:1.5;color:#4b5563;padding:10px 14px 4px}footer button{border:0;background:none;color:#1d4ed8;font-size:13px;min-height:44px;padding:14px 16px 12px 0;text-decoration:underline}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(243,244,246,.96);border-top:1px solid #d1d5db;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-#wbtn{display:block;width:100%;height:56px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;font-size:20px;padding-top:4px;box-shadow:0 2px 8px rgba(29,78,216,.35)}#wbtn:active{background:#1e40af}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#12304f;box-shadow:0 -2px 10px rgba(15,23,42,.25);padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#wbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border:0;border-radius:12px;background:#ffd43b;color:#3b2a00;font-size:20px;line-height:1.2;padding:4px 10px 0;white-space:nowrap}#wbtn small{font-size:13px;color:#5b3a00;padding-top:1px}#wbtn:active{background:#f2c200}
 #sh{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.55);display:flex;align-items:flex-end}
 #sh .box{width:100%;max-height:100%;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-#sh h3{font-size:19px;color:#12304f;margin:0 2px 4px}#sh p{font-size:13px;line-height:1.45;color:#374151;margin:6px 2px}#sh p.y{background:#fff4c2;color:#3b2a00;border-radius:9px;padding:8px 10px 6px;margin:8px 0}
-a.w{display:block;min-height:58px;border-radius:12px;background:#12304f;color:#fff;text-decoration:none;font-size:18px;line-height:1.25;padding:12px 14px 9px;margin-top:8px}a.w small{display:block;font-size:12px;color:#cfe0f2;margin-top:1px}a.w.jn{background:#15803d}a.w.jn small{color:#dcfce7}a.w.dg{background:#c2410c}a.w.dg small{color:#ffedd5}a.w:active{opacity:.8}
+#sh h3{font-size:19px;color:#12304f;margin:0 2px 4px}#sh p{font-size:13px;line-height:1.45;color:#374151;margin:6px 2px}
+a.w{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:space-between;gap:0 8px;min-height:64px;border-radius:12px;background:#12304f;color:#fff;text-decoration:none;font-size:19px;line-height:1.25;padding:12px 12px 9px 14px;margin-top:8px}
+a.w i{flex:none;font-style:normal;font-size:13px;line-height:1.2;white-space:nowrap;background:#ffd43b;color:#3b2a00;border-radius:999px;padding:5px 10px 2px}
+a.w small{flex:0 0 100%;font-size:12px;color:#cfe0f2;margin-top:1px}a.w.jn{background:#15803d}a.w.jn small{color:#dcfce7}a.w:active{opacity:.8}
+@media(max-width:340px){a.w{font-size:17px}a.w i{font-size:12px;padding:5px 8px 2px}}
 #shx{width:100%;margin-top:10px}
 #lg,#boot{position:fixed;inset:0;z-index:30;background:#12304f;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #lg .in,#boot .in{max-width:420px;margin:0 auto}#lg h1,#boot h1{font-size:26px;color:#fff;margin-bottom:4px}#lg .sub,#boot .sub{font-size:14px;line-height:1.5;color:#cfe0f2;margin-bottom:14px;white-space:normal}
 #lg label{display:block;font-size:13px;color:#374151;margin:10px 0 4px}#lg input{width:100%;height:50px;border:2px solid #cbd5e1;border-radius:10px;padding:3px 12px 0;font-size:16px;color:#111827;background:#fff}#lg input:focus{outline:none;border-color:#1d4ed8}
 #lgerr{color:#b91c1c;font-size:14px;line-height:1.4;margin-top:10px}#lgbtn{width:100%;margin-top:14px;min-height:52px;font-size:18px}#lgbtn:disabled{opacity:.6}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;font-size:14px;line-height:1.3;padding:10px 16px 8px;border-radius:999px;max-width:88vw;text-align:center}
-/* 2026-12-26 사장님 화면(body.own)은 맥 앱 모양이다: 출처 칸은 머리띠 아래 남색 띠, 설명글과 글쓰기 없음. 문과장 화면은 그대로다 */
+/* 2026-12-26 새 모양(body.nu: 사장님·문과장)은 맥 앱 모양이다: 출처 칸은 머리띠 아래 남색 띠, 설명글 없음. 사장님은 보기 전용이고 문과장(body.moon)만 아래에 글쓰기 막대가 있다. 그 밖의 계정은 예전 모양 그대로다 */
 #warn.soft{background:#ffe08a;color:#5b3a00}
-body.own{padding-bottom:calc(16px + env(safe-area-inset-bottom))}body.own #nv,body.own #foot{display:none}body.own #sum{white-space:pre}
-body.own #src{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;background:#12304f;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}body.own #src:empty{display:none}
-body.own .s{grid-column:span 2}body.own .s.man{grid-column:span 3;background:#fff1cc;color:#6b4300}
-body.own h2.i small{display:inline;margin:0 0 0 8px}body.own #toast{bottom:calc(30px + env(safe-area-inset-bottom))}
+body.nu{padding-bottom:calc(16px + env(safe-area-inset-bottom))}body.nu #nv,body.nu #foot{display:none}body.nu #sum{white-space:pre}
+body.nu #src{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;background:#12304f;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}body.nu #src:empty{display:none}
+body.nu .s{grid-column:span 2}body.nu .s.man{grid-column:span 3;background:#fff1cc;color:#6b4300}
+body.nu h2.i small{display:inline;margin:0 0 0 8px}body.nu #toast{bottom:calc(30px + env(safe-area-inset-bottom))}
+/* 문과장: 글쓰기 막대(70px + 아이폰 아래 안전 영역)가 맨 아래 글·로그아웃을 가리지 않게 아래 여백을 막대보다 크게 두고, 알림도 막대 위에 띄운다 */
+body.moon{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.moon #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
 </style></head><body>
 <div id="boot"><div class="in"><h1>새 매물판</h1><p class="sub" id="bootmsg">불러오는 중입니다.</p><button class="btn" id="bootre" type="button" hidden>다시 열기</button></div></div>
 <div id="lg" hidden><div class="in"><h1>새 매물판</h1><p class="sub">대표·문과장 전용입니다. 재고 앱과 같은 계정으로 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
@@ -79,13 +84,11 @@ body.own h2.i small{display:inline;margin:0 0 0 8px}body.own #toast{bottom:calc(
 <div id="nv"><p>네이버 CNC 벼룩시장 글은 여기에 자동으로 안 나옵니다. 눌러서 직접 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩 범용 보기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩 CNC 보기</a></div></div>
 <nav id="src"></nav><div id="list"></div></main>
 <footer><p id="foot"></p><p id="who"></p><button id="insthow" type="button" hidden>홈 화면에 추가하는 법</button><button id="out" type="button">로그아웃</button></footer>
-<div id="bar" hidden><button id="wbtn" type="button">글쓰기</button></div>
-<div id="sh" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shh"><h3 id="shh">어디에 글을 쓸까요?</h3><p>누르면 그 사이트의 글쓰기 화면이 새 창으로 열립니다. 글은 직접 쓰고 등록합니다.</p>
-<p class="y">벼룩시장은 네이버 계정 휴대길(bossking0)로 로그인한 상태에서 써야 합니다. 다른 계정이면 네이버에서 먼저 바꾸세요.</p>
-<a class="w" id="w186" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 범용<small>네이버 카페 CNC 벼룩시장 · 범용 공작기계</small></a>
-<a class="w" id="w185" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 CNC<small>네이버 카페 CNC 벼룩시장 · CNC 공작기계</small></a>
-<a class="w jn" id="wjn" href="https://web.joongna.com/product/form?type=regist" target="_blank" rel="noopener noreferrer">중고나라<small>중고나라 판매글 쓰기</small></a>
-<a class="w dg" id="wdg" href="https://www.daangn.com/kr/" target="_blank" rel="noopener noreferrer">당근 앱 열기<small id="wdgs">당근은 앱에서만 글을 쓸 수 있습니다. 앱이 열리면 글쓰기를 누르세요.</small></a>
+<div id="bar" hidden><button id="wbtn" type="button">글쓰기<small>벼룩시장 · 중고나라</small></button></div>
+<div id="sh" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shh"><h3 id="shh">어디에 글을 쓸까요?</h3><p>누르면 글쓰기 화면이 새 창으로 열립니다. 노란 칸의 아이디로 로그인돼 있는지 보고, 다르면 먼저 바꾸세요.</p>
+<a class="w" id="w186" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 범용<i>아이디 bossking0</i><small>네이버 카페 CNC 벼룩시장 · 범용 공작기계</small></a>
+<a class="w" id="w185" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 CNC<i>아이디 bossking0</i><small>네이버 카페 CNC 벼룩시장 · CNC 공작기계</small></a>
+<a class="w jn" id="wjn" href="https://web.joongna.com/product/form?type=regist" target="_blank" rel="noopener noreferrer">중고나라<i>아이디 hwacheon8521</i><small>중고나라 판매글 쓰기</small></a>
 <button class="btn g" id="shx" type="button">닫기</button></div></div>
 <div id="toast" hidden></div>
 <script>
@@ -99,9 +102,10 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 const auth = getAuth(initializeApp({ apiKey: "AIzaSyB-wYELUMAs85APk_P4wRIpX216Tw50-2U", authDomain: "parts-inventory-71606.firebaseapp.com", projectId: "parts-inventory-71606", storageBucket: "parts-inventory-71606.firebasestorage.app", messagingSenderId: "216547721139", appId: "1:216547721139:web:c99ed4ea1c66be198515c6" }));
 const ALLOWED = ['mohoro@naver.com', 'mixfactorydj@gmail.com'];
 // 계정 구분(2026-12-26). 재고 앱 Firestore 규칙에 적힌 두 계정의 고유번호가 기준이고, 못 알아보면 이메일로 본다. 화면과 받는 자료를 나누는 데만 쓴다(권한은 예전처럼 열쇠 문서 규칙이 지킨다).
-// own 사장님: 보기 전용, 맥 앱 모양. moon 문과장: 글쓰기 있음. 그 밖의 계정(etc)은 문과장 쪽 자료를 받는 예전 동작 그대로다.
+// own 사장님: 보기 전용, 맥 앱 모양. moon 문과장: 사장님과 같은 모양에 글쓰기 막대가 더 있다(자료는 사무실 컴 것만 받는다). 그 밖의 계정(etc)은 문과장 쪽 자료를 받는 예전 모양·동작 그대로다.
 const UIDS = new Map([['j9OwgWw3NTefukVDDhDdswqrYkG2', 'own'], ['ne6NYViabuUejkhWCkmiUEnaNEy2', 'moon']]), MAILS = new Map([['mohoro@naver.com', 'own'], ['mixfactorydj@gmail.com', 'moon']]);
 const roleOf = u => !u ? '' : UIDS.get(u.uid) || MAILS.get(String(u.email || '').toLowerCase()) || 'etc';
+const isNu = r => r === 'own' || r === 'moon'; // 새 모양(맥 앱 모양)을 쓰는 계정
 // 암호화된 자료는 두 벌이다(같은 형식·같은 열쇠, 로그인한 두 계정만 읽을 수 있는 열쇠 문서로 푼다).
 //  moon: 문과장 사무실 컴이 15분마다 올림(deals-data). 문과장 화면은 이것만 받는다(사장님 맥이 꺼져 있어도 상관없다).
 //  own: 사장님 맥이 올림(deals-owner). 사장님 화면은 이것을 먼저 받고, 없거나 35분 넘게 오래됐으면 moon도 받아 더 새것을 보인다.
@@ -110,7 +114,8 @@ const GH = 'psk5147-bot/hwacheon-deals', addr = b => ({ raw: 'https://raw.github
 const SRC = { own: addr('deals-owner'), moon: addr('deals-data') }, STALE = 35 * 6e4;
 const KEYDOC = 'https://firestore.googleapis.com/v1/projects/parts-inventory-71606/databases/(default)/documents/dealboard/mobile';
 const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['joongna', '중고나라', 'https://web.joongna.com/search?category=257&sort=RECENT_SORT'], ['daangn', '당근 (일부)', 'https://www.daangn.com/kr/buy-sell/?search=' + encodeURIComponent('밀링머신')]];
-const SN = [['벼룩시장 범용', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186'], ['벼룩시장 CNC', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185']]; // 사장님 화면의 벼룩시장 바로가기(벼룩시장 글은 휴대폰 자료에 없다)
+// 새 모양 화면의 벼룩시장 칸(누르면 게시판이 열린다). 자료에 벼룩시장 글(src가 naver186·naver185)이 들어 있으면 다른 출처와 같은 카드로 날짜순에 섞여 보이고 이 칸에 시각·건수가 나온다. 없으면 바로가기 안내만 보인다
+const SN = [['naver186', '벼룩시장 범용', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186'], ['naver185', '벼룩시장 CNC', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185']], isFlea = x => x.src === 'naver186' || x.src === 'naver185';
 const N = { daum: '모여라', joongna: '중고나라', daangn: '당근', naver186: '벼룩 범용', naver185: '벼룩 CNC' }, DAY = 864e5, NEW = 3 * DAY;
 const $ = i => document.getElementById(i), E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }), md = t => { const d = new Date(t); return d.getMonth() + 1 + '/' + d.getDate(); }, same = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -130,17 +135,17 @@ function row(x, n) {
   const ph = E('div', 'ph', '사진 없음'); if (web(x.img)) { const i = E('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { ph.textContent = '사진 없음'; }; i.src = x.img; ph.replaceChildren(i); }
   const t = E('div', 't'); if (isNew) t.append(E('span', 'n', '새 글')); t.append(String(x.title || ''));
   const p = E('div', 'p'); p.append(E('strong', x.man == null ? 'q' : '', x.price)); if (x.priceRaw) p.append(E('span', '', x.priceRaw)); if (x.sise) { p.append(E('span', '', x.sise.text)); if (x.sise.check) p.append(E('span', 'c', '확인 필요')); }
-  const m = E('div', 'm'); m.append(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src), E('b', '', when(x)), E('span', '', x.region || '지역 원문 확인')); if (x.year) m.append(E('span', '', x.year + '년식')); if (x.ours) m.append(E('i', '', x.ours)); if (x.gone) m.append(E('span', 'g', x.goneIn ? '목록에서 사라짐 · 팔렸거나 지워진 듯' : '최근 목록 밖 · ' + dh(x.gone, true) + ' 마지막 확인'));
+  const m = E('div', 'm'); m.append(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src), E('b', '', when(x)), E('span', '', x.region || x.regionNote || '지역 원문 확인')); if (x.year) m.append(E('span', '', x.year + '년식')); if (x.ours) m.append(E('i', '', x.ours)); if (x.gone) m.append(E('span', 'g', x.goneIn ? '목록에서 사라짐 · 팔렸거나 지워진 듯' : '최근 목록 밖 · ' + dh(x.gone, true) + ' 마지막 확인'));
   const bx = E('div', 'bx'); bx.append(t, p, m); a.append(ph, bx); return a;
 }
 function hrow(x) { const a = E('a', 'h'); link(a, x.url); a.append(E('em', '', x.why), String(x.title || ''), E('small', '', x.price + ' · ' + (N[x.src] || x.src) + ' · ' + dh(x.t1, true))); return a; }
 // 검색: 띄어쓰기·하이픈·대소문자 무시, 낱말이 여러 개면 모두 들어간 글만. 한글 조합 중에는 자모로 풀어 비교한다.
 let Q = '', comp = false; const nz = s => String(s || '').normalize('NFC').toLowerCase().replace(/[\s\-_.,·/()\[\]]+/g, '');
 const terms = () => Q.normalize('NFC').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\s+/).map(nz).filter(Boolean);
-const hit = (x, ts) => { const f = [x.title, x.region, N[x.src] || x.src, x.year ? x.year + '년식' : '', x.ours, x.why].map(nz).join('|'), d = comp ? f.normalize('NFD') : f; return ts.every(t => d.includes(comp ? t.normalize('NFD') : t)); };
+const hit = (x, ts) => { const f = [x.title, x.region, N[x.src] || x.src, x.year ? x.year + '년식' : '', x.ours, x.why, ...(isFlea(x) ? ['벼룩시장 네이버 카페'] : [])].map(nz).join('|'), d = comp ? f.normalize('NFD') : f; return ts.every(t => d.includes(comp ? t.normalize('NFD') : t)); };
 
 function draw(forceList) {
-  const n = Date.now(), W = [], own = ROLE === 'own', warn = (t, soft) => { $('warn').hidden = !t; $('warn').textContent = t; $('warn').className = t && soft ? 'soft' : ''; };
+  const n = Date.now(), W = [], own = ROLE === 'own', nu = isNu(ROLE), warn = (t, soft) => { $('warn').hidden = !t; $('warn').textContent = t; $('warn').className = t && soft ? 'soft' : ''; };
   if (!auth.currentUser) return;
   if (denied) { $('upd').textContent = '권한 없음'; $('upd').className = 'bad'; $('sum').textContent = ''; $('src').replaceChildren();
     const c = E('div', 'card', '이 계정(' + (auth.currentUser.email || '') + ')은 매물판을 볼 권한이 없습니다. 대표 또는 문과장 계정으로 다시 로그인해 주세요.'); $('list').replaceChildren(c); warn(''); return; }
@@ -151,28 +156,29 @@ function draw(forceList) {
   if (late > 35) W.push('자동 갱신이 멈췄습니다(' + (own ? '사장님 맥과 사무실 컴 자료가 모두 오래됐거나 받지 못함' : '사무실 컴이 꺼졌거나 인터넷이 끊김') + `). 아래는 ${md(D.at)} ${hm(D.at)} 자료라 새 글이 더 있을 수 있습니다.`);
   else if (own && DS === 'moon') soft = (BEST.own ? `사장님 맥 자료가 ${hk(BEST.own.at)}에 멈춰 있어` : '사장님 맥 자료를 받지 못해') + ' 사무실 컴 자료를 보여 줍니다.';
   if (netFail > 1) W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷 연결을 확인해 주세요.');
+  const items = Array.isArray(D.items) ? D.items : [], flea = items.some(isFlea);
   const cells = S0.map(([k, l, u]) => { const s = (D.sources || {})[k], bad = !s || s.error || !s.lastOk || n - s.lastOk > 65 * 6e4, gap = !bad && s.gap, a = E('a', 's' + (bad ? ' bad' : gap ? ' gap' : ''), l); link(a, u);
     a.append(E('small', '', gap ? '끊긴 동안 글을 놓쳤을 수 있음' : (bad ? (s && s.error || '갱신 안 됨') + ' · ' : '') + (s && s.lastOk ? (bad ? '마지막 ' : '') + (same(s.lastOk, n) ? '' : md(s.lastOk) + ' ') + hm(s.lastOk) + (bad ? '' : ' · ' + (s.count || 0) + '건') : '성공 없음')));
     if (gap) W.push(`${l}: ${md(s.gap.from)} ${hm(s.gap.from)}부터 ${md(s.gap.to)} ${hm(s.gap.to)}까지 수집이 끊겨 그 사이 글을 놓쳤을 수 있습니다.`); return a; });
-  if (own) cells.unshift(...SN.map(([l, u]) => { const a = E('a', 's man', l); link(a, u); a.append(E('small', '', '목록에 없음 · 눌러서 보기')); return a; }));
+  if (nu) cells.unshift(...SN.map(([k, l, u]) => { const a = E('a', 's man', l), s = (D.sources || {})[k], c = items.filter(x => x.src === k).length, ok = !!s && s.lastOk > 0; link(a, u); // 그 게시판 글이 있거나 65분 안에 받아 온 기록이 있을 때만 시각·건수를 적는다
+    a.append(E('small', '', c || (ok && n - s.lastOk <= 65 * 6e4) ? (ok ? (same(s.lastOk, n) ? '' : md(s.lastOk) + ' ') + hm(s.lastOk) + ' · ' : '') + (ok && typeof s.count === 'number' ? s.count : c) + '건' : '목록에 없음 · 눌러서 보기')); return a; }));
   $('src').replaceChildren(...cells);
   warn(W.concat(soft || []).join(' '), !W.length);
   const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''), sig = DS + D.at; if (!forceList && sig === last && key === lastQ && n - drawn < 10 * 6e4) return;
   const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = sig; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
-  const items = Array.isArray(D.items) ? D.items : [];
   const fr = items.filter(x => { const a = T0(x); return a != null && n - a < NEW; }).sort((a, b) => T0(b) - T0(a)), ol = items.filter(x => !fr.includes(x)).sort((a, b) => T1(b) - T1(a)), d1 = fr.filter(x => n - T0(x) < DAY).length, tot = D.total || items.length;
-  $('sum').textContent = own ? `새 글 ${fr.length}건\n전체 ${tot}건` : `전체 ${tot}건`;
+  $('sum').textContent = nu ? `새 글 ${fr.length}건\n전체 ${tot}건` : `전체 ${tot}건`;
   $('foot').textContent = '당근은 검색어 4개 결과만 봅니다(전국 전체 아님, 지역은 동 이름 위주). 3개월 넘은 글과 판매완료·삽니다·프레스·방전기·MV 밀링·부품은 숨깁니다. 자료는 문과장님 사무실 컴이 15분마다 올리고(멈추면 사장님 컴이 대신), 휴대폰에는 5분쯤 늦게 보일 수 있습니다. 맨 위에서 화면을 아래로 당기면 바로 새로 받습니다.';
   if (ts.length) { const ok = [...fr, ...ol].filter(x => hit(x, ts)), hs = (D.hiddenList || []).filter(x => hit(x, ts)), h = E('h2', '', `'${Q.trim()}' 검색 결과 ${ok.length}건`);
-    h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + ' · 벼룩시장은 빠져 있음'));
+    h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + (flea ? ' · 벼룩시장은 받아 온 글만' : ' · 벼룩시장은 빠져 있음')));
     const c = E('a', 'cafe', '벼룩시장에서도 찾기'); link(c, 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(Q.trim()) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
     const k = [h, c, ...ok.map(x => row(x, n))]; if (hs.length) { const d = E('details'); d.open = true; d.append(E('summary', '', `숨긴 글 중 ${hs.length}건`)); for (const x of hs) d.append(hrow(x)); k.push(d); }
     L.replaceChildren(...k); if (moved) scrollTo(0, 0); return; }
-  const h1 = E('h2', own ? 'i' : '', `새 글 ${fr.length}건`); h1.append(E('small', '', own ? `24시간 ${d1}건` : `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
-  const cut = tot > items.length ? `오래된 ${tot - items.length}건은 생략` : '', h2 = E('h2', own ? 'i' : '', `끌올·이전 글 ${ol.length}건`); if (!own) h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (cut ? ' · ' + cut : ''))); else if (cut) h2.append(E('small', '', cut));
+  const h1 = E('h2', nu ? 'i' : '', `새 글 ${fr.length}건`); h1.append(E('small', '', nu ? `24시간 ${d1}건` : `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
+  const cut = tot > items.length ? `오래된 ${tot - items.length}건은 생략` : '', h2 = E('h2', nu ? 'i' : '', `끌올·이전 글 ${ol.length}건`); if (!nu) h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (cut ? ' · ' + cut : ''))); else if (cut) h2.append(E('small', '', cut));
   const kids = [h1, ...fr.map(x => row(x, n))]; if (!fr.length) kids.push(E('div', 'card', '최근 3일 안에 새로 올라온 글이 없습니다.')); kids.push(h2, ...ol.map(x => row(x, n)));
   const hc = Object.entries(D.hidden || {}), hn = hc.reduce((a, [, v]) => a + v, 0);
-  if (hn) { const d = E('details'); d.open = open; const s = E('summary', '', `숨긴 글 ${hn}건 보기`); s.append(E('small', '', hc.map(([k, v]) => k + ' ' + v).join(', ') + (own ? '' : ' · 기계인데 숨었으면 알려 주세요'))); d.append(s); for (const x of D.hiddenList || []) d.append(hrow(x)); kids.push(d); }
+  if (hn) { const d = E('details'); d.open = open; const s = E('summary', '', `숨긴 글 ${hn}건 보기`); s.append(E('small', '', hc.map(([k, v]) => k + ' ' + v).join(', ') + (nu ? '' : ' · 기계인데 숨었으면 알려 주세요'))); d.append(s); for (const x of D.hiddenList || []) d.append(hrow(x)); kids.push(d); }
   L.replaceChildren(...kids); if (moved) scrollTo(0, 0);
 }
 
@@ -258,11 +264,8 @@ async function newer() {
   } catch {}
 }
 
-// 글쓰기 창. 당근은 웹에서 글을 쓸 수 없어 앱을 연다.
+// 글쓰기 창(문과장만): 벼룩시장 범용·CNC, 중고나라. 당근은 문과장이 올리지 않아 뺐다(2026-12-26 사장님 "문과장은 당근에 안올려 아부지만"). 목록의 당근 매물과 당근 출처 칸은 그대로다
 const ua = navigator.userAgent, AND = /Android/i.test(ua), IOS = !AND && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-if (AND) $('wdg').href = 'intent://open?from=website#Intent;scheme=karrot;package=com.towneers.www;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.towneers.www') + ';end';
-else if (IOS) $('wdg').href = 'https://daangn.onelink.me/oWdR?af_dp=' + encodeURIComponent('karrot://open?from=website') + '&deep_link_value=' + encodeURIComponent('karrot://open?from=website') + '&af_force_deeplink=true';
-else { $('wdg').firstChild.textContent = '당근 열기'; $('wdgs').textContent = '당근은 휴대폰 앱에서만 글을 쓸 수 있습니다. 여기서는 당근 홈만 열립니다.'; }
 const shut = () => { if (!$('sh').hidden) { $('sh').hidden = true; if (history.state && history.state.sh) history.back(); } };
 $('wbtn').onclick = () => { if (ROLE !== 'moon') return; $('sh').hidden = false; history.pushState({ sh: 1 }, ''); };
 $('shx').onclick = shut; $('sh').addEventListener('click', e => { if (e.target === $('sh')) shut(); });
@@ -323,8 +326,8 @@ onAuthStateChanged(auth, user => {
   // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
   gen++; ROLE = roleOf(user);
   D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
-  // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님 화면은 보기 전용에 맥 앱 모양이고, 출처 칸을 머리띠 바로 아래로 옮긴다(2026-12-26)
-  $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('own', ROLE === 'own'); (ROLE === 'own' ? $('warn') : $('list')).before($('src'));
+  // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님·문과장 화면은 맥 앱 모양(body.nu)이고 출처 칸을 머리띠 바로 아래로 옮긴다. 문과장(body.moon)만 아래에 글쓰기 막대가 있다(2026-12-26). 그 밖의 계정은 예전 모양이다
+  const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
   if (user) pull();
 }, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });
