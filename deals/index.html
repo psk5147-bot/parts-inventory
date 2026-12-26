@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261226-3"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261226-6"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -13,6 +13,14 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* 당겨서 새로고침(2026-12-25): 브라우저 자체 새로고침·튕김과 겹치지 않게 한다 */
 html,body{overscroll-behavior-y:contain}
+/* 아이폰 홈 화면 앱 맨 위 흐림 대비(2026-12-26). 설명: README "아이폰 홈 화면 앱 맨 위 흐림".
+   iOS 26부터 아이폰이 홈 화면 앱의 시계 줄과 그 아래 40pt쯤을 뿌옇게 흐리고 그 위에 화면 바탕색을 덧칠한다(사장님 폰 캡처: 시계 줄 59pt, 흐림은 위에서 97pt쯤까지). 이미 깔린 앱은 화면 쪽에서 이 흐림을 끌 수 없다.
+   html.isa는 아이폰 홈 화면 앱일 때만 붙는다(style 바로 아래 스크립트). 안드로이드·컴퓨터·사파리 탭은 아무것도 달라지지 않는다.
+   가) 문서 바탕색을 머리띠와 같은 남색으로 해서 덧칠이 남색이 되게 한다. 목록의 밝은 회색은 body가 바탕 그림으로 칠해 보이는 모양은 같다(맨 아래에서 튕길 때만 남색이 잠깐 보인다).
+       시계·배터리 글자가 남색 위에서 검게 남아 안 보이면 이 줄(가)의 두 규칙만 지운다. 그러면 시계 줄은 예전처럼 밝은 회색이고 글자 여백(나)은 그대로다.
+   나) 머리띠 글자와 단추를 28px 더 내려 흐림 밖에 둔다. 시계 줄 높이가 0이면 0이다. iOS 27.3부터 흐림이 줄었다고 하니, 폰에서 또렷하면 28px(로그인 화면은 14px)를 줄이거나 이 줄(나)을 지운다. */
+html.isa{background-color:#12304f;scrollbar-color:rgba(0,0,0,.4) transparent}html.isa body{background-color:transparent;background-image:linear-gradient(#f3f4f6,#f3f4f6)}
+html.isa header{padding-top:calc(7px + env(safe-area-inset-top) + min(100*env(safe-area-inset-top),28px))}html.isa #lg,html.isa #boot{padding-top:calc(28px + env(safe-area-inset-top) + min(100*env(safe-area-inset-top),14px))}
 #ptr{height:0;overflow:hidden;background:#12304f;color:#fff;display:flex;align-items:flex-end;justify-content:center;transition:height .2s ease-out}#ptr.mv{transition:none}
 #ptr div{flex:none;display:flex;align-items:center;justify-content:center;gap:11px;height:56px;font-size:16px;line-height:1.2;white-space:nowrap}#ptrt{padding-top:3px}
 #ptri{flex:none;width:12px;height:12px;border:solid #ffd43b;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}#ptr.rdy #ptri{transform:translateY(3px) rotate(225deg)}
@@ -48,14 +56,16 @@ a.h{display:block;font-size:14px;line-height:1.4;color:#111827;text-decoration:n
 footer{font-size:12px;line-height:1.5;color:#4b5563;padding:10px 14px 4px}footer button{border:0;background:none;color:#1d4ed8;font-size:13px;min-height:44px;padding:14px 16px 12px 0;text-decoration:underline}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#12304f;box-shadow:0 -2px 10px rgba(15,23,42,.25);padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #wbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border:0;border-radius:12px;background:#ffd43b;color:#3b2a00;font-size:20px;line-height:1.2;padding:4px 10px 0;white-space:nowrap}#wbtn small{font-size:13px;color:#5b3a00;padding-top:1px}#wbtn:active{background:#f2c200}
-#sh{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.55);display:flex;align-items:flex-end}
-#sh .box{width:100%;max-height:100%;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-#sh h3{font-size:19px;color:#12304f;margin:0 2px 4px}#sh p{font-size:13px;line-height:1.45;color:#374151;margin:6px 2px}
+#sh,#dg{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.55);display:flex;align-items:flex-end}
+#sh .box,#dg .box{width:100%;max-height:100%;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#sh h3,#dg h3{font-size:19px;color:#12304f;margin:0 2px 4px}#sh p,#dg p{font-size:13px;line-height:1.45;color:#374151;margin:6px 2px}
 a.w{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:space-between;gap:0 8px;min-height:64px;border-radius:12px;background:#12304f;color:#fff;text-decoration:none;font-size:19px;line-height:1.25;padding:12px 12px 9px 14px;margin-top:8px}
 a.w i{flex:none;font-style:normal;font-size:13px;line-height:1.2;white-space:nowrap;background:#ffd43b;color:#3b2a00;border-radius:999px;padding:5px 10px 2px}
 a.w small{flex:0 0 100%;font-size:12px;color:#cfe0f2;margin-top:1px}a.w.jn{background:#15803d}a.w.jn small{color:#dcfce7}a.w:active{opacity:.8}
 @media(max-width:340px){a.w{font-size:17px}a.w i{font-size:12px;padding:5px 8px 2px}}
-#shx{width:100%;margin-top:10px}
+#shx,#dgx{width:100%;margin-top:10px}
+/* 당근 검색어 고르는 창(2026-12-26): 위쪽 "당근 (일부)" 칸을 누르면 뜬다. 수집하는 검색어 네 개를 두 줄로 */
+#dgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}#dgl a.w{margin-top:0;justify-content:center;text-align:center;background:#c2410c;padding:12px 6px 9px}
 #lg,#boot{position:fixed;inset:0;z-index:30;background:#12304f;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #lg .in,#boot .in{max-width:420px;margin:0 auto}#lg h1,#boot h1{font-size:26px;color:#fff;margin-bottom:4px}#lg .sub,#boot .sub{font-size:14px;line-height:1.5;color:#cfe0f2;margin-bottom:14px;white-space:normal}
 #lg label{display:block;font-size:13px;color:#374151;margin:10px 0 4px}#lg input{width:100%;height:50px;border:2px solid #cbd5e1;border-radius:10px;padding:3px 12px 0;font-size:16px;color:#111827;background:#fff}#lg input:focus{outline:none;border-color:#1d4ed8}
@@ -69,7 +79,10 @@ body.nu .s{grid-column:span 2}body.nu .s.man{grid-column:span 3;background:#fff1
 body.nu h2.i small{display:inline;margin:0 0 0 8px}body.nu #toast{bottom:calc(30px + env(safe-area-inset-bottom))}
 /* 문과장: 글쓰기 막대(70px + 아이폰 아래 안전 영역)가 맨 아래 글·로그아웃을 가리지 않게 아래 여백을 막대보다 크게 두고, 알림도 막대 위에 띄운다 */
 body.moon{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.moon #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
-</style></head><body>
+</style><script>
+// 아이폰 홈 화면 앱이면 html에 isa를 붙인다(맨 위 흐림 대비, 위 CSS의 html.isa). 첫 그림 전에 해야 해서 여기 둔다
+if(navigator.standalone===true)document.documentElement.classList.add('isa');
+</script></head><body>
 <div id="boot"><div class="in"><h1>새 매물판</h1><p class="sub" id="bootmsg">불러오는 중입니다.</p><button class="btn" id="bootre" type="button" hidden>다시 열기</button></div></div>
 <div id="lg" hidden><div class="in"><h1>새 매물판</h1><p class="sub">대표·문과장 전용입니다. 재고 앱과 같은 계정으로 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
 <div id="insthome"></div>
@@ -90,6 +103,8 @@ body.moon{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.moon #toa
 <a class="w" id="w185" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 CNC<i>아이디 bossking0</i><small>네이버 카페 CNC 벼룩시장 · CNC 공작기계</small></a>
 <a class="w jn" id="wjn" href="https://web.joongna.com/product/form?type=regist" target="_blank" rel="noopener noreferrer">중고나라<i>아이디 hwacheon8521</i><small>중고나라 판매글 쓰기</small></a>
 <button class="btn g" id="shx" type="button">닫기</button></div></div>
+<div id="dg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dgh"><h3 id="dgh">당근에서 무엇을 볼까요?</h3><p>당근은 아래 네 검색어의 결과만 모읍니다. 누르면 그 검색 결과가 새 창으로 열립니다.</p>
+<div id="dgl"></div><button class="btn g" id="dgx" type="button">닫기</button></div></div>
 <div id="toast" hidden></div>
 <script>
 // 8초 안에 화면이 안 뜨면(인터넷 끊김 등) 안내한다
@@ -113,7 +128,9 @@ const isNu = r => r === 'own' || r === 'moon'; // 새 모양(맥 앱 모양)을 
 const GH = 'psk5147-bot/hwacheon-deals', addr = b => ({ raw: 'https://raw.githubusercontent.com/' + GH + '/' + b + '/deals.bin', api: 'https://api.github.com/repos/' + GH + '/contents/deals.bin?ref=' + b });
 const SRC = { own: addr('deals-owner'), moon: addr('deals-data') }, STALE = 35 * 6e4;
 const KEYDOC = 'https://firestore.googleapis.com/v1/projects/parts-inventory-71606/databases/(default)/documents/dealboard/mobile';
-const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['joongna', '중고나라', 'https://web.joongna.com/search?category=257&sort=RECENT_SORT'], ['daangn', '당근 (일부)', 'https://www.daangn.com/kr/buy-sell/?search=' + encodeURIComponent('밀링머신')]];
+// 당근은 수집기가 이 네 검색어의 결과만 모은다(맥·맥미니 config.json의 daangnQueries와 같은 낱말·순서). 새 모양 화면에서는 당근 칸을 누르면 이 가운데 고르는 창이 뜬다
+const DG = ['밀링머신', '범용선반', 'CNC선반', '머시닝센터'], dgUrl = w => 'https://www.daangn.com/kr/buy-sell/?search=' + encodeURIComponent(w);
+const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['joongna', '중고나라', 'https://web.joongna.com/search?category=257&sort=RECENT_SORT'], ['daangn', '당근 (일부)', dgUrl(DG[0])]];
 // 새 모양 화면의 벼룩시장 칸(누르면 게시판이 열린다). 자료에 벼룩시장 글(src가 naver186·naver185)이 들어 있으면 다른 출처와 같은 카드로 날짜순에 섞여 보이고 이 칸에 시각·건수가 나온다. 없으면 바로가기 안내만 보인다
 const SN = [['naver186', '벼룩시장 범용', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186'], ['naver185', '벼룩시장 CNC', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185']], isFlea = x => x.src === 'naver186' || x.src === 'naver185';
 const N = { daum: '모여라', joongna: '중고나라', daangn: '당근', naver186: '벼룩 범용', naver185: '벼룩 CNC' }, DAY = 864e5, NEW = 3 * DAY;
@@ -158,6 +175,7 @@ function draw(forceList) {
   if (netFail > 1) W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷 연결을 확인해 주세요.');
   const items = Array.isArray(D.items) ? D.items : [], flea = items.some(isFlea);
   const cells = S0.map(([k, l, u]) => { const s = (D.sources || {})[k], bad = !s || s.error || !s.lastOk || n - s.lastOk > 65 * 6e4, gap = !bad && s.gap, a = E('a', 's' + (bad ? ' bad' : gap ? ' gap' : ''), l); link(a, u);
+    if (nu && k === 'daangn') { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog'); a.onclick = e => { e.preventDefault(); sheet('dg'); }; } // 주소는 남겨 두되(길게 누르면 밀링머신 검색) 누르면 검색어 고르는 창
     a.append(E('small', '', gap ? '끊긴 동안 글을 놓쳤을 수 있음' : (bad ? (s && s.error || '갱신 안 됨') + ' · ' : '') + (s && s.lastOk ? (bad ? '마지막 ' : '') + (same(s.lastOk, n) ? '' : md(s.lastOk) + ' ') + hm(s.lastOk) + (bad ? '' : ' · ' + (s.count || 0) + '건') : '성공 없음')));
     if (gap) W.push(`${l}: ${md(s.gap.from)} ${hm(s.gap.from)}부터 ${md(s.gap.to)} ${hm(s.gap.to)}까지 수집이 끊겨 그 사이 글을 놓쳤을 수 있습니다.`); return a; });
   if (nu) cells.unshift(...SN.map(([k, l, u]) => { const a = E('a', 's man', l), s = (D.sources || {})[k], c = items.filter(x => x.src === k).length, ok = !!s && s.lastOk > 0; link(a, u); // 그 게시판 글이 있거나 65분 안에 받아 온 기록이 있을 때만 시각·건수를 적는다
@@ -253,7 +271,8 @@ addEventListener('online', () => { if (auth.currentUser) pull(); });
 // 새 판 확인(2026-12-26): 홈 화면 앱은 켜 둔 채 며칠씩 쓰기도 한다. 다른 앱에 갔다가 돌아올 때 10분에 한 번, 이 화면의 새 판이 올라왔는지 보고 달라졌으면 한 번 다시 연다.
 // 로그인 화면·글쓰기 창·검색 중에는 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
 const VER = (document.querySelector('meta[name="hw-ver"]') || {}).content || ''; let verAt = Date.now();
-const calm = () => !document.hidden && !!auth.currentUser && $('sh').hidden && !$('q').value && navigator.onLine !== false;
+const SHS = ['sh', 'dg'], shOpen = () => SHS.some(i => !$(i).hidden); // 아래에서 올라오는 창 두 개: sh 글쓰기(문과장만), dg 당근 검색어 고르기(사장님·문과장)
+const calm = () => !document.hidden && !!auth.currentUser && !shOpen() && !$('q').value && navigator.onLine !== false;
 async function newer() {
   if (!VER || !calm() || Date.now() - verAt < 10 * 6e4) return; verAt = Date.now();
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); let h = ''; try { const r = await fetch(location.href.replace(/#.*$/, ''), { cache: 'no-store', signal: c.signal }); if (r.ok) h = await r.text(); } finally { clearTimeout(t); }
@@ -266,17 +285,22 @@ async function newer() {
 
 // 글쓰기 창(문과장만): 벼룩시장 범용·CNC, 중고나라. 당근은 문과장이 올리지 않아 뺐다(2026-12-26 사장님 "문과장은 당근에 안올려 아부지만"). 목록의 당근 매물과 당근 출처 칸은 그대로다
 const ua = navigator.userAgent, AND = /Android/i.test(ua), IOS = !AND && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-const shut = () => { if (!$('sh').hidden) { $('sh').hidden = true; if (history.state && history.state.sh) history.back(); } };
-$('wbtn').onclick = () => { if (ROLE !== 'moon') return; $('sh').hidden = false; history.pushState({ sh: 1 }, ''); };
-$('shx').onclick = shut; $('sh').addEventListener('click', e => { if (e.target === $('sh')) shut(); });
-addEventListener('popstate', () => { $('sh').hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+// 창은 닫기 단추·바깥 누르기·뒤로 가기·Esc로 닫는다. 한 번에 하나만 뜬다
+const shutAll = () => SHS.forEach(i => { $(i).hidden = true; });
+const shut = () => { if (shOpen()) { shutAll(); if (history.state && history.state.sh) history.back(); } };
+const sheet = i => { const was = shOpen(); SHS.forEach(j => { $(j).hidden = j !== i; }); if (!was) history.pushState({ sh: 1 }, ''); };
+$('wbtn').onclick = () => { if (ROLE !== 'moon') return; sheet('sh'); };
+$('shx').onclick = $('dgx').onclick = shut; SHS.forEach(i => $(i).addEventListener('click', e => { if (e.target === $(i)) shut(); }));
+addEventListener('popstate', shutAll); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+// 당근 검색어 고르는 창의 네 칸(주소 형식과 새 창으로 여는 방식은 예전 당근 칸과 같다)
+$('dgl').replaceChildren(...DG.map(w => { const a = E('a', 'w', w); link(a, dgUrl(w)); return a; }));
 
 // 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·글쓰기 창·로그인 화면에서는 하지 않는다.
 { const P = $('ptr'), PT = $('ptrt'), TH = 56, MX = 100, vv = window.visualViewport; let g = null, spin = false, noTap = 0;
-  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || !$('sh').hidden || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
+  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || shOpen() || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
   const show = (h, c, t) => { P.className = c; PT.textContent = t; P.style.height = h + 'px'; }, hide = () => { P.className = ''; P.style.height = '0px'; };
   const drop = () => { if (g && g.on && !g.idle) { noTap = Date.now() + 400; hide(); } g = null; };
-  addEventListener('touchstart', e => { if (g) drop(); if (e.touches.length !== 1 || blocked() || !top()) return; const el = e.target; if (el && el.closest && el.closest('input,textarea,select,#bar,#sh,#lg,#boot')) return;
+  addEventListener('touchstart', e => { if (g) drop(); if (e.touches.length !== 1 || blocked() || !top()) return; const el = e.target; if (el && el.closest && el.closest('input,textarea,select,#bar,#sh,#dg,#lg,#boot')) return;
     const t = e.touches[0]; g = { id: t.identifier, x: t.clientX, y: t.clientY, on: false, idle: spin, h: 0 }; }, { passive: true });
   addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0]; if (e.touches.length !== 1 || t.identifier !== g.id) { drop(); return; }
     const dx = t.clientX - g.x, dy = t.clientY - g.y;
@@ -325,7 +349,7 @@ onAuthStateChanged(auth, user => {
   window.__up = 1; clearTimeout(window.__bootT); $('boot').hidden = true;
   // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
   gen++; ROLE = roleOf(user);
-  D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
+  D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; shutAll();
   // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님·문과장 화면은 맥 앱 모양(body.nu)이고 출처 칸을 머리띠 바로 아래로 옮긴다. 문과장(body.moon)만 아래에 글쓰기 막대가 있다(2026-12-26). 그 밖의 계정은 예전 모양이다
   const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
