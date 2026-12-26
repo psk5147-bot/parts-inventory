@@ -5,6 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
+<meta name="hw-ver" content="20261226-2"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -57,6 +58,12 @@ a.w{display:block;min-height:58px;border-radius:12px;background:#12304f;color:#f
 #lg label{display:block;font-size:13px;color:#374151;margin:10px 0 4px}#lg input{width:100%;height:50px;border:2px solid #cbd5e1;border-radius:10px;padding:3px 12px 0;font-size:16px;color:#111827;background:#fff}#lg input:focus{outline:none;border-color:#1d4ed8}
 #lgerr{color:#b91c1c;font-size:14px;line-height:1.4;margin-top:10px}#lgbtn{width:100%;margin-top:14px;min-height:52px;font-size:18px}#lgbtn:disabled{opacity:.6}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;font-size:14px;line-height:1.3;padding:10px 16px 8px;border-radius:999px;max-width:88vw;text-align:center}
+/* 2026-12-26 사장님 화면(body.own)은 맥 앱 모양이다: 출처 칸은 머리띠 아래 남색 띠, 설명글과 글쓰기 없음. 문과장 화면은 그대로다 */
+#warn.soft{background:#ffe08a;color:#5b3a00}
+body.own{padding-bottom:calc(16px + env(safe-area-inset-bottom))}body.own #nv,body.own #foot{display:none}body.own #sum{white-space:pre}
+body.own #src{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;background:#12304f;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}body.own #src:empty{display:none}
+body.own .s{grid-column:span 2}body.own .s.man{grid-column:span 3;background:#fff1cc;color:#6b4300}
+body.own h2.i small{display:inline;margin:0 0 0 8px}body.own #toast{bottom:calc(30px + env(safe-area-inset-bottom))}
 </style></head><body>
 <div id="boot"><div class="in"><h1>새 매물판</h1><p class="sub" id="bootmsg">불러오는 중입니다.</p><button class="btn" id="bootre" type="button" hidden>다시 열기</button></div></div>
 <div id="lg" hidden><div class="in"><h1>새 매물판</h1><p class="sub">대표·문과장 전용입니다. 재고 앱과 같은 계정으로 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
@@ -91,12 +98,19 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 // 재고 앱과 같은 Firebase(같은 주소라 같은 브라우저면 로그인이 이어진다)
 const auth = getAuth(initializeApp({ apiKey: "AIzaSyB-wYELUMAs85APk_P4wRIpX216Tw50-2U", authDomain: "parts-inventory-71606.firebaseapp.com", projectId: "parts-inventory-71606", storageBucket: "parts-inventory-71606.firebasestorage.app", messagingSenderId: "216547721139", appId: "1:216547721139:web:c99ed4ea1c66be198515c6" }));
 const ALLOWED = ['mohoro@naver.com', 'mixfactorydj@gmail.com'];
-// 암호화된 자료(문과장 사무실 컴이 15분마다 올림)와, 로그인한 두 계정만 읽을 수 있는 열쇠 문서
-const RAW = 'https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-data/deals.bin';
-// 손으로 새로 받을 때 함께 쓰는 주소. RAW는 깃허브가 5분쯤 옛 파일을 주기도 해서, 같은 파일을 깃허브 API로도 받는다(공개 저장소라 로그인·토큰 없음, 한 인터넷 주소에서 1시간 60번까지).
-const API = 'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/deals.bin?ref=deals-data';
+// 계정 구분(2026-12-26). 재고 앱 Firestore 규칙에 적힌 두 계정의 고유번호가 기준이고, 못 알아보면 이메일로 본다. 화면과 받는 자료를 나누는 데만 쓴다(권한은 예전처럼 열쇠 문서 규칙이 지킨다).
+// own 사장님: 보기 전용, 맥 앱 모양. moon 문과장: 글쓰기 있음. 그 밖의 계정(etc)은 문과장 쪽 자료를 받는 예전 동작 그대로다.
+const UIDS = new Map([['j9OwgWw3NTefukVDDhDdswqrYkG2', 'own'], ['ne6NYViabuUejkhWCkmiUEnaNEy2', 'moon']]), MAILS = new Map([['mohoro@naver.com', 'own'], ['mixfactorydj@gmail.com', 'moon']]);
+const roleOf = u => !u ? '' : UIDS.get(u.uid) || MAILS.get(String(u.email || '').toLowerCase()) || 'etc';
+// 암호화된 자료는 두 벌이다(같은 형식·같은 열쇠, 로그인한 두 계정만 읽을 수 있는 열쇠 문서로 푼다).
+//  moon: 문과장 사무실 컴이 15분마다 올림(deals-data). 문과장 화면은 이것만 받는다(사장님 맥이 꺼져 있어도 상관없다).
+//  own: 사장님 맥이 올림(deals-owner). 사장님 화면은 이것을 먼저 받고, 없거나 35분 넘게 오래됐으면 moon도 받아 더 새것을 보인다.
+// raw는 평소 주소, api는 손으로 새로 받을 때 함께 쓰는 주소다. raw는 깃허브가 5분쯤 옛 파일을 주기도 해서, 같은 파일을 깃허브 API로도 받는다(공개 저장소라 로그인·토큰 없음, 한 인터넷 주소에서 1시간 60번까지).
+const GH = 'psk5147-bot/hwacheon-deals', addr = b => ({ raw: 'https://raw.githubusercontent.com/' + GH + '/' + b + '/deals.bin', api: 'https://api.github.com/repos/' + GH + '/contents/deals.bin?ref=' + b });
+const SRC = { own: addr('deals-owner'), moon: addr('deals-data') }, STALE = 35 * 6e4;
 const KEYDOC = 'https://firestore.googleapis.com/v1/projects/parts-inventory-71606/databases/(default)/documents/dealboard/mobile';
 const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['joongna', '중고나라', 'https://web.joongna.com/search?category=257&sort=RECENT_SORT'], ['daangn', '당근 (일부)', 'https://www.daangn.com/kr/buy-sell/?search=' + encodeURIComponent('밀링머신')]];
+const SN = [['벼룩시장 범용', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186'], ['벼룩시장 CNC', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185']]; // 사장님 화면의 벼룩시장 바로가기(벼룩시장 글은 휴대폰 자료에 없다)
 const N = { daum: '모여라', joongna: '중고나라', daangn: '당근', naver186: '벼룩 범용', naver185: '벼룩 CNC' }, DAY = 864e5, NEW = 3 * DAY;
 const $ = i => document.getElementById(i), E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }), md = t => { const d = new Date(t); return d.getMonth() + 1 + '/' + d.getDate(); }, same = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -107,7 +121,8 @@ const when = x => { const a = T0(x); return a == null ? '끌올 ' + dh(T1(x)) : 
 // 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
 const web = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
 const link = (a, u) => { if (web(u)) { a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; } };
-let D = null, KEY = null, busy = false, netFail = 0, denied = false, last = 0, drawn = 0, lastQ = '', lastPull = 0, tT = 0, apiOff = 0, job = null, jobM = false;
+// D 지금 보이는 자료, DS 그 자료의 출처(own·moon), BEST 출처마다 이번에 켠 뒤 본 것 중 가장 새것, ownMiss 방금 사장님 맥 자료를 못 받았음, ROLE 계정 구분, gen 로그인이 바뀔 때마다 1씩 는다(바뀌기 전에 시작한 일의 결과를 버리는 데 쓴다)
+let D = null, DS = '', BEST = { own: null, moon: null }, ownMiss = false, ROLE = '', gen = 0, KEY = null, KP = null, busy = false, netFail = 0, denied = false, last = 0, drawn = 0, lastQ = '', lastPull = 0, tT = 0, apiOff = 0, job = null, jobM = false, jobG = 0;
 const toast = m => { clearTimeout(tT); $('toast').textContent = m; $('toast').hidden = false; tT = setTimeout(() => $('toast').hidden = true, 2600); };
 
 function row(x, n) {
@@ -125,86 +140,123 @@ const terms = () => Q.normalize('NFC').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\
 const hit = (x, ts) => { const f = [x.title, x.region, N[x.src] || x.src, x.year ? x.year + '년식' : '', x.ours, x.why].map(nz).join('|'), d = comp ? f.normalize('NFD') : f; return ts.every(t => d.includes(comp ? t.normalize('NFD') : t)); };
 
 function draw(forceList) {
-  const n = Date.now(), W = [];
+  const n = Date.now(), W = [], own = ROLE === 'own', warn = (t, soft) => { $('warn').hidden = !t; $('warn').textContent = t; $('warn').className = t && soft ? 'soft' : ''; };
   if (!auth.currentUser) return;
   if (denied) { $('upd').textContent = '권한 없음'; $('upd').className = 'bad'; $('sum').textContent = ''; $('src').replaceChildren();
-    const c = E('div', 'card', '이 계정(' + (auth.currentUser.email || '') + ')은 매물판을 볼 권한이 없습니다. 대표 또는 문과장 계정으로 다시 로그인해 주세요.'); $('list').replaceChildren(c); $('warn').hidden = true; return; }
+    const c = E('div', 'card', '이 계정(' + (auth.currentUser.email || '') + ')은 매물판을 볼 권한이 없습니다. 대표 또는 문과장 계정으로 다시 로그인해 주세요.'); $('list').replaceChildren(c); warn(''); return; }
   if (!D) { $('upd').textContent = busy ? '받는 중' : '자료 없음'; $('upd').className = busy ? '' : 'bad';
-    if (!busy) { $('warn').hidden = false; $('warn').textContent = netFail ? '자료를 받지 못했습니다. 인터넷 연결을 확인하고 위의 빨간 칸을 눌러 다시 받아 주세요.' : '아직 자료가 없습니다.'; } return; }
+    if (!busy) warn(netFail ? '자료를 받지 못했습니다. 인터넷 연결을 확인하고 위의 빨간 칸을 눌러 다시 받아 주세요.' : '아직 자료가 없습니다.'); return; }
   const late = (n - D.at) / 6e4; $('upd').textContent = (same(D.at, n) ? '' : md(D.at) + ' ') + hm(D.at) + ' 갱신 · ' + (late < 1 ? '방금' : late < 90 ? Math.floor(late) + '분 전' : Math.floor(late / 60) + '시간 전'); $('upd').className = late > 35 ? 'bad' : '';
-  if (late > 35) W.push(`자동 갱신이 멈췄습니다(사무실 컴이 꺼졌거나 인터넷이 끊김). 아래는 ${md(D.at)} ${hm(D.at)} 자료라 새 글이 더 있을 수 있습니다.`);
+  let soft = ''; // 빨간 경고는 보이는 자료가 오래됐을 때만. 사장님 맥만 멈춰 사무실 컴 자료를 보일 때는 노란 안내로 알린다
+  if (late > 35) W.push('자동 갱신이 멈췄습니다(' + (own ? '사장님 맥과 사무실 컴 자료가 모두 오래됐거나 받지 못함' : '사무실 컴이 꺼졌거나 인터넷이 끊김') + `). 아래는 ${md(D.at)} ${hm(D.at)} 자료라 새 글이 더 있을 수 있습니다.`);
+  else if (own && DS === 'moon') soft = (BEST.own ? `사장님 맥 자료가 ${hk(BEST.own.at)}에 멈춰 있어` : '사장님 맥 자료를 받지 못해') + ' 사무실 컴 자료를 보여 줍니다.';
   if (netFail > 1) W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷 연결을 확인해 주세요.');
-  $('src').replaceChildren(...S0.map(([k, l, u]) => { const s = (D.sources || {})[k], bad = !s || s.error || !s.lastOk || n - s.lastOk > 65 * 6e4, gap = !bad && s.gap, a = E('a', 's' + (bad ? ' bad' : gap ? ' gap' : ''), l); link(a, u);
+  const cells = S0.map(([k, l, u]) => { const s = (D.sources || {})[k], bad = !s || s.error || !s.lastOk || n - s.lastOk > 65 * 6e4, gap = !bad && s.gap, a = E('a', 's' + (bad ? ' bad' : gap ? ' gap' : ''), l); link(a, u);
     a.append(E('small', '', gap ? '끊긴 동안 글을 놓쳤을 수 있음' : (bad ? (s && s.error || '갱신 안 됨') + ' · ' : '') + (s && s.lastOk ? (bad ? '마지막 ' : '') + (same(s.lastOk, n) ? '' : md(s.lastOk) + ' ') + hm(s.lastOk) + (bad ? '' : ' · ' + (s.count || 0) + '건') : '성공 없음')));
-    if (gap) W.push(`${l}: ${md(s.gap.from)} ${hm(s.gap.from)}부터 ${md(s.gap.to)} ${hm(s.gap.to)}까지 수집이 끊겨 그 사이 글을 놓쳤을 수 있습니다.`); return a; }));
-  $('warn').hidden = !W.length; $('warn').textContent = W.join(' ');
-  const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''); if (!forceList && D.at === last && key === lastQ && n - drawn < 10 * 6e4) return;
-  const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = D.at; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
+    if (gap) W.push(`${l}: ${md(s.gap.from)} ${hm(s.gap.from)}부터 ${md(s.gap.to)} ${hm(s.gap.to)}까지 수집이 끊겨 그 사이 글을 놓쳤을 수 있습니다.`); return a; });
+  if (own) cells.unshift(...SN.map(([l, u]) => { const a = E('a', 's man', l); link(a, u); a.append(E('small', '', '목록에 없음 · 눌러서 보기')); return a; }));
+  $('src').replaceChildren(...cells);
+  warn(W.concat(soft || []).join(' '), !W.length);
+  const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''), sig = DS + D.at; if (!forceList && sig === last && key === lastQ && n - drawn < 10 * 6e4) return;
+  const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = sig; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
   const items = Array.isArray(D.items) ? D.items : [];
   const fr = items.filter(x => { const a = T0(x); return a != null && n - a < NEW; }).sort((a, b) => T0(b) - T0(a)), ol = items.filter(x => !fr.includes(x)).sort((a, b) => T1(b) - T1(a)), d1 = fr.filter(x => n - T0(x) < DAY).length, tot = D.total || items.length;
-  $('sum').textContent = `전체 ${tot}건`;
+  $('sum').textContent = own ? `새 글 ${fr.length}건\n전체 ${tot}건` : `전체 ${tot}건`;
   $('foot').textContent = '당근은 검색어 4개 결과만 봅니다(전국 전체 아님, 지역은 동 이름 위주). 3개월 넘은 글과 판매완료·삽니다·프레스·방전기·MV 밀링·부품은 숨깁니다. 자료는 문과장님 사무실 컴이 15분마다 올리고(멈추면 사장님 컴이 대신), 휴대폰에는 5분쯤 늦게 보일 수 있습니다. 맨 위에서 화면을 아래로 당기면 바로 새로 받습니다.';
   if (ts.length) { const ok = [...fr, ...ol].filter(x => hit(x, ts)), hs = (D.hiddenList || []).filter(x => hit(x, ts)), h = E('h2', '', `'${Q.trim()}' 검색 결과 ${ok.length}건`);
     h.append(E('small', '', `저장된 매물 ${items.length}건에서 찾음` + (tot > items.length ? `(오래된 ${tot - items.length}건 제외)` : '') + ' · 벼룩시장은 빠져 있음'));
     const c = E('a', 'cafe', '벼룩시장에서도 찾기'); link(c, 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(Q.trim()) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW');
     const k = [h, c, ...ok.map(x => row(x, n))]; if (hs.length) { const d = E('details'); d.open = true; d.append(E('summary', '', `숨긴 글 중 ${hs.length}건`)); for (const x of hs) d.append(hrow(x)); k.push(d); }
     L.replaceChildren(...k); if (moved) scrollTo(0, 0); return; }
-  const h1 = E('h2', '', `새 글 ${fr.length}건`); h1.append(E('small', '', `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
-  const h2 = E('h2', '', `끌올·이전 글 ${ol.length}건`); h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (tot > items.length ? ` · 오래된 ${tot - items.length}건은 생략` : '')));
+  const h1 = E('h2', own ? 'i' : '', `새 글 ${fr.length}건`); h1.append(E('small', '', own ? `24시간 ${d1}건` : `최근 3일 안에 처음 올라온 글 · 빨간 띠는 24시간 안(${d1}건)`));
+  const cut = tot > items.length ? `오래된 ${tot - items.length}건은 생략` : '', h2 = E('h2', own ? 'i' : '', `끌올·이전 글 ${ol.length}건`); if (!own) h2.append(E('small', '', '마지막으로 올린(끌올) 순' + (cut ? ' · ' + cut : ''))); else if (cut) h2.append(E('small', '', cut));
   const kids = [h1, ...fr.map(x => row(x, n))]; if (!fr.length) kids.push(E('div', 'card', '최근 3일 안에 새로 올라온 글이 없습니다.')); kids.push(h2, ...ol.map(x => row(x, n)));
   const hc = Object.entries(D.hidden || {}), hn = hc.reduce((a, [, v]) => a + v, 0);
-  if (hn) { const d = E('details'); d.open = open; const s = E('summary', '', `숨긴 글 ${hn}건 보기`); s.append(E('small', '', hc.map(([k, v]) => k + ' ' + v).join(', ') + ' · 기계인데 숨었으면 알려 주세요')); d.append(s); for (const x of D.hiddenList || []) d.append(hrow(x)); kids.push(d); }
+  if (hn) { const d = E('details'); d.open = open; const s = E('summary', '', `숨긴 글 ${hn}건 보기`); s.append(E('small', '', hc.map(([k, v]) => k + ' ' + v).join(', ') + (own ? '' : ' · 기계인데 숨었으면 알려 주세요'))); d.append(s); for (const x of D.hiddenList || []) d.append(hrow(x)); kids.push(d); }
   L.replaceChildren(...kids); if (moved) scrollTo(0, 0);
 }
 
 // 열쇠는 로그인한 계정의 권한으로만 읽고, 기기에 저장하지 않는다(메모리에만 둔다)
-async function getKey(fresh) {
-  if (KEY && !fresh) return KEY;
-  const r = await fetch(KEYDOC, { headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, cache: 'no-store' });
-  if (r.status === 401 || r.status === 403) throw Object.assign(Error('denied'), { denied: true });
-  if (!r.ok) throw Error('열쇠 ' + r.status);
-  const k = ((((await r.json()).fields || {}).k || {}).stringValue) || '';
-  KEY = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); return KEY;
+function getKey(fresh) {
+  if (KEY && !fresh) return Promise.resolve(KEY);
+  if (KP) return KP; // 두 자료를 함께 받을 때도 열쇠는 한 번만 읽는다
+  const g = gen, p = (async () => {
+    const r = await fetch(KEYDOC, { headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) throw Object.assign(Error('denied'), { denied: true });
+    if (!r.ok) throw Error('열쇠 ' + r.status);
+    const k = ((((await r.json()).fields || {}).k || {}).stringValue) || '';
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); if (g === gen) KEY = key; return key; })(); // 읽는 사이 로그인이 바뀌었으면 남기지 않는다
+  KP = p; const end = () => { if (KP === p) KP = null; }; p.then(end, end); return p;
 }
 const open1 = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(3, 15), additionalData: b.subarray(0, 3) }, key, b.subarray(15));
-// 파일 받기. 자동 갱신은 평소 주소(RAW)만 쓴다. 손으로 새로 받을 때(당기기·갱신 칸)는 API와 RAW를 함께 받아 더 새것을 쓴다(둘의 깃허브 캐시가 따로다: API 1분쯤, RAW 5분쯤).
+// 파일 받기. 자동 갱신은 평소 주소(raw)만 쓴다. 손으로 새로 받을 때(당기기·갱신 칸)는 api와 raw를 함께 받아 더 새것을 쓴다(둘의 깃허브 캐시가 따로다: api 1분쯤, raw 5분쯤).
 async function get(u, ms, h) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(u, h ? { cache: 'no-cache', signal: c.signal, headers: h } : { cache: 'no-cache', signal: c.signal }); if (!r.ok) throw Object.assign(Error('자료 ' + r.status), { res: r });
     const b = new Uint8Array(await r.arrayBuffer()); if (b.length < 32 || b[0] !== 72 || b[1] !== 68 || b[2] !== 49) throw Error('자료 형식이 다름'); return b; } finally { clearTimeout(t); }
 }
-function grab(manual) {
-  if (!manual) return get(RAW, 20000).then(b => [{ b }]);
+function grab(s, manual) { const A = SRC[s];
+  if (!manual) return get(A.raw, 20000).then(b => [{ b }]);
   return new Promise((ok, no) => { const out = []; let left = 1, t = 0;
     const fin = () => { clearTimeout(t); out.length ? ok(out) : no(Error('자료를 받지 못함')); }, step = () => { if (--left <= 0) fin(); else if (out.length && !t) t = setTimeout(fin, 3000); }; // 하나가 오면 다른 하나는 3초만 더 기다린다
-    if (Date.now() > apiOff) { left = 2; get(API, 10000, { accept: 'application/vnd.github.raw' }).then(b => { out.push({ b, fresh: true }); }, e => { const r = e.res; if (r && (r.status === 403 || r.status === 429)) { const n = Date.now(), x = (+r.headers.get('x-ratelimit-reset') || 0) * 1000; apiOff = x > n && x < n + 36e5 ? x : n + 10 * 6e4; } }).then(step); } // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 RAW만
-    get(RAW, 20000).then(b => { out.push({ b }); }, () => {}).then(step); });
+    if (Date.now() > apiOff) { left = 2; get(A.api, 10000, { accept: 'application/vnd.github.raw' }).then(b => { out.push({ b, fresh: true }); }, e => { const r = e.res; if (r && (r.status === 403 || r.status === 429)) { const n = Date.now(), x = (+r.headers.get('x-ratelimit-reset') || 0) * 1000; apiOff = x > n && x < n + 36e5 ? x : n + 10 * 6e4; } }).then(step); } // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 raw만
+    get(A.raw, 20000).then(b => { out.push({ b }); }, () => {}).then(step); });
+}
+// 한 벌을 받아 푼다. 못 받았으면 x가 없다(권한 없음만 위로 올린다)
+async function load(s, manual) {
+  let x = null, fresh = false, err = null, got = [];
+  try { got = await grab(s, manual); } catch (e) { err = e; }
+  for (const o of got) { try { let pt; try { pt = await open1(await getKey(), o.b); } catch (e) { if (e.denied) throw e; pt = await open1(await getKey(true), o.b); }
+    const d = JSON.parse(new TextDecoder().decode(pt)); if (!d || !Array.isArray(d.items) || !(d.at > 0)) throw Error('자료 내용이 다름'); if (o.fresh) fresh = true; if (!x || d.at > x.at) x = d; } catch (e) { if (e.denied) throw e; err = e; } }
+  return { x, fresh, err };
 }
 async function pull1(manual) {
-  if (!auth.currentUser || busy) return 'busy'; busy = true; lastPull = Date.now(); const uid = auth.currentUser.uid; if (manual || !D) draw(); let res = 'fail';
+  if (!auth.currentUser || busy) return 'busy'; busy = true; lastPull = Date.now(); const uid = auth.currentUser.uid, g = gen, own = ROLE === 'own'; if (manual || !D) draw(); let res = 'fail';
   try {
-    let d = null, fresh = false, err = null;
-    for (const o of await grab(manual)) { try { let pt; try { pt = await open1(await getKey(), o.b); } catch (e) { if (e.denied) throw e; pt = await open1(await getKey(true), o.b); }
-      const x = JSON.parse(new TextDecoder().decode(pt)); if (!x || !Array.isArray(x.items)) throw Error('자료 내용이 다름'); if (o.fresh) fresh = true; if (!d || x.at > d.at) d = x; } catch (e) { if (e.denied) throw e; err = e; } }
-    if (!d) throw err || Error('자료 내용이 다름');
-    if (!auth.currentUser || auth.currentUser.uid !== uid) return res; // 그 사이 로그아웃했으면 버린다
-    const changed = !D || d.at > D.at; if (!D || d.at >= D.at) D = d; // 깃허브 캐시가 더 옛 자료를 주면 버린다(뒤로 가지 않게)
+    // old: 없거나 35분 넘게 오래됨. pick: 전에 본 것과 이번에 받은 것 중 새것(깃허브 캐시가 더 옛 자료를 주면 버린다, 뒤로 가지 않게)
+    const R = {}, old = x => !x || Date.now() - x.at > STALE, pick = s => { const a = BEST[s], b = R[s] && R[s].x; return b && (!a || b.at >= a.at) ? b : a; };
+    if (!own) R.moon = await load('moon', manual);
+    else if (ownMiss || (BEST.own && old(BEST.own))) [R.own, R.moon] = await Promise.all([load('own', manual), load('moon', manual)]); // 사장님 맥 자료가 없거나 오래된 줄 이미 알면 둘을 함께 받는다
+    else { R.own = await load('own', manual); if (old(pick('own'))) R.moon = await load('moon', manual); } // 평소에는 사장님 맥 자료만 받고, 받아 보니 없거나 오래됐을 때만 사무실 컴 자료도 받는다
+    if (g !== gen || !auth.currentUser || auth.currentUser.uid !== uid) return res; // 그 사이 로그아웃했으면 버린다
+    if (R.own) ownMiss = !R.own.x;
+    const rs = Object.values(R); if (!rs.some(r => r.x)) throw rs.map(r => r.err).find(Boolean) || Error('자료 내용이 다름');
+    for (const s in R) BEST[s] = pick(s);
+    // 사장님: 맥 자료가 35분 안이면 그것, 아니면 둘 중 더 새것. 그 밖의 계정: 사무실 컴 자료
+    const o = own ? BEST.own : null, m = BEST.moon, w = !own || !o ? 'moon' : !old(o) || !m || m.at <= o.at ? 'own' : 'moon', d = w === 'own' ? o : m;
+    const changed = !D || DS + D.at !== w + d.at, fresh = !!(R[w] && R[w].fresh); D = d; DS = w;
     netFail = 0; denied = false; res = changed ? 'new' : 'same';
     if (manual) toast(hk(D.at) + (changed ? ' 매물로 바뀌었습니다' : fresh ? ' 매물이 가장 새것입니다' : ' 매물 그대로입니다. 새 매물은 5분쯤 늦게 올 수 있습니다'));
-  } catch (e) { if (e.denied) denied = true; else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
+  } catch (e) { if (g !== gen) { /* 로그인이 바뀐 뒤 끝난 일은 지금 화면에 반영하지 않는다 */ } else if (e.denied) denied = true; else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
   finally { busy = false; draw(); }
   return res;
 }
 // 받는 중에 또 부르면 같은 일을 기다린다. 자동으로 받는 중에 손으로 당기면 그게 끝난 뒤 한 번 더(가장 새것으로) 받는다.
-function pull(manual) { if (job && (jobM || !manual)) return job; const prev = job; jobM = !!manual; const p = (async () => { if (prev) { try { await prev; } catch {} } return pull1(manual); })(), done = () => { if (job === p) { job = null; jobM = false; } }; job = p; p.then(done, done); return p; }
+// 로그인이 바뀌기 전에 시작한 일은 새 계정의 일로 치지 않는다(끝나기를 기다렸다가 새로 받는다).
+function pull(manual) { if (job && jobG === gen && (jobM || !manual)) return job; const prev = job; jobM = !!manual; jobG = gen; const p = (async () => { if (prev) { try { await prev; } catch {} } return pull1(manual); })(), done = () => { if (job === p) { job = null; jobM = false; } }; job = p; p.then(done, done); return p; }
 const find = () => { Q = $('q').value; $('qx').className = Q ? 'on' : ''; draw(); };
 $('q').addEventListener('input', e => { comp = e.isComposing; find(); }); $('q').addEventListener('compositionend', () => { comp = false; find(); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('q').blur(); });
 $('qx').onclick = () => { $('q').value = ''; comp = false; find(); };
 $('upd').onclick = () => pull(true);
-setInterval(() => { if (document.hidden || !auth.currentUser) return; if (Date.now() - lastPull > 5 * 6e4 - 5000) pull(); else draw(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && auth.currentUser && Date.now() - lastPull > 6e4) pull(); });
+// 사장님 화면: 맥 자료가 35분을 막 넘겼으면 5분을 채우지 않고 바로 한 번 다시 받는다(사무실 컴 자료와 견주게). 넘긴 뒤에는 평소대로 5분마다다.
+setInterval(() => { if (document.hidden || !auth.currentUser) return; const n = Date.now(), o = BEST.own; if (n - lastPull > 5 * 6e4 - 5000 || (ROLE === 'own' && o && n - o.at > STALE && lastPull < o.at + STALE)) pull(); else draw(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (auth.currentUser && Date.now() - lastPull > 6e4) pull(); newer(); });
 addEventListener('online', () => { if (auth.currentUser) pull(); });
+
+// 새 판 확인(2026-12-26): 홈 화면 앱은 켜 둔 채 며칠씩 쓰기도 한다. 다른 앱에 갔다가 돌아올 때 10분에 한 번, 이 화면의 새 판이 올라왔는지 보고 달라졌으면 한 번 다시 연다.
+// 로그인 화면·글쓰기 창·검색 중에는 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
+const VER = (document.querySelector('meta[name="hw-ver"]') || {}).content || ''; let verAt = Date.now();
+const calm = () => !document.hidden && !!auth.currentUser && $('sh').hidden && !$('q').value && navigator.onLine !== false;
+async function newer() {
+  if (!VER || !calm() || Date.now() - verAt < 10 * 6e4) return; verAt = Date.now();
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); let h = ''; try { const r = await fetch(location.href.replace(/#.*$/, ''), { cache: 'no-store', signal: c.signal }); if (r.ok) h = await r.text(); } finally { clearTimeout(t); }
+    const v = (/<meta name="hw-ver" content="([\w.\-]+)"/.exec(h) || [])[1]; if (!v || v === VER) return;
+    const K = 'dealsVerTry', was = String(localStorage.getItem(K) || '').split('|'); if (was[0] === v && Date.now() - (+was[1] || 0) < 15 * 6e4) return;
+    localStorage.setItem(K, v + '|' + Date.now()); if (String(localStorage.getItem(K) || '').split('|')[0] !== v || !calm()) return;
+    location.reload();
+  } catch {}
+}
 
 // 글쓰기 창. 당근은 웹에서 글을 쓸 수 없어 앱을 연다.
 const ua = navigator.userAgent, AND = /Android/i.test(ua), IOS = !AND && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -212,7 +264,7 @@ if (AND) $('wdg').href = 'intent://open?from=website#Intent;scheme=karrot;packag
 else if (IOS) $('wdg').href = 'https://daangn.onelink.me/oWdR?af_dp=' + encodeURIComponent('karrot://open?from=website') + '&deep_link_value=' + encodeURIComponent('karrot://open?from=website') + '&af_force_deeplink=true';
 else { $('wdg').firstChild.textContent = '당근 열기'; $('wdgs').textContent = '당근은 휴대폰 앱에서만 글을 쓸 수 있습니다. 여기서는 당근 홈만 열립니다.'; }
 const shut = () => { if (!$('sh').hidden) { $('sh').hidden = true; if (history.state && history.state.sh) history.back(); } };
-$('wbtn').onclick = () => { $('sh').hidden = false; history.pushState({ sh: 1 }, ''); };
+$('wbtn').onclick = () => { if (ROLE !== 'moon') return; $('sh').hidden = false; history.pushState({ sh: 1 }, ''); };
 $('shx').onclick = shut; $('sh').addEventListener('click', e => { if (e.target === $('sh')) shut(); });
 addEventListener('popstate', () => { $('sh').hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 
@@ -269,9 +321,10 @@ $('out').onclick = async () => { if (!confirm('로그아웃할까요?\n이 기�
 onAuthStateChanged(auth, user => {
   window.__up = 1; clearTimeout(window.__bootT); $('boot').hidden = true;
   // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
-  D = null; KEY = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
-  // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25)
-  $('bar').hidden = !(user && user.email === 'mixfactorydj@gmail.com');
+  gen++; ROLE = roleOf(user);
+  D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; $('sh').hidden = true;
+  // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님 화면은 보기 전용에 맥 앱 모양이고, 출처 칸을 머리띠 바로 아래로 옮긴다(2026-12-26)
+  $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('own', ROLE === 'own'); (ROLE === 'own' ? $('warn') : $('list')).before($('src'));
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
   if (user) pull();
 }, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });
