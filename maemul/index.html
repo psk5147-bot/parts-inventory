@@ -468,7 +468,21 @@ const dh=(t,dateOnly)=>{if(!isFinite(t)||t==null)return'';const n=Date.now();ret
 const T0=x=>x.t0===undefined?(x.bumped&&x.src==='joongna'?null:x.ts):x.t0,T1=x=>x.t1||x.ts;
 const when=x=>{const a=T0(x);if(a!=null)return dh(a,x.dateOnly);const b=dh(T1(x));return b?'다시 올림 '+b:''};
 // 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
-const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';const link=(a,u)=>{if(web(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}};
+// 컴퓨터로 열면 카페를 PC 화면으로(2026-12-27 사장님 "모바일앱에선 모바일용, 웹에서는 웹용으로", "나도 아부지도 마찬가지야"). 폰·태블릿은 모바일 주소 그대로.
+//  자료의 주소는 모바일 주소 그대로 두고 링크를 걸 때(link) pc()로 바꾼다. 아는 꼴만 바꾼다: 모여라 m.cafe.daum.net -> cafe.daum.net, 네이버 카페 글·게시판 -> cafe.naver.com/f-e/cafes/번호/articles|menus/번호,
+//  검색 -> …/menus/0?viewType=L&ta=ARTICLE_COMMENT&page=1&q=검색어, 글쓰기 -> cafe.naver.com/ca-fe/cafes/번호/menus/번호/articles/write. 중고나라·당근은 주소 하나로 폰·PC 화면이 다 나온다. 맥 매물판(integrations/deal-board/index.html)의 pc()와 같은 규칙
+const HWPC=!MOB; // 컴퓨터인지(화면을 컴퓨터 모양으로 그리는 것과 같은 기준)
+function pc(h){if(!HWPC)return h;try{const u=new URL(h);if(u.protocol!=='https:')return h;
+ if(u.hostname==='m.cafe.daum.net'){if(!/^\/[a-z0-9][\w-]*(\/[a-z0-9][\w-]*(\/\d+)?)?\/?$/i.test(u.pathname))return h;u.hostname='cafe.daum.net';return u.href}
+ if(u.hostname!=='m.cafe.naver.com')return h;const F='https://cafe.naver.com/f-e/cafes/',q=u.searchParams,id=v=>/^\d{1,12}$/.test(v||'');let m;
+ if(u.pathname==='/ArticleRead.nhn')return id(q.get('clubid'))&&id(q.get('articleid'))?F+q.get('clubid')+'/articles/'+q.get('articleid'):h;
+ if(m=u.pathname.match(/^\/ca-fe\/web\/cafes\/(\d{1,12})\/(articles|menus)\/(\d{1,12})\/?$/))return F+m[1]+'/'+m[2]+'/'+m[3];
+ if(m=u.pathname.match(/^\/ca-fe\/web\/cafes\/(\d{1,12})\/menus\/(\d{1,12})\/articles\/write\/?$/))return 'https://cafe.naver.com/ca-fe/cafes/'+m[1]+'/menus/'+m[2]+'/articles/write'+u.search;
+ if((m=u.pathname.match(/^\/ca-fe\/web\/cafes\/(\d{1,12})\/search\/?$/))&&q.get('q'))return F+m[1]+'/menus/0?viewType=L&ta=ARTICLE_COMMENT&page=1&q='+encodeURIComponent(q.get('q'));
+ return h}catch(e){return h}}
+for(const a of document.querySelectorAll('a[href^="https://m.cafe."]'))a.href=pc(a.href); // 화면에 처음부터 적혀 있는 링크(벼룩시장 보기·글쓰기)
+{const fix=e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a){const p=pc(a.href);if(p!==a.href)a.href=p}};for(const t of['click','auxclick','contextmenu'])document.addEventListener(t,fix,true)} // 그릴 때 빠진 링크가 있어도 누르는 순간 한 번 더 바꾼다
+const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';const link=(a,u)=>{if(web(u)){a.href=pc(u);a.target='_blank';a.rel='noopener noreferrer'}};
 const BEST={own:null,moon:null};let D=null,DS='',ownMiss=false,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,apiOff=0,job=null,jobM=false;
 const gate=(m,re)=>{window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=false;$('gmsg').textContent=m;$('gre').hidden=!re;$('gre').onclick=()=>location.reload();gStuck=true;wbLabel()};
 
