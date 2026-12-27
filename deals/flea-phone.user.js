@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        화천 벼룩시장 보기
 // @description 새 매물판에서 벼룩시장 매물을 누르면 원문을 바로 열고, 겉모습을 다른 사이트 상세와 맞춥니다. 네 곳 원문에서 오른쪽으로 밀면 매물판으로 돌아갑니다
-// @version     1.2.0
+// @version     1.2.1
 // @match       https://m.cafe.naver.com/ca-fe/*
 // @match       https://m.cafe.daum.net/*
 // @match       https://web.joongna.com/*
@@ -27,7 +27,7 @@
     var g = null, gone = false, M = null, T = 0, T2 = 0, more = 0;
     // 옆으로 민 만큼 화면 폭이 늘어나 글자가 작아지는 것을 막는다(가장 작은 배율 1)
     var fit = function () { var m = document.querySelector('meta[name=viewport]'); if (m && !/minimum-scale/.test(m.content)) m.content += ',minimum-scale=1'; };
-    var side = function (el) { for (; el && el.nodeType === 1 && el !== document.body && el !== h; el = el.parentElement) { if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(el.tagName) || el.isContentEditable) return true; if (el.scrollWidth <= el.clientWidth + 8 || !el.clientWidth) continue; var o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') { if (el.scrollLeft > 4) return true; } else if ((o === 'hidden' || o === 'clip') && el.querySelector('img') && el.clientHeight < innerHeight * .9) return true; } return false; };
+    var side = function (el) { for (; el && el.nodeType === 1 && el !== document.body && el !== h; el = el.parentElement) { if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(el.tagName) || el.isContentEditable) return true; if (el.scrollWidth <= el.clientWidth + 8 || !el.clientWidth) continue; var o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') { if (el.scrollLeft > 4) return true; } else if ((o === 'hidden' || o === 'clip') && el.clientHeight < innerHeight * .9) { var im = el.querySelector('img'); if (im && im.getBoundingClientRect().left < el.getBoundingClientRect().left - 4) return true; } } return false; };
     var put = function (e, o) { var k = {}; for (var p in o) { k[p] = [e.style.getPropertyValue(p), e.style.getPropertyPriority(p)]; e.style.setProperty(p, o[p], 'important'); } M.undo.push([e, k]); };
     // 밀기 시작: 바탕을 깔고 화면 전체(body)를 움직일 채비를 한다. body 를 움직이면 화면에 붙어 있던 줄(위 머리줄·아래 단추)이 튀므로 원래 자리로 한 번 맞춰 준다
     var begin = function () { clearTimeout(T); clearTimeout(T2); if (M) end(); var B = document.body, dark = matchMedia('(prefers-color-scheme:dark)').matches, cb = getComputedStyle(B), ch = getComputedStyle(h), no = function (c) { return !c || c === 'transparent' || /, 0\)$/.test(c); };
@@ -41,12 +41,12 @@
     var mv = function (x, tr) { if (M) M.els.forEach(function (e) { e.style.setProperty('transition', tr ? 'transform .2s ease-out' : 'none', 'important'); e.style.setProperty('transform', 'translateX(' + x + 'px)', 'important'); }); };
     var end = function () { clearTimeout(T); clearTimeout(T2); if (!M) return; M.undo.reverse().forEach(function (u) { for (var p in u[1]) { if (u[1][p][0]) u[0].style.setProperty(p, u[1][p][0], u[1][p][1]); else u[0].style.removeProperty(p); } }); M.back.remove(); M = null; };
     var stop = function () { var on = g && g.on; g = null; if (on) { mv(0, true); clearTimeout(T); T = setTimeout(end, 220); } };
-    document.addEventListener('touchstart', function (e) { stop(); if (gone || e.touches.length !== 1 || !(mine || h.classList.contains('hwf')) || (window.visualViewport && visualViewport.scale > 1.01)) return; var t = e.touches[0]; if (t.clientX <= 28 || side(e.target)) return; fit(); g = { x: t.clientX, y: t.clientY, t: Date.now(), on: false }; }, { passive: true, capture: true });
+    document.addEventListener('touchstart', function (e) { stop(); if (gone || e.touches.length !== 1 || !(mine || h.classList.contains('hwf')) || (window.visualViewport && visualViewport.scale > 1.01)) return; var t = e.touches[0]; if (t.clientX <= 28 || side(e.target)) return; g = { x: t.clientX, y: t.clientY, t: Date.now(), on: false }; }, { passive: true, capture: true });
     document.addEventListener('touchmove', function (e) { if (!g) return; if (e.touches.length !== 1) return stop(); var dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y);
       if (!g.on) { if (Math.hypot(dx, dy) < 10) return; if (dx > dy) { g.on = true; begin(); } else { g = null; return; } } if (e.cancelable) e.preventDefault(); mv(Math.max(0, dx)); }, { passive: false, capture: true });
     document.addEventListener('touchend', function (e) { if (!g) return; var dx = e.changedTouches[0].clientX - g.x; if (!(g.on && (dx >= 70 || (dx > 40 && dx / Math.max(1, Date.now() - g.t) > .4)))) return stop();
       g = null; gone = true; more = 3; mv(innerWidth + 30, true); T = setTimeout(function () { if (history.length > 1) history.back(); else location.href = APP; T2 = setTimeout(function () { gone = false; end(); }, 2500); }, 200); }, { passive: true, capture: true });
-    document.addEventListener('touchcancel', stop, { passive: true, capture: true }); addEventListener('pageshow', function () { g = null; gone = false; end(); });
+    document.addEventListener('touchcancel', stop, { passive: true, capture: true }); addEventListener('pageshow', function () { g = null; gone = false; end(); if (mine || location.hostname === 'm.cafe.naver.com') fit(); });
     addEventListener('popstate', function () { if (gone && more-- > 0) setTimeout(function () { if (gone) history.back(); }, 0); }); // 사이트가 스스로 쌓아 둔 칸(중고나라 앱 안내 창 등)이면 한 칸 더 물린다
   })();
   if (location.hostname !== 'm.cafe.naver.com') return;
