@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-21"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-22"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -270,8 +270,8 @@ for(const a of document.querySelectorAll('a[href^="https://m.cafe."]'))a.href=pc
 {const fix=e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a){const p=pc(a.href);if(p!==a.href)a.href=p}};for(const t of['click','auxclick','contextmenu'])document.addEventListener(t,fix,true)} // 그릴 때 빠진 링크가 있어도 누르는 순간 한 번 더 바꾼다
 // 바깥에서 온 글자는 textContent로만 넣고, 링크는 https만 건다
 const web = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
-// 아이폰은 당근 주소를 누르면 당근 앱으로 넘겨 버려 밀어서 돌아올 수 없다(2026-12-28 사장님). 그래서 원문 보기와 당근 검색은 ../go/ 를 거쳐 다른 사이트처럼 앱 위 겹침 화면으로 연다. 안드로이드·컴퓨터는 전과 같다
-const dgWeb = u => { try { const p = new URL(u); if (HWPC || /Android/i.test(navigator.userAgent) || p.origin !== 'https://www.daangn.com' || !p.pathname.startsWith('/kr/buy-sell/')) return u; return new URL('../go/', location.href.split('#')[0]).href.split('?')[0] + '#' + encodeURIComponent(p.pathname + p.search); } catch { return u; } };
+// 아이폰은 당근 글 주소를 누르면 당근 앱으로 넘겨 버려 밀어서 돌아올 수 없다(2026-12-28 사장님). 당근이 앱으로 넘기라고 등록한 주소는 소문자 /buy-sell/글 뿐이고(apple-app-site-association, 대소문자 구분) 대문자로 열어도 같은 글이 나와, 아이폰에서만 대문자로 바꿔 다른 사이트처럼 앱 위 겹침 화면으로 연다. 검색 주소는 원래 등록 밖이다. 안드로이드·컴퓨터는 전과 같다
+const dgWeb = u => HWPC || /Android/i.test(navigator.userAgent) || typeof u !== 'string' ? u : u.replace(/^(https:\/\/www\.daangn\.com\/kr\/)buy-sell(\/[^?#])/, '$1BUY-SELL$2');
 const link = (a, u) => { if (web(u)) { a.href = pc(u); a.target = '_blank'; a.rel = 'noopener noreferrer'; } };
 // D 지금 보이는 자료, DS 그 자료의 출처(own·moon), BEST 출처마다 이번에 켠 뒤 본 것 중 가장 새것, ownMiss 방금 사장님 맥 자료를 못 받았음, ROLE 계정 구분, gen 로그인이 바뀔 때마다 1씩 는다(바뀌기 전에 시작한 일의 결과를 버리는 데 쓴다)
 let D = null, lpCur = null, DS = '', BEST = { own: null, moon: null }, ownMiss = false, ROLE = '', gen = 0, KEY = null, KP = null, busy = false, netFail = 0, denied = false, last = 0, drawn = 0, lastQ = '', lastPull = 0, tT = 0, apiOff = 0, job = null, jobM = false, jobG = 0;
@@ -330,7 +330,7 @@ function draw(forceList) {
     // 당근은 검색어 여섯 개만 모으므로 여기 0건이 '매물 없음'이 아니다. 그래서 결과 아래에 늘 바깥 검색 단추 셋(당근, 중고나라, 벼룩시장)을 둔다. 누르면 그 사이트의 검색 화면이 새 창으로 열릴 뿐이고 이 앱이 더 모으지는 않는다
     // 주소: 당근은 위쪽 당근 칸과 같은 형식, 벼룩시장은 전과 같은 네이버 카페 검색(최신순). 중고나라는 /search/검색어 꼴이라 빗금(/ \)이 있으면 빈 화면이 되어 빈칸으로 바꾼다(2026-12-26 실제로 열어 확인)
     const out = (cls, name, u) => { const a = E('a', cls, name); link(a, u); return a; }, jq = q.replace(/[\/\\]+/g, ' ').trim();
-    go.append(out('dg', '당근', dgWeb(dgUrl(q))), out('jn', '중고나라', jq ? 'https://web.joongna.com/search/' + encodeURIComponent(jq) + '?sort=RECENT_SORT' : 'https://web.joongna.com/'), out('nv', '벼룩시장', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(q) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW'));
+    go.append(out('dg', '당근', dgUrl(q)), out('jn', '중고나라', jq ? 'https://web.joongna.com/search/' + encodeURIComponent(jq) + '?sort=RECENT_SORT' : 'https://web.joongna.com/'), out('nv', '벼룩시장', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/search?q=' + encodeURIComponent(q) + '&mi=0&ta=ARTICLE_COMMENT&pc=ALL&od=NEW'));
     fq.append(E('span', 'fw', `'${q}'`), E('span', '', ` ${cnt}건`)); h.append(fq);
     // 글이 많으면 단추 줄이 한참 아래라, 위에 작은 '다른 곳에서 찾기' 칸을 두어 누르면 그 줄로 내려간다(4건 이상일 때만. 그보다 적으면 단추 줄이 바로 보인다)
     if (cnt > 3) { const j = E('a', 'fl'); j.href = '#'; j.setAttribute('role', 'button'); j.append(E('span', '', '다른 곳에서 찾기')); j.onclick = e => { e.preventDefault(); go.scrollIntoView({ block: 'end' }); }; h.append(j); }
@@ -440,7 +440,7 @@ $('wbtn').onclick = () => { if (ROLE !== 'moon') return; sheet('sh'); };
 $('shx').onclick = $('dgx').onclick = shut; SHS.forEach(i => $(i).addEventListener('click', e => { if (e.target === $(i)) shut(); }));
 addEventListener('popstate', shutAll); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 // 당근 검색어 고르는 창의 네 칸(주소 형식과 새 창으로 여는 방식은 예전 당근 칸과 같다)
-$('dgl').replaceChildren(...DG.map(w => { const a = E('a', 'w', w); link(a, dgWeb(dgUrl(w))); return a; }));
+$('dgl').replaceChildren(...DG.map(w => { const a = E('a', 'w', w); link(a, dgUrl(w)); return a; }));
 
 // ===== 카드에 설명 한 줄 붙이기(2026-12-28 사장님. 사진 전부와 설명 전체는 꾹 누른 화면에) =====
 // 상세 조각 16개(합쳐서 0.6MB쯤)를 목록을 그린 뒤 뒤에서 받아, 값 옆 빈 자리에 설명 앞부분과 번호 있음을 붙인다. 벼룩시장은 상세 자료가 없어 전과 같다.
