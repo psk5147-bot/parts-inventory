@@ -1,8 +1,11 @@
 // ==UserScript==
 // @name        화천 벼룩시장 보기
-// @description 새 매물판에서 벼룩시장 매물을 누르면 원문을 바로 열고, 겉모습을 다른 사이트 상세와 맞춥니다
-// @version     1.0.0
+// @description 새 매물판에서 벼룩시장 매물을 누르면 원문을 바로 열고, 겉모습을 다른 사이트 상세와 맞춥니다. 네 곳 원문에서 오른쪽으로 밀면 매물판으로 돌아갑니다
+// @version     1.1.0
 // @match       https://m.cafe.naver.com/ca-fe/*
+// @match       https://m.cafe.daum.net/*
+// @match       https://web.joongna.com/*
+// @match       https://www.daangn.com/*
 // @match       https://psk5147-bot.github.io/parts-inventory/deals/*
 // @updateURL   https://psk5147-bot.github.io/parts-inventory/deals/flea-phone.meta.js
 // @downloadURL https://psk5147-bot.github.io/parts-inventory/deals/flea-phone.user.js
@@ -11,11 +14,28 @@
 // @noframes
 // ==/UserScript==
 // 원본: integrations/deal-board-app/flea-phone.js (build-phone.sh 가 글꼴을 넣어 deals/ 로 만든다)
-// 글 내용을 읽어 가거나 저장하지 않고 네이버를 더 부르지도 않는다. 이미 뜬 화면의 모양만 바꾼다. 벼룩시장(21200542) 글에서만 돈다.
+// 글 내용을 읽어 가거나 저장하지 않고 네이버를 더 부르지도 않는다. 이미 뜬 화면의 모양만 바꾼다. 모양 바꾸기는 벼룩시장(21200542) 글에서만, 밀어서 돌아가기는 네 곳에서 돈다.
 (function () {
   var h = document.documentElement, APP = 'https://psk5147-bot.github.io/parts-inventory/deals/';
-  if (location.hostname === 'psk5147-bot.github.io') { h.dataset.hwFlea = '1'; return; } // 매물앱에 "이 폰은 켜져 있다"고 알리는 표시
-  if (location.hostname !== 'm.cafe.naver.com' || window.top !== window) return;
+  if (location.hostname === 'psk5147-bot.github.io') { h.dataset.hwFlea = '1'; h.dataset.hwSwipe = '1'; return; } // 매물앱에 "이 폰은 켜져 있다"고 알리는 표시
+  if (window.top !== window) return;
+  // 원문에서 오른쪽으로 밀면 매물판으로 돌아간다(2026-12-28). 매물판이 연 탭에서만 돈다(주소 끝 #hwb 표시, 그 탭에만 기억). 옆으로 넘기는 사진·칸 위와 왼쪽 끝 28px(사파리 뒤로 밀기)에서는 하지 않는다. 화면은 끌지 않고 왼쪽에 화살표만 보인다
+  // 꾸민 벼룩시장 화면(html.hwf)은 맨 아래의 전용 밀기가 맡는다
+  (function () {
+    var mine = false; try { if (location.hash === '#hwb') { sessionStorage.setItem('hwSw', '1'); history.replaceState(history.state, '', location.pathname + location.search); } mine = sessionStorage.getItem('hwSw') === '1'; } catch (e) {}
+    if (!mine) return;
+    var g = null, tip = null, gone = false;
+    var show = function (dx) { if (!tip) { tip = document.createElement('div'); tip.id = 'hwtip'; tip.textContent = '\u2039'; tip.style.cssText = 'position:fixed;left:0;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;color:#fff;font:700 34px/42px sans-serif;text-align:center;z-index:2147483647;pointer-events:none'; h.appendChild(tip); }
+      tip.style.display = dx > 0 ? 'block' : 'none'; tip.style.background = dx >= 70 ? '#c2410c' : 'rgba(17,24,39,.7)'; tip.style.transform = 'translateX(' + (Math.min(dx, 90) * .75 - 50) + 'px)'; };
+    var stop = function () { g = null; if (tip) tip.style.display = 'none'; };
+    var side = function (el) { for (; el && el.nodeType === 1 && el !== document.body && el !== h; el = el.parentElement) { if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(el.tagName) || el.isContentEditable) return true; if (el.scrollWidth <= el.clientWidth + 8 || !el.clientWidth) continue; var o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll' || ((o === 'hidden' || o === 'clip') && el.querySelector('img') && el.clientHeight < innerHeight * .9)) return true; } return false; };
+    document.addEventListener('touchstart', function (e) { stop(); if (gone || e.touches.length !== 1 || h.classList.contains('hwf') || (window.visualViewport && visualViewport.scale > 1.01)) return; var t = e.touches[0]; if (t.clientX <= 28 || side(e.target)) return; g = { x: t.clientX, y: t.clientY, t: Date.now(), on: false }; }, { passive: true, capture: true });
+    document.addEventListener('touchmove', function (e) { if (!g) return; if (e.touches.length !== 1) return stop(); var dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y);
+      if (!g.on) { if (Math.hypot(dx, dy) < 10) return; if (dx > dy) g.on = true; else { g = null; return; } } if (e.cancelable) e.preventDefault(); show(dx); }, { passive: false, capture: true });
+    document.addEventListener('touchend', function (e) { if (!g) return; var dx = e.changedTouches[0].clientX - g.x, y = g.on && (dx >= 70 || (dx > 40 && dx / Math.max(1, Date.now() - g.t) > .4)); stop(); if (!y) return; gone = true; setTimeout(function () { gone = false; }, 800); if (history.length > 1) history.back(); else location.href = APP; }, { passive: true, capture: true });
+    document.addEventListener('touchcancel', stop, { passive: true, capture: true }); addEventListener('pageshow', function () { gone = false; stop(); });
+  })();
+  if (location.hostname !== 'm.cafe.naver.com') return;
   var art = function () { var m = /^\/ca-fe\/web\/cafes\/21200542\/articles\/(\d+)/.exec(location.pathname); return m ? m[1] : ''; };
   var raw = ''; try { raw = sessionStorage.getItem('hwRaw') || ''; sessionStorage.removeItem('hwRaw'); } catch (e) {} // "원문 보기"를 누른 글은 네이버 모양 그대로 둔다
   var s = document.createElement('style'); s.id = 'hwfs'; s.textContent = `

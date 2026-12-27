@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-23"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-24"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -534,7 +534,8 @@ function dvPaint(x, d) { const pr = String(x.price || ''), m = $('dvm'), ok = !!
   m.replaceChildren(); if (r) m.append(E('span', '', String(r))); if (w) m.append(E('span', '', w)); if (x.year) m.append(E('span', '', x.year + '년식'));
   C.replaceChildren(); C.hidden = !h.length; if (h.length) { C.append(E('span', '', '연락처')); for (const n of h) { const a = E('a', '', dvTelFmt(n)); a.href = 'tel:' + n; C.append(a); } } // 번호 줄: 번호마다 누르면 전화
   dvPics(dvList(x, d)); const t = ok && typeof d.d === 'string' ? d.d : ''; $('dvd').textContent = t; $('dvd').hidden = !t; $('dvq').hidden = d === undefined || ok;
-  link(go, dgWeb(x.url)); if (dvFlea(x)) { go.href = dvFlea(x); go.removeAttribute('target'); } }
+  link(go, dgWeb(x.url)); if (dvFlea(x)) { go.href = dvFlea(x); go.removeAttribute('target'); }
+  const same = dvSame(go.href); if (same) { go.href = same; go.removeAttribute('target'); } }
 function dvShow(id, x, a, anim) { const V = $('dv'), seq = ++dvSeq; dvCur = { id, x, a: a || null, y: window.scrollY || 0, seq };
   $('dvs').replaceChildren(); dvPaint(x, undefined); V.hidden = false; V.className = anim === 'pop' ? 'pop' : anim ? 'in' : ''; $('dvb').scrollTop = 0;
   dvFind(id, x).then(d => d, () => null).then(d => { if (dvCur && dvCur.seq === seq) dvPaint(x, d); }); }
@@ -544,7 +545,9 @@ const dvMan = on => { try { if ('scrollRestoration' in history) history.scrollRe
 // rep: 꾹 눌러 미리보기의 "자세히 보기"로 올 때. 미리보기가 쌓아 둔 기록 칸을 이어 쓴다(새로 쌓지 않는다)
 // 벼룩시장 보기 스크립트(flea-phone.user.js, 사파리 Userscripts)를 켠 폰에서만: 벼룩시장 카드는 상세 대신 원문을 같은 창에 바로 연다(스크립트가 원문 모양을 맞춘다). 안 켠 폰은 전과 같다
 const dvFlea = x => { if (HWPC || document.documentElement.dataset.hwFlea !== '1') return ''; const u = String(x && x.url || ''), m = /^https:\/\/m\.cafe\.naver\.com\/ca-fe\/web\/cafes\/21200542\/articles\/(\d{1,12})/.exec(u) || (/^https:\/\/m\.cafe\.naver\.com\/ArticleRead\.nhn\?/.test(u) && /[?&]clubid=21200542(?:&|$)/.test(u) ? /[?&]articleid=(\d{1,12})(?:&|$)/.exec(u) : null); return m ? 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/articles/' + m[1] : ''; };
-function dvOpen(x, a, rep) { const id = dvKey(x); if (!id || dvCur) return false; if (!rep && dvFlea(x)) { location.href = dvFlea(x); return true; } dvMan(true); try { history[rep ? 'replaceState' : 'pushState']({ dv: id }, ''); } catch { dvMan(false); return false; } dvShow(id, x, a, true); if (rep) dvCur.hold = true; return true; }
+// 같은 스크립트 1.1 이상을 켠 폰에서만: "원문 보기"를 새 탭 대신 같은 창에 연다(그래야 원문에서 밀었을 때 돌아올 곳이 있다). 주소 끝 #hwb 는 스크립트에게 "매물판에서 왔다"고 알리는 표시. 중고나라는 당근처럼 앱으로 안 넘어가는 주소(/Product/)를 쓴다
+const dvSame = u => HWPC || document.documentElement.dataset.hwSwipe !== '1' || !/^https:\/\/(www\.daangn\.com|web\.joongna\.com|m\.cafe\.daum\.net|m\.cafe\.naver\.com)\/[^#]*$/.test(u) ? '' : u.replace(/^(https:\/\/web\.joongna\.com\/)product\//, '$1Product/') + '#hwb';
+function dvOpen(x, a, rep) { const id = dvKey(x); if (!id || dvCur) return false; if (!rep && dvFlea(x)) { location.href = dvSame(dvFlea(x)) || dvFlea(x); return true; } dvMan(true); try { history[rep ? 'replaceState' : 'pushState']({ dv: id }, ''); } catch { dvMan(false); return false; } dvShow(id, x, a, true); if (rep) dvCur.hold = true; return true; }
 function dvHide() { const c = dvCur; if (!c) return; dvCur = null; dvSeq++; const V = $('dv'); V.hidden = true; V.className = ''; $('dvs').replaceChildren(); $('dvgo').removeAttribute('href'); $('dvc').replaceChildren();
   if (Math.abs((window.scrollY || 0) - c.y) > 1) scrollTo(0, c.y); // 뒤의 목록이 딸려 움직였으면 보던 자리로
   if (dvLate && !(lpG && lpG.held)) { dvLate = false; let t0 = null; try { if (c.a && c.a.isConnected) t0 = c.a.getBoundingClientRect().top; } catch {} draw(); // 보는 동안 새 자료가 왔으면 이제 그린다. 누른 카드가 화면의 같은 높이에 오게 맞춘다
