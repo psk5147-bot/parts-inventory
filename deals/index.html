@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261227-13"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261227-14"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -505,23 +505,32 @@ $('dvs').addEventListener('scroll', () => { const S = $('dvs'), n = S.children.l
 // 꾹 눌러 연 상세의 밀어서 돌아가기(2026-12-27 사장님 "3초 후 들어갔을 땐 스와이프해도 리스트로 안 넘어오네"). 아이폰은 오래 누른 뒤 쌓은 방문 기록 칸을 "사람이 누른 것이 아니다"로 보고
 //  뒤로 밀기에서 건너뛴다(WebKit WebBackForwardList: wasCreatedByJSWithoutUserInteraction). 그래서 그렇게 연 상세(dvCur.hold)에서만 이 앱이 손짓을 직접 받는다: 오른쪽으로 밀면 화면이 손가락을 따라오고, 놓으면 목록으로 돌아간다.
 //  왼쪽 끝 30px 은 닿자마자 잡아(아이폰이 앱 밖으로 나가지 않게) 위아래로 밀면 글을 대신 밀어 준다. 둘째 장부터의 사진 위에서는 사진 넘기기가 먼저다. 톡 눌러 연 상세와 안드로이드는 전처럼 기기의 뒤로 가기를 쓴다. deals/ 와 maemul/ 에 같은 코드
-if (!AND) { const V = $('dv'); let h = null;
-  const back = c => { if (dvCur !== c) return; let st = null; try { st = history.state; } catch {} dvHide(); if (st && st.dv === c.id) { try { history.back(); } catch {} } };
+//  됐다 안 됐다 하던 것 고침(2026-12-27, -14): ① 천천히·비스듬히 밀기 시작하면 아이폰이 스크롤로 먼저 가져가 막을 수 없는 손짓(cancelable=false)이 되는데 그때 포기하던 것 → 그래도 따라가고, 뗄 때 전체 거리로 한 번 더 본다
+//  ② 사진이 새로 그려져 누르던 조각이 사라지면 뗀 신호를 못 받던 것 → 신호를 처음 누른 조각에서 직접 듣는다 ③ 바로 다시 밀면 무시하던 것 ④ 아이폰이 손짓을 끊으면(touchcancel) 되돌아가던 것 → 오른쪽으로 밀던 중이면 닫는다
+if (!AND) { const V = $('dv'); let h = null, out = false;
   const rest = () => { V.style.transition = V.style.transform = V.style.boxShadow = ''; };
-  const drop = () => { const g = h; h = null; if (g && g.on) { V.style.transition = 'transform .18s ease-out'; V.style.transform = 'translateX(0)'; setTimeout(() => { if (!h) rest(); }, 200); } };
-  V.addEventListener('touchstart', e => { if (h) { drop(); return; } if (e.touches.length !== 1 || !dvCur || !dvCur.hold || V.style.transform) return;
-    const t = e.touches[0], el = e.target, edge = t.clientX <= 30, S = $('dvs'); if (!edge && S.contains(el) && S.scrollLeft > 2) return;
-    h = { id: t.identifier, x: t.clientX, y: t.clientY, ly: t.clientY, t: Date.now(), on: false, v: false, edge, cur: dvCur };
-    if (edge && e.cancelable && !(el.closest && el.closest('a,button'))) { h.own = true; e.preventDefault(); } }, { passive: false });
-  V.addEventListener('touchmove', e => { const g = h; if (!g) return; if (e.touches.length !== 1 || dvCur !== g.cur) { drop(); return; } const t = e.touches[0]; if (t.identifier !== g.id) return;
-    const dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on && !g.v) { if (Math.hypot(dx, dy) < 6) return; if (dx > 0 && dx > Math.abs(dy) * 1.2 && e.cancelable) { g.on = true; V.className = ''; V.style.boxShadow = '0 0 24px rgba(0,0,0,.35)'; } else if (g.own) g.v = true; else { h = null; return; } }
+  const off = g => { for (const [n, f] of g.ls) g.el.removeEventListener(n, f); };
+  const drop = () => { const g = h; h = null; if (!g) return; off(g); if (g.on) { V.style.transition = 'transform .18s ease-out'; V.style.transform = 'translateX(0)'; setTimeout(() => { if (!h && !out) rest(); }, 200); } };
+  // soft: 아이폰이 손짓을 끊은 경우. 아이폰이 뒤늦게 스스로 뒤로 가도 두 칸을 가지 않게 기록을 물리지 않고 보통 칸으로 바꿔 둔다
+  const close = (g, soft) => { h = null; off(g); out = true; V.className = ''; V.style.transition = 'transform .18s ease-out'; V.style.transform = 'translateX(100%)';
+    setTimeout(() => { out = false; if (dvCur === g.cur) { let st = null; try { st = history.state; } catch {} dvHide(); if (st && st.dv === g.cur.id) { try { if (soft) { history.replaceState(null, ''); dvMan(false); } else history.back(); } catch {} } } rest(); }, 190); };
+  const move = e => { const g = h; if (!g) return; if (e.touches.length !== 1 || dvCur !== g.cur) { drop(); return; } const t = e.touches[0]; if (t.identifier !== g.id) return;
+    const dx = t.clientX - g.x, dy = t.clientY - g.y, ay = Math.abs(dy); g.dx = dx; g.dy = dy;
+    if (!g.on && !g.v) { if (Math.hypot(dx, dy) < 10) { if (dx > 0 && dx >= ay && e.cancelable) e.preventDefault(); return; }
+      if (dx > 0 && dx > ay) { g.on = true; V.className = ''; V.style.boxShadow = '0 0 24px rgba(0,0,0,.35)'; } else if (g.own && ay > Math.abs(dx)) g.v = true; else { if (dx < 0 && -dx > ay) g.no = true; return; } } // 아직 세로에 가깝다: 스크롤에 맡기고 지켜본다. 왼쪽으로 민 것은 사진 넘기기
     if (g.v) { $('dvb').scrollTop -= t.clientY - g.ly; g.ly = t.clientY; return; }
-    if (e.cancelable) e.preventDefault(); V.style.transition = 'none'; V.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; }, { passive: false });
-  V.addEventListener('touchend', e => { const g = h; if (!g) return; const t = [...e.changedTouches].find(t => t.identifier === g.id); if (!t) return; if (!g.on) { h = null; return; } if (e.cancelable) e.preventDefault();
-    const dx = t.clientX - g.x; if (dx < 90 && !(dx > 40 && dx / Math.max(1, Date.now() - g.t) > .4)) { drop(); return; }
-    h = null; V.style.transition = 'transform .18s ease-out'; V.style.transform = 'translateX(100%)'; setTimeout(() => { back(g.cur); rest(); }, 190); }, { passive: false });
-  V.addEventListener('touchcancel', drop, { passive: true }); }
+    if (g.no) { g.on = false; return; }
+    if (e.cancelable) e.preventDefault(); V.style.transition = 'none'; V.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; };
+  const end = e => { const g = h; if (!g) return; const t = [...e.changedTouches].find(t => t.identifier === g.id); if (!t) return; if (dvCur !== g.cur) { drop(); return; }
+    const dx = t.clientX - g.x, ay = Math.abs(t.clientY - g.y), fast = dx > 40 && dx / Math.max(1, Date.now() - g.t) > .4;
+    if (!g.no && dx > ay * 1.2 && (dx >= 70 || fast)) { if (e.cancelable) e.preventDefault(); close(g); return; }
+    if (g.on && e.cancelable) e.preventDefault(); drop(); };
+  const cancel = () => { const g = h; if (!g) return; if (!g.no && !g.v && dvCur === g.cur && g.dx > Math.abs(g.dy) && (g.dx >= 40 || (g.edge && g.dx > 8))) close(g, true); else drop(); };
+  V.addEventListener('touchstart', e => { if (out) return; if (h) { const two = e.touches.length !== 1; drop(); if (two) return; } if (e.touches.length !== 1 || !dvCur || !dvCur.hold) return; rest();
+    const t = e.touches[0], el = e.target, edge = t.clientX <= 30, S = $('dvs'); if (!edge && S.contains(el) && S.scrollLeft > S.clientWidth * .5) return;
+    h = { id: t.identifier, x: t.clientX, y: t.clientY, ly: t.clientY, dx: 0, dy: 0, t: Date.now(), on: false, v: false, no: false, edge, cur: dvCur, el, ls: [['touchmove', move], ['touchend', end], ['touchcancel', cancel]] };
+    for (const [n, f] of h.ls) el.addEventListener(n, f, { passive: false });
+    if (edge && e.cancelable && !(el.closest && el.closest('a,button'))) { h.own = true; e.preventDefault(); } }, { passive: false }); }
 // ===== 꾹 눌러 미리보기(2026-12-27 사장님: 카드를 꾹 누르면 아이폰 기본 미리보기와 메뉴가 뜬다, "이건 못 바꿔?") =====
 // 휴대폰·태블릿에서 카드를 0.45초 꾹 누르면(손가락이 10px 넘게 움직이거나 목록이 밀리면 취소) 아이폰·안드로이드의 기본 미리보기·메뉴 대신 이 앱의 미리보기(#lp)가 뜬다. 다섯 곳 카드와 숨긴 글 카드 모두 같다. 컴퓨터는 전과 같다.
 // 기본 미리보기 끄기: 카드에 -webkit-touch-callout:none 과 글자 선택 막기(위 CSS). 그래도 뜨는 기종에 대비해 꾹 누르는 동안에는 카드의 링크(href)를 걷었다가 손을 뗀 뒤 되돌린다. 안드로이드는 contextmenu 를 막는다. 짧게 누르기는 전과 같은 진짜 링크다.
@@ -628,7 +637,7 @@ if (!HWPC) {
     if (g.st === 1) { if (lpCur !== c || g.blk || Date.now() - g.t0 > PK.tap) { kill(); if (lpCur === c) lpHide(); quit(); return; } // 미리보기만 떠 있었다: 손을 떼면 닫힌다
       // 천천히 톡 친 것(누른 지 PK.tap 안): 글을 연다. 당근과 안드로이드는 카드를 스크립트로 누르고, 아이폰의 바깥 글은 막지 않고 두어 곧 나올 아이폰의 눌림이 카드 링크를 열게 한다. 미뤄 둔 새 자료는 그 뒤에 그린다
       const late = dvLate; dvLate = false; lpHide(); lpDrop(); lpBack(); lpNoTap = 0;
-      if (AND || g.a._dv) { if (e.cancelable) e.preventDefault(); g.a.click(); if (late) { dvLate = true; lpLate(c); } } else if (late) { dvLate = true; setTimeout(() => lpLate(c), 600); } return; }
+      if (AND || g.a._dv) { if (e.cancelable) e.preventDefault(); g.a.click(); if (dvCur) dvCur.hold = true; if (late) { dvLate = true; lpLate(c); } } else if (late) { dvLate = true; setTimeout(() => lpLate(c), 600); } return; }
     lpDrop(); lpLater(); // 아래는 커진 뒤
     if (g.dv) { kill(); if (dvCur && dvCur.seq === g.dv) { dvCur.hold = true; dvMan(true); try { history.pushState({ dv: dvCur.id }, ''); } catch { dvMan(false); dvHide(); } } return; } // 당근 상세가 떠 있다: 뒤로 가기로 닫히게 이제 기록 한 칸을 쌓는다(못 쌓으면 닫는다)
     if (lpCur !== c) { kill(); return; } if (g.dull) { kill(); pkBtn(); return; }
