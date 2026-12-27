@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="매물앱">
-<meta name="hw-ver" content="20261227-7"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
+<meta name="hw-ver" content="20261227-8"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
 <title>매물앱</title><style>
 /* 매물앱(아버지용). 2026-12-26 고침: 당근 글쓰기 3단계(적기, 확인, 올리기), 컴퓨터 넓은 화면, 글씨 20px 이상. 같은 날 밤: 돌아오는 법 안내(#bk, 휴대폰만). 설명: 사장님 맥 integrations/deal-board/README.md */
 /* 글씨는 G마켓 산스 Bold 하나다. 굵기 400·700 어느 쪽으로 불러도 같은 파일을 써서 덧굵게 그리지 않게 한다. 크기는 rem이라 브라우저 글자 크기·확대를 따라간다(1rem=16px 기준). */
@@ -176,7 +176,7 @@ body{padding-bottom:0}
 #dvw{min-height:calc(100% + 1px);background:var(--card)}
 #dvp{position:relative;background:var(--ph)}
 #dvs{display:flex;height:min(100vw,56vh);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#dvs::-webkit-scrollbar{display:none}
-#dvs>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;font-size:1.25rem;color:var(--sub)}
+#dvs>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);font-size:1.25rem;color:var(--sub)}
 #dvs img{width:100%;height:100%;object-fit:contain;display:block}
 #dvn{position:absolute;right:.6rem;bottom:.6rem;background:var(--dim);color:var(--on-tag);border-radius:999px;font-size:1.25rem;line-height:1.2;padding:.4rem .8rem .15rem}
 #dvx{padding:.9rem max(.9rem,env(safe-area-inset-right)) 1.5rem max(.9rem,env(safe-area-inset-left))}
@@ -186,6 +186,30 @@ body{padding-bottom:0}
 #dvd{font-size:1.375rem;line-height:1.6;color:var(--ink2);white-space:pre-wrap;border-top:2px solid var(--edge);margin-top:.9rem;padding-top:.9rem}
 #dvf{flex:none;background:var(--card);border-top:2px solid var(--edge);padding:.6rem max(.75rem,env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
 #dvgo{display:flex;align-items:center;justify-content:center;text-align:center;min-height:4.5rem;border-radius:1rem;background:var(--orange-btn);color:var(--on-tag);font-size:1.75rem;line-height:1.25;padding:.9rem .5rem .6rem;text-decoration:none}#dvgo:active{background:var(--orange-btn-on)}
+/* ===== 꾹 눌러 미리보기(2026-12-27 사장님 "이건 못 바꿔?"). 설명은 아래 스크립트 "꾹 눌러 미리보기". 사장님·문과장 폰 화면(deals/)과 같은 모양이고 여기는 글자만 크다 =====
+   휴대폰·태블릿(html.mob)의 매물 카드에서 아이폰 기본 미리보기·메뉴(-webkit-touch-callout)와 글자 선택·끌기를 끈다. 컴퓨터는 달라지지 않는다 */
+html.mob a.r,#lp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.mob a.r img,#lp img{-webkit-touch-callout:none;-webkit-user-drag:none}
+#lp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:18;display:flex;align-items:center;justify-content:center;background:var(--dim);padding:calc(.6rem + var(--top)) max(.75rem,env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));animation:lpin .16s ease-out}
+#lpc{display:flex;flex-direction:column;width:100%;max-width:32rem;max-height:100%;overflow:hidden;background:var(--card);border-radius:1.1rem;outline:none;box-shadow:0 .6rem 2.25rem rgba(0,0,0,.4);animation:lpup .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes lpin{from{opacity:0}}@keyframes lpup{from{transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){#lp,#lpc{animation:none}}
+#lpb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#lpp{position:relative;background:var(--ph)}
+#lps{display:flex;height:min(88vw,42vh,26rem);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#lps::-webkit-scrollbar{display:none}
+/* grid-template: 사진 칸의 줄 높이를 칸 높이에 묶는다(없으면 세로로 긴 사진이 칸보다 커져 아래가 잘린다. 당근 상세 #dvs 에도 같이 넣었다) */
+#lps>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);text-align:center;font-size:1.25rem;color:var(--sub)}
+#lps img{width:100%;height:100%;object-fit:contain;display:block}
+#lpp.np #lps{height:4.5rem}
+#lpn{position:absolute;right:.6rem;bottom:.6rem;background:var(--dim);color:var(--on-tag);border-radius:999px;font-size:1.25rem;line-height:1.2;padding:.4rem .8rem .15rem}
+#lpx{padding:.8rem 1rem 1rem}
+#lpt{font-size:1.5rem;line-height:1.35;font-weight:inherit;color:var(--ink)}
+#lpr{margin-top:.3rem}#lpr strong{display:block;font-size:2rem;line-height:1.3;font-weight:inherit;color:var(--ink-strong)}#lpr strong.q{font-size:1.375rem;color:var(--sub)}#lpr span{display:block;font-size:1.25rem;line-height:1.4;color:var(--ink2)}
+#lpm{margin-top:.4rem}
+#lpd{font-size:1.375rem;line-height:1.6;color:var(--ink2);white-space:pre-wrap;border-top:2px solid var(--edge);margin-top:.9rem;padding-top:.8rem}
+#lpf{flex:none;display:flex;gap:.6rem;border-top:2px solid var(--edge);padding:.6rem .75rem}
+#lpgo,#lpcl{display:flex;align-items:center;justify-content:center;text-align:center;min-height:4.25rem;border:0;border-radius:1rem;font-size:1.5rem;line-height:1.25;padding:.75rem .4rem .45rem;text-decoration:none;-webkit-appearance:none;appearance:none}
+#lpgo{flex:1.7 1 0;background:var(--navy-btn);color:var(--on-navy)}#lpcl{flex:1 1 0;background:var(--gray-btn);color:var(--ink)}#lpgo:active{opacity:.85}#lpcl:active{background:var(--gray-on)}
 </style></head><body>
 <div id="sb" aria-hidden="true"></div>
 <div id="gate"><div class="in"><h1>매물앱</h1><p id="gmsg">불러오는 중입니다.</p><button class="big" id="gre" type="button" hidden>다시 열기</button><button class="qb" id="gdr" type="button" hidden>일반당근에 글쓰기</button></div></div>
@@ -254,6 +278,9 @@ body{padding-bottom:0}
 <div id="dvb"><div id="dvw"><div id="dvp"><div id="dvs"></div><span id="dvn" hidden></span></div>
 <div id="dvx"><h3 id="dvt"></h3><p id="dvr"></p><p id="dvm"></p><p id="dvd" hidden></p></div></div></div>
 <div id="dvf"><a id="dvgo" target="_blank" rel="noopener noreferrer">당근에서 채팅하기</a></div></div>
+<div id="lp" hidden role="dialog" aria-modal="true" aria-labelledby="lpt"><div id="lpc" tabindex="-1"><div id="lpb"><div id="lpp"><div id="lps"></div><span id="lpn" hidden></span></div>
+<div id="lpx"><h3 id="lpt"></h3><p id="lpr"></p><p id="lpm" class="m"></p><p id="lpd" hidden></p></div></div>
+<div id="lpf"><a id="lpgo" target="_blank" rel="noopener noreferrer">자세히 보기</a><button id="lpcl" type="button">닫기</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script>
 // 아이폰 홈 화면 앱이면 표시해 둔다(맨 위 흐림 대비, 위 CSS의 html.isa)
@@ -297,6 +324,7 @@ document.documentElement.className=(MOB?'mob':'pc')+(navigator.standalone===true
 let tT=0;const toast=m=>{clearTimeout(tT);$('toast').textContent=m;$('toast').hidden=false;tT=setTimeout(()=>$('toast').hidden=true,Math.max(3200,m.length*180))};
 
 let dvShut=()=>{}; // 당근 상세 화면 닫기(아래 "당근 상세"에서 채운다. 글쓰기 화면이 열릴 때 부른다)
+let lpKill=()=>{}; // 꾹 눌러 미리보기 닫기(아래 "꾹 눌러 미리보기"에서 채운다. 글쓰기 화면이 열릴 때 부른다)
 // ===== 일반당근 글쓰기(아버지가 직접 올리는 개인 중고거래 글. 2026-12-26 사장님: 화면에서는 "당근"이라 하지 않고 "일반당근"이라고 한다, 비즈채널과 헷갈리지 않게. 휴대폰 앱을 여는 말만 "당근 앱") =====
 // 적은 글은 이 기기(localStorage maemulDraft)에만 둔다. 어디로도 보내지 않는다. 열쇠가 없어도 쓸 수 있게 매물 받기보다 먼저 준비한다.
 const DK='maemulDraft',SMS='sms:+821054246147',HALF=18e5;
@@ -370,7 +398,7 @@ function show(s){clearTimeout(tT);$('toast').hidden=true;if(s>1&&!valid())s=1;dr
  if(s===3)paint3();
  scrollTo(0,0);const h=$('w'+s).querySelector(MOB||s<3?'.wh':'#w3p .wh'),f=!MOB&&s===1&&!title()?$('fn'):!MOB&&s===2?$('wqr'):h;try{f.focus({preventScroll:true})}catch(e){}}
 // 화면을 다시 불러온 뒤처럼 이미 글쓰기 자리에 있으면 뒤로 기록을 또 쌓지 않는다
-function openW(s){bkClose(1);dvShut();if(!wOpen){homeY=window.scrollY||0;wOpen=true;wPush=false;try{if(!(history.state&&history.state.w)){history.pushState({w:1},'');wPush=true}}catch(e){}document.body.classList.add('w');$('wv').hidden=false}show(s)}
+function openW(s){bkClose(1);dvShut();lpKill();if(!wOpen){homeY=window.scrollY||0;wOpen=true;wPush=false;try{if(!(history.state&&history.state.w)){history.pushState({w:1},'');wPush=true}}catch(e){}document.body.classList.add('w');$('wv').hidden=false}show(s)}
 function closeW(){wOpen=false;wExit=false;wPush=false;dr.o=0;save();document.body.classList.remove('w');$('wv').hidden=true;wbLabel();scrollTo(0,homeY);if(has())toast('쓰던 글은 그대로 있습니다')}
 const dClose=()=>{dOpen=false;dYes=dNo=null;$('dlg').hidden=true;try{if(dPrev)dPrev.focus()}catch(e){}};
 // 한 번 더 묻는 창. 위 단추(n)는 글을 지키는 쪽, 아래 단추(y)는 지우는 쪽이다. Esc·뒤로·바깥을 누르면 아무 일도 하지 않고 닫는다.
@@ -524,7 +552,7 @@ function pc(h){if(!HWPC)return h;try{const u=new URL(h);if(u.protocol!=='https:'
 for(const a of document.querySelectorAll('a[href^="https://m.cafe."]'))a.href=pc(a.href); // 화면에 처음부터 적혀 있는 링크(벼룩시장 보기·글쓰기)
 {const fix=e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a){const p=pc(a.href);if(p!==a.href)a.href=p}};for(const t of['click','auxclick','contextmenu'])document.addEventListener(t,fix,true)} // 그릴 때 빠진 링크가 있어도 누르는 순간 한 번 더 바꾼다
 const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';const link=(a,u)=>{if(web(u)){a.href=pc(u);a.target='_blank';a.rel='noopener noreferrer'}};
-const BEST={own:null,moon:null};let D=null,DS='',ownMiss=false,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,apiOff=0,job=null,jobM=false,dvCur=null,dvLate=false; // dvCur: 열려 있는 당근 상세, dvLate: 상세를 보는 동안 미뤄 둔 목록 그리기(아래 "당근 상세")
+const BEST={own:null,moon:null};let D=null,lpCur=null,DS='',ownMiss=false,KEY=null,busy=false,netFail=0,last=0,drawn=0,lastQ='',lastPull=0,apiOff=0,job=null,jobM=false,dvCur=null,dvLate=false; // lpCur: 떠 있는 꾹 눌러 미리보기(아래 "꾹 눌러 미리보기"), dvCur: 열려 있는 당근 상세, dvLate: 상세를 보는 동안 미뤄 둔 목록 그리기(아래 "당근 상세")
 const gate=(m,re)=>{window.__up=1;clearTimeout(window.__bootT);$('gate').hidden=false;$('gmsg').textContent=m;$('gre').hidden=!re;$('gre').onclick=()=>location.reload();gStuck=true;wbLabel()};
 
 // 열쇠 찾기: 주소 뒤(#k=) → 주소 물음표(?k=) → 이 기기에 저장해 둔 것. 아이폰 홈 화면 앱은 사파리와 저장 공간이 달라서 주소에 든 열쇠가 기본이다. 컴퓨터도 한 번 열쇠 주소로 열면 저장되어 다음부터 그대로 열린다.
@@ -539,14 +567,14 @@ catch{gate(MOB?'주소가 잘못되었습니다. 문자로 받은 주소를 다�
 // (주소 뒤에 컴퓨터에서 보낸 글 조각 #w= 이 막 들어온 참이면 그것을 먼저 읽게 주소는 건드리지 않는다)
 const keep=()=>{try{const want=location.pathname+'?k='+ks+'#k='+ks;if(!/[#&]w=/.test(location.hash)&&location.pathname+location.search+location.hash!==want)history.replaceState(history.state,'',want)}catch{}try{localStorage.setItem(LS,ks)}catch{}};
 
-function row(x,n){const a0=T0(x),isNew=a0!=null&&n-a0<DAY,a=E('a','r'+(isNew?' new':'')+(x.ours?' ours':'')+(x.goneIn?' gone':''));link(a,x.url);dvMark(a,x);
+function row(x,n){const a0=T0(x),isNew=a0!=null&&n-a0<DAY,a=E('a','r'+(isNew?' new':'')+(x.ours?' ours':'')+(x.goneIn?' gone':''));link(a,x.url);dvMark(a,x);lpMark(a,x);
  const ph=E('div','ph','사진 없음');if(web(x.img)){const i=E('img');i.loading='lazy';i.decoding='async';i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>{ph.textContent='사진 없음'};i.src=x.img;ph.replaceChildren(i)}
  const t=E('div','t');if(isNew)t.append(E('span','n','새 글'));t.append(String(x.title||''));
  const p=E('div','p'+(x.man==null?' q':''),x.price||'가격은 글에서 확인');if(x.priceRaw)p.append(E('span','',x.priceRaw));
  const m=E('div','m');m.append(E('span','k '+(N[x.src]?x.src:''),N[x.src]||x.src),E('b','',when(x)));if(x.region||x.regionNote)m.append(E('span','',x.region||x.regionNote));if(x.year)m.append(E('span','',x.year+'년식'));if(x.ours)m.append(E('i','',x.ours));if(x.gone&&x.goneIn)m.append(E('span','g','팔렸거나 지워진 듯'));
  const b=E('div');b.append(t,p,m);a.append(ph,b);return a}
 // 검색 화면의 숨긴 글(부품·공구·삽니다 등): 보통 카드와 같은 모양에 숨긴 까닭 꼬리표를 단다. 사장님이 제외로 정한 글은 자료에 없고, 혹시 있어도 뺀다(draw)
-function hcard(x){const a=E('a','r hd');link(a,x.url);dvMark(a,x);
+function hcard(x){const a=E('a','r hd');link(a,x.url);dvMark(a,x);lpMark(a,x);
  const ph=E('div','ph','사진 없음');if(web(x.img)){const i=E('img');i.loading='lazy';i.decoding='async';i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>{ph.textContent='사진 없음'};i.src=x.img;ph.replaceChildren(i)}
  const pr=String(x.price||''),p=E('div','p'+(/\d/.test(pr)?'':' q'),pr||'가격은 글에서 확인');
  const m=E('div','m');m.append(E('span','k '+(N[x.src]?x.src:''),N[x.src]||x.src));const d=dh(x.t1,true);if(d)m.append(E('b','',d));m.append(E('span','wy',String(x.why||'')));if(x.region)m.append(E('span','',String(x.region)));
@@ -569,7 +597,7 @@ function draw(force){const n=Date.now(),W=[];
  if(late>45)W.push(`자료가 ${same(D.at,n)?'오늘':md(D.at)} ${hm(D.at)} 것에서 멈춰 있습니다. 새 글이 더 있을 수 있습니다.`);if(netFail>1)W.push('지금 새 자료를 받지 못하고 있습니다. 인터넷을 확인해 주세요.');
  $('warn').hidden=!W.length;$('warn').textContent=W.join(' ');$('sum').textContent=`${items.length}건 · ${same(D.at,n)?'오늘':md(D.at)} ${hm(D.at)}`;
  const ts=terms(),key=ts.join(' ')+(comp?'~':'');if(!force&&DS+D.at===last&&key===lastQ&&n-drawn<10*6e4)return;
- if(dvCur){dvLate=true;return} // 당근 상세를 보는 동안에는 목록을 다시 그리지 않고 표시만 해 둔다(돌아올 때 그린다. 보던 자리가 흔들리지 않게)
+ if(dvCur||lpCur){dvLate=true;return} // 당근 상세나 꾹 눌러 미리보기를 보는 동안에는 목록을 다시 그리지 않고 표시만 해 둔다(돌아올 때 그린다. 보던 자리가 흔들리지 않게)
  const moved=key.replace('~','')!==lastQ.replace('~','');last=DS+D.at;drawn=n;lastQ=key;const L=$('list');
  const A=arrange(items,n),fr=A.fr,d1=fr.filter(x=>n-T0(x)<DAY).length;
  const nvIn=items.some(NV),nvT=nvIn?'네이버 벼룩시장 바로 가기':'네이버 벼룩시장은 따로 엽니다';$('nvs').firstChild.textContent=nvT;NVI.firstChild.textContent=nvT;
@@ -626,14 +654,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 // 글쓰기에서 뒤로 돌아온 자리의 주소에도 열쇠가 남아 있게 한다(그 상태로 홈 화면에 넣어도 열리도록)
 addEventListener('popstate',()=>{if(D)keep()});
 
-// 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·안내 화면·글쓰기 화면·돌아오는 법 안내에서는 하지 않는다. 같은 일을 노란 "새로 받기" 단추로도 한다.
+// 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·안내 화면·글쓰기 화면·돌아오는 법 안내·꾹 눌러 미리보기에서는 하지 않는다. 같은 일을 노란 "새로 받기" 단추로도 한다.
 {const P=$('ptr'),PT=$('ptrt'),TH=76,MX=128,vv=window.visualViewport;let g=null,spin=false,noTap=0;
- const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0,blocked=()=>!$('gate').hidden||document.body.classList.contains('w')||!$('dlg').hidden||bkOn||!!dvCur||!!(vv&&(vv.scale>1.01||vv.offsetTop>1));
+ const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0,blocked=()=>!$('gate').hidden||document.body.classList.contains('w')||!$('dlg').hidden||bkOn||!!dvCur||!!lpCur||!!(vv&&(vv.scale>1.01||vv.offsetTop>1));
  const show=(h,c,t)=>{P.className=c;PT.textContent=t;P.style.height=h+'px'},shut=()=>{P.className='';P.style.height='0px'};
  const drop=()=>{if(g&&g.on&&!g.idle){noTap=Date.now()+400;shut()}g=null};
- addEventListener('touchstart',e=>{if(g)drop();if(e.touches.length!==1||blocked()||!top())return;const el=e.target;if(el&&el.closest&&el.closest('input,textarea,select,#gate'))return;
+ addEventListener('touchstart',e=>{if(g)drop();if(e.touches.length!==1||blocked()||!top())return;const el=e.target;if(el&&el.closest&&el.closest('input,textarea,select,#gate,#lp'))return;
   const t=e.touches[0];g={id:t.identifier,x:t.clientX,y:t.clientY,on:false,idle:spin,h:0}},{passive:true});
- addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0];if(e.touches.length!==1||t.identifier!==g.id){drop();return}
+ addEventListener('touchmove',e=>{if(!g)return;if(lpCur){drop();return}const t=e.touches[0];if(e.touches.length!==1||t.identifier!==g.id){drop();return}
   const dx=t.clientX-g.x,dy=t.clientY-g.y;
   if(!g.on){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;if(dy<=0||Math.abs(dx)>=dy||!e.cancelable||!top()||blocked()){g=null;return}g.on=true} // 위·옆으로 움직이면 평소 스크롤에 맡긴다
   if(e.cancelable)e.preventDefault();noTap=Date.now()+400;if(g.idle||spin)return; // 받는 중에 또 당기면 화면만 잡아 둔다
@@ -687,7 +715,8 @@ function dvShow(id,x,a,anim){const V=$('dv'),seq=++dvSeq;dvCur={id,x,a:a||null,y
  dvFind(id,x).then(d=>d,()=>null).then(d=>{if(dvCur&&dvCur.seq===seq)dvPaint(x,d)})}
 // 방문 기록을 먼저 한 칸 쌓고 화면을 띄운다. 기록을 못 쌓으면(false) 누른 링크가 전처럼 당근으로 간다.
 // (돌아올 때 목록의 자리는 이 화면이 직접 지킨다. 이 앱은 처음부터 브라우저가 뒤로 갈 때 스스로 자리를 되돌리는 일을 꺼 두었다(위 scrollRestoration). 사장님·문과장 폰 화면(deals/)은 상세를 여는 동안에만 끈다)
-function dvOpen(x,a){const id=dvId(x.url);if(!id||dvCur)return false;try{history.pushState({dv:id},'')}catch{return false}dvShow(id,x,a,true);return true}
+// rep: 꾹 눌러 미리보기의 "자세히 보기"로 올 때. 미리보기가 쌓아 둔 기록 칸을 이어 쓴다(새로 쌓지 않는다)
+function dvOpen(x,a,rep){const id=dvId(x.url);if(!id||dvCur)return false;try{history[rep?'replaceState':'pushState']({dv:id},'')}catch{return false}dvShow(id,x,a,true);return true}
 function dvHide(){const c=dvCur;if(!c)return;dvCur=null;dvSeq++;const V=$('dv');V.hidden=true;V.className='';$('dvs').replaceChildren();$('dvgo').removeAttribute('href');
  if(Math.abs((window.scrollY||0)-c.y)>1)scrollTo(0,c.y); // 뒤의 목록이 딸려 움직였으면 보던 자리로
  if(dvLate){dvLate=false;let t0=null;try{if(c.a&&c.a.isConnected)t0=c.a.getBoundingClientRect().top}catch{}draw(); // 보는 동안 새 자료가 왔으면 이제 그린다. 누른 카드가 화면의 같은 높이에 오게 맞춘다
@@ -712,11 +741,107 @@ $('dvs').addEventListener('scroll',()=>{const S=$('dvs'),n=S.children.length;if(
   const dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);if(dx<70||dy>dx*.6||Math.abs($('dvs').scrollLeft-g.l)>2)return;const n=dvPops;
   setTimeout(()=>{let st=null;try{st=history.state}catch{}if(dvCur!==g.cur||dvPops!==n||bkOn||!st||st.dv!==g.cur.id)return;dvHide();try{history.replaceState(null,'')}catch{}},400)},{passive:true})}
 
+// ===== 꾹 눌러 미리보기(2026-12-27 사장님: 카드를 꾹 누르면 아이폰 기본 미리보기와 메뉴가 뜬다, "이건 못 바꿔?") =====
+// 휴대폰·태블릿에서 카드를 0.45초 꾹 누르면(손가락이 10px 넘게 움직이거나 목록이 밀리면 취소) 아이폰·안드로이드의 기본 미리보기·메뉴 대신 이 앱의 미리보기(#lp)가 뜬다. 다섯 곳 카드와 숨긴 글 카드 모두 같다. 컴퓨터는 전과 같다.
+// 기본 미리보기 끄기: 카드에 -webkit-touch-callout:none 과 글자 선택 막기(위 CSS). 그래도 뜨는 기종에 대비해 꾹 누르는 동안에는 카드의 링크(href)를 걷었다가 손을 뗀 뒤 되돌린다. 안드로이드는 contextmenu 를 막는다. 짧게 누르기는 전과 같은 진짜 링크다.
+// 미리보기: 큰 사진, 제목, 값, 곳 이름표·날짜·지역. 당근은 상세 자료(사진 여러 장, 설명 앞 300자)가 있으면 같이 보인다(당근 상세와 같은 조각을 받는다. 당근을 직접 부르지 않는다).
+//  단추 둘: [자세히 보기]는 짧게 누른 것과 같은 동작(당근은 이 앱 안 상세, 나머지는 전과 같은 새 창 링크), [닫기]. 바깥 누르기·뒤로 가기(왼쪽 끝에서 밀기)·Esc 로도 닫힌다. 손을 떼도 남아 있고, 뗄 때 그 자리의 카드·단추는 눌리지 않는다.
+// 사장님·문과장 폰 화면(deals/)과 아버지 매물앱(maemul/)에 같은 코드가 들어 있고, 앱마다 다른 것은 바로 아래 LP 한 묶음뿐이다. 고칠 때는 두 곳을 함께 고친다. 실제 아이폰에서 확인하지 못한 것은 사장님 맥 integrations/deal-board/README.md "꾹 눌러 미리보기"에 적어 두었다.
+// LP: noRegion 지역을 모를 때 적는 말(여기 카드는 적지 않는다), why 숨긴 까닭 꼬리표의 모양 이름, man 뒤로 갈 때 자리 되돌리기 끄기(이 앱은 처음부터 꺼 두어 할 일이 없다), ok 미리보기를 띄워도 되는 때, idle 다른 창이 떠 있지 않음, guide 돌아오는 법 안내가 켜져 있음, quiet 안내가 막 뜨거나 닫힌 참, gone 사라진 글에 적는 말, price 값 줄(카드와 같게)
+const LP = { noRegion: '', why: 'wy', man: () => {}, guide: () => MOB && !bkOff, quiet: () => Date.now() < bkQuiet,
+  ok: () => !!D && $('gate').hidden && !wOpen && !dOpen && !bkOn && !dvCur, idle: () => !wOpen && !dOpen && !bkOn && !dvCur,
+  gone: x => x.goneIn ? '팔렸거나 지워진 듯' : '',
+  price(el, x, pr, mu) { el.replaceChildren(E('strong', mu ? 'q' : '', pr || '가격은 글에서 확인')); if (x.priceRaw) el.append(E('span', '', x.priceRaw)); } };
+function lpMark(a, x) { if (HWPC || !x) return; a._lp = x; a.draggable = false; } // 카드에 그 글의 자료를 달아 둔다(휴대폰·태블릿만)
+const lpSt = () => { try { return !!(history.state && history.state.lp); } catch { return false; } };
+// 큰 사진 주소: 아는 꼴만 바꾼다(2026-12-27 사진 서버에서 받아 봄). 그 밖에는 그대로
+const lpBig = u => /^https:\/\/cafeptthumb-phinf\.pstatic\.net\//.test(u) ? u.replace(/([?&]type=)f\d+_\d+$/, '$1w800') : /^https:\/\/img1\.kakaocdn\.net\/thumb\/C\d+x\d+\//.test(u) ? u.replace(/\/thumb\/C\d+x\d+\//, '/thumb/R800x0/') : /^https:\/\/img2\.joongna\.com\//.test(u) ? u.replace(/([?&]impolicy=thumb&size=)\d+$/, '$1600') : u;
+// lpG 지금 누르고 있는 손가락(held: 꾹 눌림으로 인정됨), lpH 잠깐 걷어 둔 카드 링크, lpNoTap 이때까지 눌림을 버린다, lpScr 마지막으로 화면이 밀린 때, lpGoT 바깥으로 나간 때
+let lpG = null, lpT = 0, lpH = null, lpHT = 0, lpNoTap = 0, lpScr = 0, lpSeq = 0, lpGoT = 0, lpOT = 0;
+const lpSet = (n, i) => { const c = $('lpn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
+// list: [작은 사진, 큰 사진] 쌍
+function lpPics(list) { const S = $('lps'), f = S.firstChild, kids = list.map(([sm, big], i) => { if (!i && f && f._sm === sm) return f; // 이미 보이는 첫 장은 그대로 둔다(깜박이지 않게)
+    const c = E('div'), im = E('img'); c._sm = sm; im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.draggable = false; if (i) im.loading = 'lazy';
+    im.onerror = () => { c.textContent = '사진을 불러오지 못했습니다'; }; im.src = sm; c.append(im);
+    if (big && big !== sm) { const b = new Image(); b.referrerPolicy = 'no-referrer'; b.onload = () => { if (!c.isConnected) return; im.onerror = null; im.src = big; if (!im.isConnected) c.replaceChildren(im); }; b.src = big; } // 큰 사진은 뒤에서 받아, 받아지면 바꾼다(못 받으면 작은 사진 그대로)
+    return c; });
+  $('lpp').className = kids.length ? '' : 'np'; if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; lpSet(list.length, 0); }
+// d: 당근 상세 자료. undefined 받는 중이거나 당근이 아님. 없으면 목록에 있던 것만 보인다. 숨긴 글(hid)은 자료에 까닭·제목·값·날짜·사진·지역만 있다
+function lpPaint(x, d) { const pr = String(x.price || ''), ok = !!(d && !d.g), im = web(x.img), hid = !('ts' in x || 't0' in x), m = $('lpm'), go = $('lpgo'), list = [];
+  $('lpt').textContent = String(x.title || ''); LP.price($('lpr'), x, pr, 'man' in x ? x.man == null : !/\d/.test(pr));
+  const w = hid ? (x.t1 > 0 ? dh(x.t1, true) : '') : when(x), r = (ok && typeof d.r === 'string' && d.r) || x.region || x.regionNote || (hid ? '' : LP.noRegion), g = x.gone ? LP.gone(x) : '';
+  m.replaceChildren(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src)); if (w) m.append(E('b', '', w)); if (r) m.append(E('span', '', String(r))); if (x.year) m.append(E('span', '', x.year + '년식'));
+  if (hid && x.why) m.append(E('span', LP.why, String(x.why))); if (x.ours) m.append(E('i', '', x.ours)); if (g) m.append(E('span', 'g', g));
+  if (ok && Array.isArray(d.i)) for (const k of d.i.slice(0, 20)) { const u = dvPic(k); if (u && !list.some(p => p[1] === u)) list.push(!list.length && im && k === dvPath(im) ? [im, im] : [u, u]); } // 첫 장이 목록 사진과 같으면 이미 받은 그 주소를 쓴다
+  if (!list.length && im) list.push([im, lpBig(im)]);
+  lpPics(list); let t = ok && typeof d.d === 'string' ? d.d.replace(/\s*\n\s*/g, '\n').trim() : ''; if (t.length > 300) t = t.slice(0, 300).trimEnd() + '…'; $('lpd').textContent = t; $('lpd').hidden = !t; // 설명은 앞부분만(빈 줄은 줄인다). 다 보려면 자세히 보기
+  go.removeAttribute('href'); link(go, x.url); }
+// 화면을 띄운다. 방문 기록은 아직 쌓지 않는다(pend, 아래 lpPush)
+function lpOpen(x, a) { if (lpCur) return; const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) { try { ae.blur(); } catch {} } // 검색칸에 자판이 떠 있으면 내린다
+  const seq = ++lpSeq; let top = null; try { if (a && a.isConnected) top = a.getBoundingClientRect().top; } catch {} lpCur = { x, a: a || null, y: window.scrollY || 0, top, seq, gone: false, pend: true }; lpGoT = 0; // top: 누른 카드의 화면 높이(닫을 때 그 자리에 돌려 놓는다)
+  $('lps').replaceChildren(); lpPaint(x, undefined); $('lp').hidden = false; $('lpb').scrollTop = 0; try { $('lpc').focus({ preventScroll: true }); } catch {}
+  const id = x.src === 'daangn' ? dvId(x.url) : ''; if (id) dvFind(id, x).then(d => d, () => null).then(d => { if (d && lpCur && lpCur.seq === seq) lpPaint(x, d); }); }
+// 뒤로 가기(왼쪽 끝에서 밀기)로도 닫히게 방문 기록을 한 칸 쌓는다(주소는 그대로). 손을 뗄 때 쌓는다: 안드로이드 크롬은 사람이 누른 순간이 아닌 때 쌓은 칸을 뒤로 가기에서 건너뛰어 앱 밖으로 나가 버릴 수 있다. 못 쌓아도 화면은 그대로 쓴다
+const lpPush = () => { const c = lpCur; if (!c || !c.pend) return; c.pend = false; if (lpSt()) return; LP.man(true); try { history.pushState({ lp: 1 }, ''); } catch { LP.man(false); } };
+// 걷어 둔 카드 링크를 되돌린다
+const lpBack = () => { clearTimeout(lpHT); const h = lpH; lpH = null; if (h && !h.a.hasAttribute('href')) h.a.setAttribute('href', h.href); };
+// 누른 카드를 화면의 처음 높이에 돌려 놓는다(뒤의 목록이 딸려 움직였거나, 보는 동안 위쪽 길이가 달라졌을 때)
+const lpSeat = (c, el) => { try { if (c.top == null || !el || !el.isConnected) return false; const dy = el.getBoundingClientRect().top - c.top; if (Math.abs(dy) > 1) scrollBy(0, dy); return true; } catch { return false; } };
+// 화면만 닫는다(방문 기록은 건드리지 않는다)
+function lpHide() { const c = lpCur; if (!c) return; lpCur = null; lpSeq++; clearTimeout(lpOT); lpBack(); $('lp').hidden = true; $('lps').replaceChildren();
+  if (!lpSeat(c, c.a) && Math.abs((window.scrollY || 0) - c.y) > 1) scrollTo(0, c.y); // 카드를 못 찾으면 보던 스크롤 자리로
+  if (dvLate && !dvCur) { dvLate = false; draw(); lpSeat(c, [...$('list').querySelectorAll('a')].find(e => e._lp && e._lp.url === c.x.url)); } } // 보는 동안 새 자료가 왔으면 이제 그린다(당근 상세와 같은 방식)
+// 닫기 단추·바깥 누르기·Esc: 화면을 닫고 쌓아 둔 기록 한 칸도 치운다
+const lpShut = () => { if (!lpCur) return; const st = lpSt(); lpHide(); if (st) { try { history.back(); } catch {} } };
+try { if (lpSt()) { history.replaceState(null, ''); LP.man(false); } } catch {} // 화면을 다시 불러와 미리보기 기록 칸에서 시작했으면 보통 칸으로 바꿔 둔다
+if (!HWPC) {
+  const lpCard = t => { const a = t && t.closest ? t.closest('a') : null; return a && a._lp ? a : null; }, lpDrop = () => { clearTimeout(lpT); lpT = 0; lpG = null; };
+  // 꾹 눌림으로 인정(0.45초가 됐거나, 안드로이드의 contextmenu 가 먼저 왔다). 누르고 있는 동안 카드의 링크를 걷어 둔다(아이폰 기본 미리보기가 뜰 거리를 없앤다)
+  const lpFire = () => { const g = lpG; clearTimeout(lpT); lpT = 0; if (!g || g.held) return; if (lpCur || !LP.ok() || !g.a.isConnected) { lpG = null; return; }
+    g.held = true; lpBack(); const h = g.a.getAttribute('href'); if (h != null) { lpH = { a: g.a, href: h }; g.a.removeAttribute('href'); } lpOpen(g.it, g.a); };
+  // 바깥으로 나갔다 돌아왔을 때: 미리보기를 닫아 두고 남은 기록 칸을 치운다(넘어가는 도중에는 기록을 건드리지 않는다)
+  const lpRet = () => { if (document.hidden) return; if (lpCur && lpCur.gone && Date.now() - lpGoT > 400) lpHide(); if (!lpCur && lpGoT && Date.now() - lpGoT > 1500 && lpSt() && LP.idle()) { lpGoT = 0; try { history.back(); } catch {} } };
+  addEventListener('scroll', () => { lpScr = Date.now(); if (lpG && !lpG.held) lpDrop(); }, { passive: true });
+  addEventListener('touchstart', e => { if (lpG && lpG.held && e.touches.length > 1) return; lpBack(); lpDrop(); lpPush(); lpRet(); if (e.touches.length !== 1 || lpCur) return; // (뗀 신호를 못 받고 다음 손가락이 왔으면 여기서 뒷정리를 한다)
+    const a = lpCard(e.target); if (!a || !LP.ok() || Date.now() - lpScr < 120) return; // 막 밀던 목록을 멈추려고 댄 손가락은 세지 않는다
+    const t = e.touches[0]; lpG = { id: t.identifier, x: t.clientX, y: t.clientY, a, it: a._lp, held: false }; lpT = setTimeout(lpFire, 450); }, { passive: true });
+  addEventListener('touchmove', e => { const g = lpG; if (!g) return;
+    if (g.held) { if (e.cancelable && [...e.changedTouches].some(t => t.identifier === g.id)) e.preventDefault(); return; } // 미리보기를 띄운 손가락을 움직여도 뒤의 목록이 밀리지 않게
+    const t = [...e.touches].find(t => t.identifier === g.id); if (e.touches.length !== 1 || !t || Math.hypot(t.clientX - g.x, t.clientY - g.y) > 10) lpDrop(); }, { passive: false });
+  const lpEnd = e => { const g = lpG; if (!g || ![...e.changedTouches].some(t => t.identifier === g.id)) return; lpDrop(); if (!g.held) return;
+    lpNoTap = Date.now() + 350; if (e.type === 'touchend' && e.cancelable) e.preventDefault(); clearTimeout(lpHT); lpHT = setTimeout(lpBack, 400); lpPush(); }; // 손을 뗄 때 그 자리의 것이 눌리지 않게. 걷어 둔 링크는 조금 뒤에 되돌린다
+  addEventListener('touchend', lpEnd, { passive: false }); addEventListener('touchcancel', lpEnd, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (lpG && !lpG.held) lpDrop(); } else lpRet(); }); addEventListener('pageshow', lpRet); addEventListener('focus', lpRet);
+  // 카드와 미리보기에서는 브라우저의 꾹 누름 메뉴를 막는다. 마우스 오른쪽 단추(태블릿에 마우스를 단 경우)로도 미리보기를 연다
+  addEventListener('contextmenu', e => { const t = e.target, a = lpCard(t); if (!a && !(t && t.closest && t.closest('#lp'))) return; e.preventDefault(); if (!a) return;
+    if (lpG) { if (lpG.a === a && !lpG.held) lpFire(); } else if (e.button === 2 && !lpCur && LP.ok()) { lpOpen(a._lp, a); lpPush(); } }, true);
+  // 눌림은 다른 처리보다 먼저 본다(window, capture)
+  addEventListener('click', e => { const stop = () => { e.preventDefault(); e.stopPropagation(); }; if (Date.now() < lpNoTap) return stop(); // 꾹 눌렀다 뗀 자리의 카드·단추가 눌리지 않게
+    const c = lpCur, t = e.target, go = c && t && t.closest ? t.closest('#lpgo') : null; if (!go) return; if (c.gone) return stop(); // 두 번 눌러도 한 번만 연다
+    const st = lpSt(), mod = e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey; // (자판·마우스로 새 창 열기를 고른 경우는 브라우저에 맡긴다)
+    if (!mod && c.x.src === 'daangn' && dvOpen(c.x, c.a, st)) { stop(); lpHide(); if (dvCur) dvCur.y = window.scrollY || 0; return; } // 당근: 짧게 누른 것과 같이 이 앱 안의 상세로. 미리보기의 기록 칸은 상세가 이어 쓴다
+    if (!go.getAttribute('href')) return stop();
+    if (!mod && LP.guide()) { if (LP.quiet()) return stop(); lpHide(); if (st) { try { history.replaceState({ bk: 1 }, ''); } catch {} } return; } // 돌아오는 법 안내가 먼저 뜬다(이 눌림을 안내 쪽이 이어 받는다). 미리보기의 기록 칸은 안내가 이어 쓴다
+    c.gone = true; lpGoT = Date.now(); clearTimeout(lpOT); lpOT = setTimeout(lpHide, 400); }, true); // 바깥 글: 막지 않는다(사람이 누른 진짜 링크 그대로 열린다). 미리보기는 곧 닫아 두어 돌아왔을 때 목록이 바로 보이게 한다
+  $('lpcl').onclick = () => lpShut(); $('lp').addEventListener('click', e => { if (e.target === $('lp')) lpShut(); });
+  addEventListener('keydown', e => { if (!lpCur) return; if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); lpShut(); return; }
+    if (e.key === 'Tab') { const f = [$('lpgo'), $('lpcl')], i = f.indexOf(document.activeElement); e.preventDefault(); f[i < 0 ? (e.shiftKey ? 1 : 0) : (i + 1) % 2].focus(); } }, true);
+  // 뒤로 가기(왼쪽 끝에서 밀기 포함): 미리보기만 닫는다. 닫힌 채로 미리보기 칸에 왔으면(앞으로 가기 등) 한 칸 더 물려 목록 칸에 선다
+  addEventListener('popstate', () => { if (lpCur) { if (!lpSt()) lpHide(); return; } if (lpSt()) setTimeout(() => { if (!lpCur && lpSt() && LP.idle()) { try { history.back(); } catch {} } }, 0); });
+  $('lps').addEventListener('scroll', () => { const S = $('lps'), n = S.children.length; if (n > 1 && S.clientWidth) lpSet(n, Math.round(S.scrollLeft / S.clientWidth)); }, { passive: true });
+  // 미리보기 위에서 밀어도 뒤의 목록이 따라 움직이지 않게 잡는다. 사진을 옆으로 넘기는 것과 안쪽 글을 위아래로 미는 것, 두 손가락 확대는 그대로 둔다
+  { const V = $('lp'), vv = window.visualViewport; let tx = 0, ty = 0; V.addEventListener('touchstart', e => { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+    V.addEventListener('touchmove', e => { if (e.touches.length !== 1 || !e.cancelable || (vv && vv.scale > 1.01)) return; const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty, B = $('lpb'), el = e.target;
+      if (el && el.closest && el.closest('#lps') && $('lps').children.length > 1 && Math.abs(dx) > Math.abs(dy)) return; const up = B.scrollTop > 0, dn = B.scrollTop + B.clientHeight < B.scrollHeight - 1;
+      if (!B.contains(el) || (!up && !dn) || (dy > 0 && !up) || (dy < 0 && !dn)) e.preventDefault(); }, { passive: false }); }
+}
+lpKill=lpHide; // 글쓰기 화면이 열릴 때: 화면만 닫고 기록은 건드리지 않는다(당근 상세의 dvShut 과 같다)
+
 // 새 판 확인(2026-12-27, 사장님 폰 화면 deals/와 같은 방식): 홈 화면 앱은 켜 둔 채 며칠씩 쓰기도 한다. 다른 앱에 갔다가 돌아올 때 10분에 한 번, 이 화면의 새 판이 올라왔는지 보고(맨 위 hw-ver) 달라졌으면 한 번 다시 연다.
 // 물어볼 때 열쇠는 보내지 않는다(주소의 물음표 뒤와 샵 뒤를 뺀 경로만 부른다). 다시 열 때는 지금 주소 그대로라 열쇠가 남는다.
-// 처음 안내·글쓰기·묻는 창·돌아오는 법 안내·당근 상세가 떠 있거나 검색 중이면 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
+// 처음 안내·글쓰기·묻는 창·돌아오는 법 안내·당근 상세·꾹 눌러 미리보기가 떠 있거나 검색 중이면 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
 const VER=(document.querySelector('meta[name="hw-ver"]')||{}).content||'';let verAt=Date.now();
-const calm=()=>!document.hidden&&!!D&&$('gate').hidden&&!wOpen&&!dOpen&&!bkOn&&!dvCur&&!$('q').value&&!/[#&]w=/.test(location.hash||'')&&navigator.onLine!==false;
+const calm=()=>!document.hidden&&!!D&&$('gate').hidden&&!wOpen&&!dOpen&&!bkOn&&!dvCur&&!lpCur&&!$('q').value&&!/[#&]w=/.test(location.hash||'')&&navigator.onLine!==false;
 async function newer(){if(!VER||!calm()||Date.now()-verAt<10*6e4)return;verAt=Date.now();
  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);let h='';try{const r=await fetch(location.origin+location.pathname,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});if(r.ok)h=await r.text()}finally{clearTimeout(t)}
   const v=(/<meta name="hw-ver" content="([\w.\-]+)"/.exec(h)||[])[1];if(!v||v===VER)return;
