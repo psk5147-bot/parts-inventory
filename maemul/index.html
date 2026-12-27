@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="매물앱">
-<meta name="hw-ver" content="20261227-12"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
+<meta name="hw-ver" content="20261227-13"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
 <title>매물앱</title><style>
 /* 매물앱(아버지용). 2026-12-26 고침: 당근 글쓰기 3단계(적기, 확인, 올리기), 컴퓨터 넓은 화면, 글씨 20px 이상. 같은 날 밤: 돌아오는 법 안내(#bk, 휴대폰만). 설명: 사장님 맥 integrations/deal-board/README.md */
 /* 글씨는 G마켓 산스 Bold 하나다. 굵기 400·700 어느 쪽으로 불러도 같은 파일을 써서 덧굵게 그리지 않게 한다. 크기는 rem이라 브라우저 글자 크기·확대를 따라간다(1rem=16px 기준). */
@@ -797,7 +797,7 @@ const LP = { noRegion: '', why: 'wy', man: () => {}, guide: () => MOB && !bkOff,
   gone: x => x.goneIn ? '팔렸거나 지워진 듯' : '',
   price(el, x, pr, mu) { el.replaceChildren(E('strong', mu ? 'q' : '', pr || '가격은 글에서 확인')); if (x.priceRaw) el.append(E('span', '', x.priceRaw)); } };
 // PK: on 0 끔 · 1 사장님 계정만 · 2 모두. peek 대고 있으면 미리보기가 뜨는 때, tap 누른 지 이 안에 떼면 톡으로 본다, pop 미리보기가 뜬 뒤 이만큼 더 누르면 열린다(ms). slop 이보다 크게 움직이면 손짓을 막는다, far 이보다 멀리 빼면 그만둔다(px)
-const PK = { on: 2, peek: 300, tap: 450, pop: 3000, slop: 8, far: 60 }, pkOn = () => PK.on === 2; // 이 앱은 역할이 없어 on 은 0(끔)·2(켬)만 쓴다
+const PK = { on: 2, peek: 300, tap: 450, pop: 1500, slop: 8, far: 60 }, pkOn = () => PK.on === 2; // 이 앱은 역할이 없어 on 은 0(끔)·2(켬)만 쓴다
 function lpMark(a, x) { if (HWPC || !x) return; a._lp = x; a.draggable = false; } // 카드에 그 글의 자료를 달아 둔다(휴대폰·태블릿만)
 const lpSt = () => { try { return !!(history.state && history.state.lp); } catch { return false; } };
 // 큰 사진 주소: 아는 꼴만 바꾼다(2026-12-27 사진 서버에서 받아 봄). 그 밖에는 그대로
