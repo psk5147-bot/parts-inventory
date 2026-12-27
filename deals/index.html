@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-18"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-19"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -54,7 +54,9 @@ main{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-
 h2{font-size:16px;color:var(--title);padding:9px 3px 6px;line-height:1.3}h2 small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
 a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);box-shadow:var(--card-ring);border-radius:12px;padding:8px 10px 8px 6px;margin-bottom:7px;min-height:92px;text-decoration:none;color:inherit;border-left:6px solid transparent}
 /* 카드에 받아 둔 설명(.bf)을 값 옆 빈 자리에 작은 글자 두 줄까지 넣는다. 사진은 대표 한 장만, 칸 높이는 늘리지 않는다(2026-12-28 사장님 "리스트엔 사진하나만 나오고 나머지 정보는 다나오게", "칸 높이를 너무 늘리지마"). .tl 전화번호 있음 */
-.p .bf{flex:1 1 0;min-width:96px;margin:-4px 0;align-self:center;font-size:12px;line-height:1.15;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}.p .bf .tl{font-size:12px;color:var(--link);margin-right:6px}
+.p .bf{flex:1 1 0;min-width:0;margin:-4px 0;align-self:center;font-size:12px;line-height:1.15;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}/* 값 옆에 다른 글자(표시 가격·시세)가 있거나 화면이 좁으면 아래 한 줄로 내린다. 이때는 위아래 여백을 줄이지 않는다(값과 겹친다) */
+.p .bf.w{flex:0 0 100%;margin:1px 0;line-height:1.3;-webkit-line-clamp:1}@media(max-width:345px){.p .bf{flex:0 0 100%;margin:1px 0;line-height:1.3;-webkit-line-clamp:1}}
+.p .bf .tl{font-size:12px;color:var(--link);margin-right:6px}
 /* 미리보기·상세의 작은 사진 칸: 받아 둔 사진 전부. 누르면 위 큰 사진이 그 장으로 간다 */
 .tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;background:var(--card)}.tg[hidden]{display:none}.tg div{aspect-ratio:4/3;border-radius:6px;background:var(--ph);overflow:hidden}.tg div.on{outline:3px solid var(--orange-btn);outline-offset:-3px}.tg div.on img{opacity:.75}.tg img{width:100%;height:100%;object-fit:cover;display:block}
 a.r:active{background:var(--tap)}a.r.new{border-left-color:var(--new)}a.r.ours{background:var(--ours)}a.r.gone .t{color:var(--sub)}
@@ -448,7 +450,7 @@ const bfTxt = (d, x) => { const o = []; for (let l of String(d || '').split('\n'
     const m = /^\d{1,2}\s*[.)]\s*([^:：]{1,24}?)\s*[:：]\s*(.*)$/.exec(l); if (m) { const k = m[1].replace(/\s/g, ''), v = m[2].replace(/^[\s,]+/, '').trim(); if (!v || /모델|기종|가격|제목/.test(k) || (/연식|년식/.test(k) && x.year) || (/재질/.test(k) && /^all$/i.test(v))) continue; l = /재질/.test(k) ? '재질 ' + v : v; } o.push(l); }
   const t = o.join(' · '); return t.length > 180 ? t.slice(0, 180).trimEnd() + '…' : t; };
 function bfAdd(a, x) { a._x = x; if (a._bf) return; const d = bfOf(x); if (!d) return; a._bf = true;
-  const t = bfTxt(d.d, x), h = dvTel(d).length, b = a.querySelector('.bx .p'); if (!b || (!t && !h)) return; const f = E('div', 'bf'); if (h) f.append(E('span', 'tl', '전화번호 있음')); f.append(t); b.append(f); }
+  const t = bfTxt(d.d, x), h = dvTel(d).length, b = a.querySelector('.bx .p'); if (!b || (!t && !h)) return; const f = E('div', b.children.length > 1 || b.textContent.length > 9 ? 'bf w' : 'bf'); if (h) f.append(E('span', 'tl', '전화번호 있음')); f.append(t); b.append(f); }
 function bfSoon() { if (bfT || bfBusy) return; bfT = setTimeout(() => { bfT = 0; bfLoad(); }, 600); }
 async function bfLoad() { const n = Date.now(); if (bfBusy || !D || !auth.currentUser || document.hidden || n - bfTry < 60000) return; const need = new Set(), g = gen;
   for (const l of [D.items, D.hiddenList]) if (Array.isArray(l)) for (const x of l) { const id = dvKey(x); if (!id || id.startsWith('u:')) continue; const sh = dvSh(id), c = BF.get(sh); if (!c || n - c.t > 30 * 6e4 || (n - c.t > 10 * 6e4 && !dvHas(c.items, id))) need.add(sh); }
