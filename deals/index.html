@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261227-5"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261227-6"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -186,11 +186,13 @@ const S0 = [['daum', 'CNC 모여라', 'https://m.cafe.daum.net/cncace/LL6'], ['j
 // 새 모양 화면의 벼룩시장 칸(누르면 게시판이 열린다). 자료에 벼룩시장 글(src가 naver186·naver185)이 들어 있으면 다른 출처와 같은 카드로 날짜순에 섞여 보이고 이 칸에 시각·건수가 나온다. 없으면 바로가기 안내만 보인다
 const SN = [['naver186', '벼룩시장 범용', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186'], ['naver185', '벼룩시장 CNC', 'https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185']], isFlea = x => x.src === 'naver186' || x.src === 'naver185';
 const N = { daum: '모여라', joongna: '중고나라', daangn: '당근', naver186: '벼룩 범용', naver185: '벼룩 CNC' }, DAY = 864e5, NEW = 7 * DAY;
-// 2026-12-27 목록 순서(사장님): 맨 위 새 글(다섯 곳 모두 처음 올라온 지 7일 이내. 24시간 안 글을 최신순으로 먼저, 그다음 아래 SEC 순서대로 최신순) -> 곳별 구역(7일 지난 글, 마지막으로 올린 순) -> 맨 아래 '따로 보는 기계'(수집기가 side 를 붙인 글). 같은 글은 한 번만 나온다. 컴퓨터 매물판(integrations/deal-board/index.html)·아버지 앱(maemul/)과 같은 순서다.
+// 2026-12-27 목록 순서(15시 넘어 사장님이 새 글 순서를 다시 정하심): 맨 위 새 글(다섯 곳 모두 처음 올라온 지 7일 이내. 곳으로 묶지 않고 처음 올라온 날(한국 날짜) 최신순으로 섞는다. 같은 날은 벼룩시장 범용, 벼룩시장 CNC 가 먼저(글 번호 큰 순), 나머지는 시각을 아는 글을 최신순으로, 날짜만 아는 글(모여라 등)은 그 뒤에 SEC 순서·글 번호 큰 순. 받은 자료의 순서가 달라도 화면 순서는 같다) -> 곳별 구역(7일 지난 글, 마지막으로 올린 순) -> 맨 아래 '따로 보는 기계'(수집기가 side 를 붙인 글). 같은 글은 한 번만 나온다. 컴퓨터 매물판(integrations/deal-board/index.html)·아버지 앱(maemul/)과 같은 순서다.
 const SEC = ['naver186', 'naver185', 'daum', 'joongna', 'daangn'];
-function arrange(items, n) { const fr = [], by = {}, side = [], o = x => { const i = SEC.indexOf(x.src); return i < 0 ? SEC.length : i; }, d = x => n - T0(x) < DAY ? 0 : 1;
+// KD 한국 날짜 번호(기기 시간대와 상관없이 같다), NO 글 번호, FL 벼룩시장 범용 0·CNC 1·나머지 2
+const KD = t => Math.floor((t + 324e5) / DAY), NO = x => { const m = /(\d+)\D*$/.exec(String(x.id || '')); return m ? +m[1] : 0; }, FL = x => x.src === 'naver186' ? 0 : x.src === 'naver185' ? 1 : 2;
+function arrange(items, n) { const fr = [], by = {}, side = [], o = x => { const i = SEC.indexOf(x.src); return i < 0 ? SEC.length : i; }, q = x => x.dateOnly ? 1 : 0;
   for (const x of items) { if (x.side) { side.push(x); continue; } const a = T0(x); if (a != null && n - a < NEW) fr.push(x); else (by[x.src] || (by[x.src] = [])).push(x); }
-  fr.sort((a, b) => d(a) - d(b) || (d(a) ? o(a) - o(b) : 0) || T0(b) - T0(a)); side.sort((a, b) => T1(b) - T1(a));
+  fr.sort((a, b) => KD(T0(b)) - KD(T0(a)) || FL(a) - FL(b) || (FL(a) < 2 ? 0 : q(a) - q(b) || (q(a) ? 0 : T0(b) - T0(a)) || o(a) - o(b)) || NO(b) - NO(a) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)); side.sort((a, b) => T1(b) - T1(a));
   const secs = SEC.concat(Object.keys(by).filter(k => !SEC.includes(k))).filter(k => by[k]).map(k => ({ k, items: by[k].sort((a, b) => T1(b) - T1(a)) }));
   return { fr, secs, side, all: [...fr, ...secs.flatMap(s => s.items), ...side] }; }
 const $ = i => document.getElementById(i), E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
