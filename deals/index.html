@@ -5,14 +5,14 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261227-1"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261227-2"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
 /* 다크모드(2026-12-26): 기기 설정을 따라 저절로 바뀐다(켜는 단추 없음). 색은 모두 아래 변수로 쓰고, 어두운 화면에서는 변수 값만 바뀐다. 밝은 값은 고치기 전 색 그대로다.
    색 표와 쓰임: 사장님 맥 integrations/deal-board/dark-colors.md. 색을 새로 쓸 때는 값을 바로 적지 말고 변수를 만들어 두 값(밝음, 어두움)을 다 정한다. 사진은 어둡게 하지 않는다. */
-:root{color-scheme:light dark;--bg:#f3f4f6;--card:#fff;--card-ring:none;--tap:#eef2f7;--ours:#e3edf9;--ph:#dfe3e8;--field:#fff;--ink:#111827;--ink-strong:#0f172a;--ink2:#374151;--sub:#4b5563;--hint:#5b6472;--title:#12304f;--link:#1d4ed8;--red-ink:#b91c1c;--rose-ink:#be123c;--amber-ink:#92400e;--line:#e5e7eb;--field-line:#cbd5e1;--q-line:#fff;--frame:#12304f;--navy:#12304f;--navy2:#1e4a75;--navy-btn:#12304f;--on-navy:#fff;--on-navy-sub:#cfe0f2;--yellow:#ffd43b;--yellow-on:#f2c200;--on-yellow:#3b2a00;--on-yellow-sub:#5b3a00;--pill:#111827;--t-gray:#4b5563;--t-blue:#1d4ed8;--t-green:#15803d;--t-orange:#c2410c;--on-tag:#fff;--new:#e11d48;--new-tag:#e11d48;--red:#b91c1c;--ok-bg:#e4f3e8;--ok-ink:#14532d;--warn-bg:#ffe08a;--warn-ink:#5b3a00;--man-bg:#fff1cc;--man-ink:#6b4300;--blue-btn:#1d4ed8;--green-btn:#15803d;--on-green-sub:#dcfce7;--orange-btn:#c2410c;--gray-btn:#e5e7eb;--toast:#111827;--toast-ink:#fff;--dim:rgba(15,23,42,.55);--shadow:rgba(15,23,42,.25);--scroll:rgba(0,0,0,.4)}
-@media (prefers-color-scheme:dark){:root{--bg:#0e151f;--card:#1c2838;--card-ring:0 0 0 1px #3a4b64;--tap:#25344a;--ours:#172c48;--ph:#2b384b;--field:#151f2d;--ink:#f1f5f9;--ink-strong:#f8fafc;--ink2:#d5dde8;--sub:#b4c0cf;--hint:#93a1b3;--title:#c8dcf5;--link:#99bfff;--red-ink:#ffa3a3;--rose-ink:#ffa3b5;--amber-ink:#f5b872;--line:#2e3b4e;--field-line:#5d7391;--q-line:#6b93c7;--frame:#6b93c7;--navy-btn:#27568b;--new:#f43f5e;--new-tag:#be123c;--red:#ad1c1c;--ok-bg:#1f5a36;--ok-ink:#dcfce7;--warn-bg:#614500;--warn-ink:#ffe9a8;--man-bg:#5c4a1f;--man-ink:#fff1cc;--blue-btn:#1c49cc;--green-btn:#166534;--orange-btn:#9a3412;--gray-btn:#3a4a60;--toast:#e8edf3;--toast-ink:#111827;--dim:rgba(0,0,0,.66);--shadow:rgba(0,0,0,.5);--scroll:rgba(255,255,255,.4)}}
+:root{color-scheme:light dark;--bg:#f3f4f6;--card:#fff;--card-ring:none;--tap:#eef2f7;--ours:#e3edf9;--ph:#dfe3e8;--field:#fff;--ink:#111827;--ink-strong:#0f172a;--ink2:#374151;--sub:#4b5563;--hint:#5b6472;--title:#12304f;--link:#1d4ed8;--red-ink:#b91c1c;--rose-ink:#be123c;--amber-ink:#92400e;--line:#e5e7eb;--field-line:#cbd5e1;--q-line:#fff;--frame:#12304f;--navy:#12304f;--navy2:#1e4a75;--navy-btn:#12304f;--on-navy:#fff;--on-navy-sub:#cfe0f2;--yellow:#ffd43b;--yellow-on:#f2c200;--on-yellow:#3b2a00;--on-yellow-sub:#5b3a00;--pill:#111827;--t-gray:#4b5563;--t-blue:#1d4ed8;--t-green:#15803d;--t-orange:#c2410c;--on-tag:#fff;--new:#e11d48;--new-tag:#e11d48;--red:#b91c1c;--ok-bg:#e4f3e8;--ok-ink:#14532d;--warn-bg:#ffe08a;--warn-ink:#5b3a00;--man-bg:#fff1cc;--man-ink:#6b4300;--blue-btn:#1d4ed8;--green-btn:#15803d;--on-green-sub:#dcfce7;--orange-btn:#c2410c;--gray-btn:#e5e7eb;--toast:#111827;--toast-ink:#fff;--dim:rgba(15,23,42,.55);--shadow:rgba(15,23,42,.25);--scroll:rgba(0,0,0,.4);--dvn:rgba(17,24,39,.62)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e151f;--card:#1c2838;--card-ring:0 0 0 1px #3a4b64;--tap:#25344a;--ours:#172c48;--ph:#2b384b;--field:#151f2d;--ink:#f1f5f9;--ink-strong:#f8fafc;--ink2:#d5dde8;--sub:#b4c0cf;--hint:#93a1b3;--title:#c8dcf5;--link:#99bfff;--red-ink:#ffa3a3;--rose-ink:#ffa3b5;--amber-ink:#f5b872;--line:#2e3b4e;--field-line:#5d7391;--q-line:#6b93c7;--frame:#6b93c7;--navy-btn:#27568b;--new:#f43f5e;--new-tag:#be123c;--red:#ad1c1c;--ok-bg:#1f5a36;--ok-ink:#dcfce7;--warn-bg:#614500;--warn-ink:#ffe9a8;--man-bg:#5c4a1f;--man-ink:#fff1cc;--blue-btn:#1c49cc;--green-btn:#166534;--orange-btn:#9a3412;--gray-btn:#3a4a60;--toast:#e8edf3;--toast-ink:#111827;--dim:rgba(0,0,0,.66);--shadow:rgba(0,0,0,.5);--scroll:rgba(255,255,255,.4);--dvn:rgba(0,0,0,.62)}}
 /* 자리표시 글자: 색 규칙이 따로 없는 입력칸(로그인 이메일)은 브라우저 기본 회색이라 어두운 칸에서 흐리다(3.6:1). 어두운 화면에서만 색을 정한다. 밝은 화면은 브라우저 기본 그대로다 */
 @media (prefers-color-scheme:dark){input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -99,6 +99,29 @@ h2.mo{padding:14px 3px 8px}
 .go a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:11px;font-size:17px;line-height:1.2;padding:4px 2px 0;text-decoration:none;white-space:nowrap;color:var(--on-tag)}
 .go a::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin:-4px 2px 0 6px}.go a:active{opacity:.8}
 .go .dg{background:var(--orange-btn)}.go .jn{background:var(--green-btn)}.go .nv{background:var(--yellow);color:var(--on-yellow)}
+/* 당근 상세(2026-12-27 사장님 "일단 상품 사진이랑 보고 맘에 들면 채팅을 할 거니까"): 휴대폰에서 당근 카드를 누르면 당근으로 넘어가지 않고 이 화면이 오른쪽에서 들어온다.
+   위는 머리띠와 같은 남색 띠(출처 이름만), 그 아래 사진(옆으로 넘김, 잘리지 않게 다 보임), 제목, 가격, 지역·올린 때, 설명. 맨 아래에는 "당근에서 채팅하기" 단추 하나만 붙어 있다.
+   닫는 단추는 없다(사장님 "닫기 버튼은 다른 건 없잖아"). 다른 출처의 글을 보고 돌아올 때처럼 화면 왼쪽 끝에서 밀거나 뒤로 가기로 돌아온다(아래 스크립트 "당근 상세"). 목록은 뒤에 그대로 있어 보던 자리·검색어가 그대로다.
+   글자는 앱의 지금 글씨체·굵기 그대로, 색은 있던 변수 그대로다(사진 장수 표시 바탕만 --dvn 을 새로 두었다). 아버지 매물앱(maemul/)의 상세도 같은 모양이고 글자만 크다 */
+#dv{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--bg)}
+#dv.in{animation:dvin .28s cubic-bezier(.2,.8,.2,1)}@keyframes dvin{from{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){#dv.in{animation:none}}
+#dvh{flex:none;background:var(--navy);color:var(--on-navy);text-align:center;font-size:18px;line-height:1.2;padding:calc(13px + env(safe-area-inset-top)) 12px 11px}
+html.isa #dvh{padding-top:calc(13px + env(safe-area-inset-top) + min(100*env(safe-area-inset-top),28px))}
+#dvb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#dvw{min-height:calc(100% + 1px);background:var(--card)}
+#dvp{position:relative;background:var(--ph)}
+#dvs{display:flex;height:min(100vw,62vh);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#dvs::-webkit-scrollbar{display:none}
+#dvs>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;font-size:14px;color:var(--sub)}
+#dvs img{width:100%;height:100%;object-fit:contain;display:block}
+#dvn{position:absolute;right:10px;bottom:10px;background:var(--dvn);color:var(--on-tag);border-radius:999px;font-size:13px;line-height:1.2;padding:6px 11px 3px}
+#dvx{padding:14px max(14px,env(safe-area-inset-right)) 22px max(14px,env(safe-area-inset-left))}
+#dvt{font-size:20px;line-height:1.35;font-weight:400;color:var(--ink)}
+#dvr{font-size:24px;line-height:1.3;color:var(--ink-strong);margin-top:6px}#dvr.q{font-size:18px;color:var(--sub)}
+#dvm{display:flex;flex-wrap:wrap;gap:1px 9px;font-size:14px;line-height:1.45;color:var(--sub);margin-top:5px}
+#dvd{font-size:16px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+#dvf{flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#dvgo{display:flex;align-items:center;justify-content:center;height:54px;border-radius:12px;background:var(--orange-btn);color:var(--on-tag);font-size:20px;line-height:1.2;padding:4px 10px 0;text-decoration:none;white-space:nowrap}#dvgo:active{opacity:.8}
 </style><script>
 // 아이폰 홈 화면 앱이면 html에 isa를 붙인다(맨 위 흐림 대비, 위 CSS의 html.isa). 첫 그림 전에 해야 해서 여기 둔다
 if(navigator.standalone===true)document.documentElement.classList.add('isa');
@@ -125,6 +148,10 @@ if(navigator.standalone===true)document.documentElement.classList.add('isa');
 <button class="btn g" id="shx" type="button">닫기</button></div></div>
 <div id="dg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dgh"><h3 id="dgh">당근에서 무엇을 볼까요?</h3><p>당근은 아래 네 검색어의 결과만 모읍니다. 누르면 그 검색 결과가 새 창으로 열립니다.</p>
 <div id="dgl"></div><button class="btn g" id="dgx" type="button">닫기</button></div></div>
+<div id="dv" hidden role="dialog" aria-modal="true" aria-labelledby="dvt"><div id="dvh">당근</div>
+<div id="dvb"><div id="dvw"><div id="dvp"><div id="dvs"></div><span id="dvn" hidden></span></div>
+<div id="dvx"><h3 id="dvt"></h3><p id="dvr"></p><p id="dvm"></p><p id="dvd" hidden></p></div></div></div>
+<div id="dvf"><a id="dvgo" target="_blank" rel="noopener noreferrer">당근에서 채팅하기</a></div></div>
 <div id="toast" hidden></div>
 <script>
 // 8초 안에 화면이 안 뜨면(인터넷 끊김 등) 안내한다
@@ -183,16 +210,16 @@ const toast = m => { clearTimeout(tT); $('toast').textContent = m; $('toast').hi
 
 function pic(x) { const ph = E('div', 'ph', '사진 없음'); if (web(x.img)) { const i = E('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { ph.textContent = '사진 없음'; }; i.src = x.img; ph.replaceChildren(i); } return ph; }
 function row(x, n) {
-  const a0 = T0(x), isNew = a0 != null && n - a0 < DAY, a = E('a', 'r' + (isNew ? ' new' : '') + (x.ours ? ' ours' : '') + (x.goneIn ? ' gone' : '')); link(a, x.url);
+  const a0 = T0(x), isNew = a0 != null && n - a0 < DAY, a = E('a', 'r' + (isNew ? ' new' : '') + (x.ours ? ' ours' : '') + (x.goneIn ? ' gone' : '')); link(a, x.url); dvMark(a, x);
   const ph = pic(x);
   const t = E('div', 't'); if (isNew) t.append(E('span', 'n', '새 글')); t.append(String(x.title || ''));
   const p = E('div', 'p'); p.append(E('strong', x.man == null ? 'q' : '', x.price)); if (x.priceRaw) p.append(E('span', '', x.priceRaw)); if (x.sise) { p.append(E('span', '', x.sise.text)); if (x.sise.check) p.append(E('span', 'c', '확인 필요')); }
   const m = E('div', 'm'); m.append(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src), E('b', '', when(x)), E('span', '', x.region || x.regionNote || '지역 원문 확인')); if (x.year) m.append(E('span', '', x.year + '년식')); if (x.ours) m.append(E('i', '', x.ours)); if (x.gone) m.append(E('span', 'g', x.goneIn ? '목록에서 사라짐 · 팔렸거나 지워진 듯' : '최근 목록 밖 · ' + dh(x.gone, true) + ' 마지막 확인'));
   const bx = E('div', 'bx'); bx.append(t, p, m); a.append(ph, bx); return a;
 }
-function hrow(x) { const a = E('a', 'h'); link(a, x.url); a.append(E('em', '', x.why), String(x.title || ''), E('small', '', x.price + ' · ' + (N[x.src] || x.src) + ' · ' + dh(x.t1, true))); return a; }
+function hrow(x) { const a = E('a', 'h'); link(a, x.url); dvMark(a, x); a.append(E('em', '', x.why), String(x.title || ''), E('small', '', x.price + ' · ' + (N[x.src] || x.src) + ' · ' + dh(x.t1, true))); return a; }
 // 검색할 때만 쓰는 숨긴 글 카드: 평소 목록에서 빼는 글(부품·기타, 공구, 판매완료 등)을 보통 카드 모양에 까닭 딱지를 달아 보인다. 숨긴 글 자료에는 까닭·출처·제목·주소·가격·날짜만 있고, 사진(img)·지역(region)은 수집기가 넣어 줄 때만 보인다(없으면 사진 칸 없는 카드)
-function hcard(x) { const im = web(x.img), a = E('a', 'r' + (im ? '' : ' np') + (x.why === '판매완료' ? ' gone' : '')), bx = E('div', 'bx'), m = E('div', 'm'), pr = String(x.price || ''); link(a, x.url);
+function hcard(x) { const im = web(x.img), a = E('a', 'r' + (im ? '' : ' np') + (x.why === '판매완료' ? ' gone' : '')), bx = E('div', 'bx'), m = E('div', 'm'), pr = String(x.price || ''); link(a, x.url); dvMark(a, x);
   bx.append(E('div', 't', String(x.title || ''))); if (pr) { const p = E('div', 'p'); p.append(E('strong', /\d/.test(pr) ? '' : 'q', pr)); bx.append(p); }
   m.append(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src), E('b', '', dh(x.t1, true)), E('span', 'y', x.why)); if (x.region) m.append(E('span', '', String(x.region)));
   bx.append(m); if (im) a.append(pic(x)); a.append(bx); return a; }
@@ -223,6 +250,7 @@ function draw(forceList) {
   $('src').replaceChildren(...cells);
   warn(W.concat(soft || []).join(' '), !W.length);
   const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''), sig = DS + D.at; if (!forceList && sig === last && key === lastQ && n - drawn < 10 * 6e4) return;
+  if (dvCur) { dvLate = true; return; } // 당근 상세를 보는 동안에는 목록을 다시 그리지 않고 표시만 해 둔다(돌아올 때 그린다. 보던 자리가 흔들리지 않게)
   const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = sig; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
   const fr = items.filter(x => { const a = T0(x); return a != null && n - a < NEW; }).sort((a, b) => T0(b) - T0(a)), ol = items.filter(x => !fr.includes(x)).sort((a, b) => T1(b) - T1(a)), d1 = fr.filter(x => n - T0(x) < DAY).length, tot = D.total || items.length;
   $('sum').textContent = nu ? `새 글 ${fr.length}건\n전체 ${tot}건` : `전체 ${tot}건`;
@@ -319,7 +347,7 @@ addEventListener('online', () => { if (auth.currentUser) pull(); });
 // 로그인 화면·글쓰기 창·검색 중에는 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
 const VER = (document.querySelector('meta[name="hw-ver"]') || {}).content || ''; let verAt = Date.now();
 const SHS = ['sh', 'dg'], shOpen = () => SHS.some(i => !$(i).hidden); // 아래에서 올라오는 창 두 개: sh 글쓰기(문과장만), dg 당근 검색어 고르기(사장님·문과장)
-const calm = () => !document.hidden && !!auth.currentUser && !shOpen() && !$('q').value && navigator.onLine !== false;
+const calm = () => !document.hidden && !!auth.currentUser && !shOpen() && !dvCur && !$('q').value && navigator.onLine !== false;
 async function newer() {
   if (!VER || !calm() || Date.now() - verAt < 10 * 6e4) return; verAt = Date.now();
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); let h = ''; try { const r = await fetch(location.href.replace(/#.*$/, ''), { cache: 'no-store', signal: c.signal }); if (r.ok) h = await r.text(); } finally { clearTimeout(t); }
@@ -342,9 +370,79 @@ addEventListener('popstate', shutAll); addEventListener('keydown', e => { if (e.
 // 당근 검색어 고르는 창의 네 칸(주소 형식과 새 창으로 여는 방식은 예전 당근 칸과 같다)
 $('dgl').replaceChildren(...DG.map(w => { const a = E('a', 'w', w); link(a, dgUrl(w)); return a; }));
 
+// ===== 당근 상세(2026-12-27 사장님 "일단 상품 사진이랑 보고 맘에 들면 채팅을 할 거니까") =====
+// 휴대폰·태블릿에서 당근 카드를 누르면 당근으로 넘어가지 않고 이 앱 안에서 사진 여러 장·제목·가격·지역·올린 때·설명을 보여 준다. 당근으로는 맨 아래 "당근에서 채팅하기"를 누를 때만 간다(전과 같은 새 창 링크). 컴퓨터에서는 전처럼 카드가 새 창으로 열린다.
+// 돌아오기: 닫는 단추는 없다(사장님 "닫기 버튼은 다른 건 없잖아"). 열 때 방문 기록을 한 칸 쌓아({dv: 글번호}, 주소는 그대로) 화면 왼쪽 끝에서 밀기·뒤로 가기로 돌아온다. 목록은 뒤에 그대로 있어 보던 자리와 검색어가 그대로다.
+//  주소가 다른 새 화면으로 만들지 않은 까닭: 화면을 새로 열면 로그인 확인·열쇠·자료를 다시 받아야 하고 목록의 자리·검색어를 잃는다. 방문 기록 한 칸이면 뒤로 가기는 똑같이 먹는다.
+// 자료: 사진 주소 전부와 설명은 목록 자료(deals.bin)에 없다. 사장님 맥이 당근 글을 글마다 한 번 받아 16조각(d0.bin~df.bin)으로 나눠 같은 열쇠로 암호화해 deals-owner 에 올린다(사장님 맥 integrations/deal-board/detail.mjs).
+//  누른 글이 든 조각 하나만 받는다(문과장 화면도 상세는 deals-owner 에서 받는다). 받은 조각은 10분 동안 메모리에만 둔다. 이 화면이 당근을 직접 부르지는 않는다(당근이 다른 사이트에서 부르는 것을 막아 둔다). 사진은 당근 사진 서버 주소로 바로 보인다.
+//  자료가 아직 없거나 지워진 글이면 목록에 있던 사진·제목·가격만 보이고 단추가 "당근에서 보기"로 바뀐다.
+// 글 번호(dvId)와 조각 고르기(dvSh)는 detail.mjs 의 artId·shard 와 같은 계산이어야 한다. 아버지 매물앱(maemul/)에도 같은 것이 들어 있다.
+const DVH = ['img.kr.gcp-karroter.net', 'dnvefa72aowie.cloudfront.net'], DVC = new Map(), dvHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k); let dvCur = null, dvLate = false, dvSeq = 0, dvPops = 0;
+const dvId = u => { try { const p = new URL(u); if (p.protocol !== 'https:' || !/(^|\.)daangn\.com$/.test(p.hostname)) return ''; const m = /[-/]([a-z0-9]{8,16})\/?$/.exec(p.pathname); return m ? m[1] : ''; } catch { return ''; } };
+const dvSh = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193); } h ^= h >>> 16; h ^= h >>> 8; h ^= h >>> 4; return (h & 15).toString(16); };
+const dvMark = (a, x) => { if (HWPC || !x || x.src !== 'daangn') return; const id = dvId(x.url); if (id) { a.dataset.dv = id; a._dv = x; } }; // 목록·숨긴 글의 당근 카드에 표시를 단다(휴대폰·태블릿만)
+// 사진 주소: 조각에는 당근 사진 서버의 경로만 들어 있다(그 밖의 꼴은 https 주소). 당근 사진 서버 두 곳 것만 쓴다
+const dvPic = k => { try { if (typeof k !== 'string' || !k) return ''; if (/^https:\/\//.test(k)) { const u = new URL(k); return DVH.includes(u.hostname) && !u.port && !u.username ? u.href : ''; }
+  return /^[\w\-.\/]{5,200}$/.test(k) && !k.includes('..') ? 'https://' + DVH[0] + '/origin/' + k + '?f=webp&q=82&s=1080x1080&t=inside' : ''; } catch { return ''; } };
+const dvPath = u => { try { const p = new URL(u); return p.hostname === DVH[0] && p.pathname.startsWith('/origin/') ? p.pathname.slice(8) : ''; } catch { return ''; } };
+async function dvLoad(sh, api) { const f = 'd' + sh + '.bin', g = gen;
+  const b = api ? await get('https://api.github.com/repos/' + GH + '/contents/' + f + '?ref=deals-owner', 10000, { accept: 'application/vnd.github.raw' }) : await get('https://raw.githubusercontent.com/' + GH + '/deals-owner/' + f, 15000);
+  let pt; try { pt = await open1(await getKey(), b); } catch (e) { if (e.denied) throw e; pt = await open1(await getKey(true), b); }
+  const j = JSON.parse(new TextDecoder().decode(pt)); if (!j || j.v !== 1 || !j.items || typeof j.items !== 'object') throw Error('조각 내용이 다름');
+  const c = { t: Date.now(), items: j.items, api: !!api, g }; if (g === gen) DVC.set(sh, c); return c; }
+// 평소 주소(raw)로 받는다. 거기 그 글이 없는데 올라온 지 30분이 안 된 새 글이면(깃허브가 5분쯤 옛 파일을 주기도 한다) API 주소로 한 번 더 받는다. 조각 파일이 아예 없으면(404) 10분 동안 다시 묻지 않는다
+async function dvFind(id, x) { const sh = dvSh(id), g = gen; let c = DVC.get(sh); if (c && (c.g !== g || Date.now() - c.t > 10 * 6e4)) c = null;
+  if (!c) try { c = await dvLoad(sh, false); } catch (e) { if (e && e.res && e.res.status === 404) { c = { t: Date.now(), items: {}, api: true, g }; if (g === gen) DVC.set(sh, c); } }
+  const young = +x.first > 0 && Date.now() - x.first < 30 * 6e4;
+  if ((!c || (!dvHas(c.items, id) && !c.api && young)) && Date.now() > apiOff) try { c = await dvLoad(sh, true); } catch (e) { const r = e && e.res; if (r && (r.status === 403 || r.status === 429)) { const n = Date.now(), t = (+r.headers.get('x-ratelimit-reset') || 0) * 1000; apiOff = t > n && t < n + 36e5 ? t : n + 10 * 6e4; } }
+  const d = c && dvHas(c.items, id) ? c.items[id] : null; return d && typeof d === 'object' ? d : null; }
+const dvSet = (n, i) => { const c = $('dvn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
+function dvPics(urls) { const S = $('dvs'), f = S.firstChild, old = f && f.firstChild, kids = urls.map((u, i) => { if (!i && old && old.tagName === 'IMG' && old.getAttribute('src') === u) return f; // 목록 사진을 이미 보이고 있으면 그대로 둔다(깜박이지 않게)
+    const c = E('div'), im = E('img'); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; if (i) im.loading = 'lazy'; im.onerror = () => { c.textContent = '사진을 불러오지 못했습니다'; }; im.src = u; c.append(im); return c; });
+  if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; dvSet(urls.length, 0); }
+// d: 조각에서 찾은 상세. undefined 받는 중, null 없음. 없으면 목록에 있던 것만 보인다
+function dvPaint(x, d) { const pr = String(x.price || ''), m = $('dvm'), ok = !!(d && !d.g), im = web(x.img), list = [], go = $('dvgo');
+  $('dvt').textContent = String(x.title || ''); $('dvr').textContent = pr; $('dvr').hidden = !pr; $('dvr').className = ('man' in x ? x.man == null : !/\d/.test(pr)) ? 'q' : '';
+  const r = (ok && typeof d.r === 'string' && d.r) || x.region || x.regionNote || '', w = 'ts' in x || 't0' in x ? when(x) : dh(x.t1, true);
+  m.replaceChildren(); if (r) m.append(E('span', '', String(r))); if (w) m.append(E('span', '', w)); if (x.year) m.append(E('span', '', x.year + '년식'));
+  if (ok && Array.isArray(d.i)) for (const k of d.i.slice(0, 20)) { const u = dvPic(k); if (u && !list.includes(u)) list.push(!list.length && im && k === dvPath(im) ? im : u); } // 첫 장이 목록 사진과 같으면 이미 받은 그 주소를 쓴다
+  if (!list.length && im) list.push(im);
+  dvPics(list); const t = ok && typeof d.d === 'string' ? d.d : ''; $('dvd').textContent = t; $('dvd').hidden = !t;
+  link(go, x.url); go.textContent = ok || d === undefined ? '당근에서 채팅하기' : '당근에서 보기'; }
+function dvShow(id, x, a, anim) { const V = $('dv'), seq = ++dvSeq; dvCur = { id, x, a: a || null, y: window.scrollY || 0, seq };
+  $('dvs').replaceChildren(); dvPaint(x, undefined); V.hidden = false; V.className = anim ? 'in' : ''; $('dvb').scrollTop = 0;
+  dvFind(id, x).then(d => d, () => null).then(d => { if (dvCur && dvCur.seq === seq) dvPaint(x, d); }); }
+// 돌아올 때 목록의 자리는 이 화면이 직접 지킨다. 상세를 여는 동안에는 브라우저가 뒤로 갈 때 스스로 자리를 되돌리는 일을 꺼 둔다(목록은 뒤에 그대로 있어 되돌릴 것이 없다. 보는 동안 새 자료가 와서 목록을 다시 그렸을 때 브라우저가 옛 자리로 끌고 가지 않게). 목록으로 돌아오면 다시 켠다
+const dvMan = on => { try { if ('scrollRestoration' in history) history.scrollRestoration = on ? 'manual' : 'auto'; } catch {} };
+// 방문 기록을 먼저 한 칸 쌓고 화면을 띄운다. 기록을 못 쌓으면(false) 누른 링크가 전처럼 당근으로 간다
+function dvOpen(x, a) { const id = dvId(x.url); if (!id || dvCur) return false; dvMan(true); try { history.pushState({ dv: id }, ''); } catch { dvMan(false); return false; } dvShow(id, x, a, true); return true; }
+function dvHide() { const c = dvCur; if (!c) return; dvCur = null; dvSeq++; const V = $('dv'); V.hidden = true; V.className = ''; $('dvs').replaceChildren(); $('dvgo').removeAttribute('href');
+  if (Math.abs((window.scrollY || 0) - c.y) > 1) scrollTo(0, c.y); // 뒤의 목록이 딸려 움직였으면 보던 자리로
+  if (dvLate) { dvLate = false; let t0 = null; try { if (c.a && c.a.isConnected) t0 = c.a.getBoundingClientRect().top; } catch {} draw(); // 보는 동안 새 자료가 왔으면 이제 그린다. 누른 카드가 화면의 같은 높이에 오게 맞춘다
+    if (t0 != null) { const b = [...document.querySelectorAll('a[data-dv]')].find(e => e.dataset.dv === c.id); if (b) { const dy = b.getBoundingClientRect().top - t0; if (Math.abs(dy) > 1) scrollBy(0, dy); } } } }
+const dvShut = () => { if (!dvCur) return; let st = null; try { st = history.state; } catch {} dvHide(); DVC.clear(); if (st && st.dv) { try { history.back(); } catch {} } }; // 로그아웃할 때: 화면을 닫고 쌓아 둔 기록 한 칸도 치운다
+const dvItem = id => { if (!D) return null; for (const l of [D.items, D.hiddenList]) if (Array.isArray(l)) for (const x of l) if (x && x.src === 'daangn' && dvId(x.url) === id) return x; return null; };
+try { if (history.state && history.state.dv) { history.replaceState(null, ''); dvMan(false); } } catch {} // 화면을 다시 불러와 상세 기록 칸에서 시작했으면 보통 칸으로 바꿔 둔다
+document.addEventListener('click', e => { if (HWPC || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !auth.currentUser) return;
+  const a = e.target && e.target.closest ? e.target.closest('a[data-dv]') : null; if (a && a._dv && dvOpen(a._dv, a)) e.preventDefault(); });
+// 뒤로 가기(왼쪽 끝에서 밀기 포함): 상세 칸을 벗어나면 닫는다. 앞으로 가기로 상세 칸에 다시 오면 그 글을 다시 연다
+addEventListener('popstate', e => { dvPops++; const s = e.state, id = s && typeof s.dv === 'string' ? s.dv : ''; if (!id) { dvHide(); setTimeout(() => { if (!dvCur) dvMan(false); }, 0); return; } if (dvCur && dvCur.id === id) return; dvHide(); const x = HWPC || !auth.currentUser ? null : dvItem(id); if (x) dvShow(id, x, null, false); });
+$('dvs').addEventListener('scroll', () => { const S = $('dvs'), n = S.children.length; if (n > 1 && S.clientWidth) dvSet(n, Math.round(S.scrollLeft / S.clientWidth)); }, { passive: true });
+// 왼쪽 끝 밀기 보조: 아이폰·안드로이드는 화면 왼쪽 끝에서 밀면 스스로 뒤로 간다(그때 이 화면에는 손짓이 오지 않거나 취소로 온다). 그 손짓이 없는 곳에서만 쓰인다:
+//  왼쪽 28px 안에서 시작해 오른쪽으로 70px 넘게 거의 가로로 밀고 손을 뗐는데, 0.4초 뒤에도 같은 상세가 그대로 열려 있고 뒤로 간 적이 없으면 화면을 닫는다. 손짓을 막거나 화면을 끌고 다니지는 않는다.
+//  이때 방문 기록을 한 칸 물리지는 않고 지금 칸을 보통 목록 칸으로 바꿔 둔다(브라우저가 뒤늦게 스스로 뒤로 가더라도 두 칸을 가서 앱 밖으로 나가는 일이 없게)
+{ const V = $('dv'); let s = null;
+  V.addEventListener('touchstart', e => { s = null; if (e.touches.length !== 1 || !dvCur) return; const t = e.touches[0]; if (t.clientX <= 28) s = { id: t.identifier, x: t.clientX, y: t.clientY, l: $('dvs').scrollLeft, cur: dvCur }; }, { passive: true });
+  V.addEventListener('touchmove', e => { if (s && e.touches.length !== 1) s = null; }, { passive: true });
+  V.addEventListener('touchcancel', () => { s = null; }, { passive: true });
+  V.addEventListener('touchend', e => { const g = s; s = null; if (!g || dvCur !== g.cur) return; const t = [...e.changedTouches].find(t => t.identifier === g.id); if (!t) return;
+    const dx = t.clientX - g.x, dy = Math.abs(t.clientY - g.y); if (dx < 70 || dy > dx * .6 || Math.abs($('dvs').scrollLeft - g.l) > 2) return; const n = dvPops;
+    setTimeout(() => { let st = null; try { st = history.state; } catch {} if (dvCur !== g.cur || dvPops !== n || !st || st.dv !== g.cur.id) return; dvHide(); try { history.replaceState(null, ''); } catch {} dvMan(false); }, 400); }, { passive: true }); }
+
 // 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·글쓰기 창·로그인 화면에서는 하지 않는다.
 { const P = $('ptr'), PT = $('ptrt'), TH = 56, MX = 100, vv = window.visualViewport; let g = null, spin = false, noTap = 0;
-  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || shOpen() || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
+  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || shOpen() || !!dvCur || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
   const show = (h, c, t) => { P.className = c; PT.textContent = t; P.style.height = h + 'px'; }, hide = () => { P.className = ''; P.style.height = '0px'; };
   const drop = () => { if (g && g.on && !g.idle) { noTap = Date.now() + 400; hide(); } g = null; };
   addEventListener('touchstart', e => { if (g) drop(); if (e.touches.length !== 1 || blocked() || !top()) return; const el = e.target; if (el && el.closest && el.closest('input,textarea,select,#bar,#sh,#dg,#lg,#boot')) return;
@@ -396,7 +494,7 @@ onAuthStateChanged(auth, user => {
   window.__up = 1; clearTimeout(window.__bootT); $('boot').hidden = true;
   // 로그아웃하면 받은 자료와 열쇠를 화면과 메모리에서 지운다
   gen++; ROLE = roleOf(user);
-  D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; shutAll();
+  D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; shutAll(); dvShut();
   // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님·문과장 화면은 맥 앱 모양(body.nu)이고 출처 칸을 머리띠 바로 아래로 옮긴다. 문과장(body.moon)만 아래에 글쓰기 막대가 있다(2026-12-26). 그 밖의 계정은 예전 모양이다
   const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
