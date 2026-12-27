@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-16"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-17"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -53,10 +53,10 @@ main{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-
 .s.gap,.s.bad{border:2px dashed;padding:4px 5px 3px}.s.gap small,.s.bad small{font-weight:700}.s.bad{background:var(--stale);color:var(--on-stale)}
 h2{font-size:16px;color:var(--title);padding:9px 3px 6px;line-height:1.3}h2 small{display:block;font-size:12px;color:var(--sub);margin-top:1px}
 a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);box-shadow:var(--card-ring);border-radius:12px;padding:8px 10px 8px 6px;margin-bottom:7px;min-height:92px;text-decoration:none;color:inherit;border-left:6px solid transparent}
-/* 카드에 받아 둔 설명·사진 더 보이기(2026-12-28 사장님 "리스트에 끌어온자료는 최대한 보여줘"): .bf 설명 앞부분 두 줄, .bs 둘째 장부터의 작은 사진 네 칸, .tl 번호 있음, .pn 사진 장수 */
-a.r{row-gap:6px}.bf{grid-column:1/-1;font-size:13.5px;line-height:1.42;color:var(--ink2);padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.bs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,130px));gap:5px}.bs>div{position:relative;height:62px;border-radius:7px;background:var(--ph);overflow:hidden}.bs img{width:100%;height:100%;object-fit:cover;display:block}.bs b{position:absolute;inset:0;display:grid;place-items:center;background:var(--dvn);color:var(--on-tag);font-weight:400;font-size:17px}
-.ph{position:relative}.pn{position:absolute;right:4px;bottom:4px;background:var(--dvn);color:var(--on-tag);border-radius:999px;font-size:11px;line-height:1.2;padding:3px 7px 1px}.m .tl{color:var(--link)}
+/* 카드에 받아 둔 설명(.bf)을 값 옆 빈 자리에 작은 글자 두 줄까지 넣는다. 사진은 대표 한 장만, 칸 높이는 늘리지 않는다(2026-12-28 사장님 "리스트엔 사진하나만 나오고 나머지 정보는 다나오게", "칸 높이를 너무 늘리지마"). .tl 전화번호 있음 */
+.p .bf{flex:1 1 0;min-width:96px;margin:-4px 0;align-self:center;font-size:12px;line-height:1.15;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}.p .bf .tl{font-size:12px;color:var(--link);margin-right:6px}
+/* 미리보기·상세의 작은 사진 칸: 받아 둔 사진 전부. 누르면 위 큰 사진이 그 장으로 간다 */
+.tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;background:var(--card)}.tg[hidden]{display:none}.tg div{aspect-ratio:4/3;border-radius:6px;background:var(--ph);overflow:hidden}.tg div.on{outline:3px solid var(--orange-btn);outline-offset:-3px}.tg div.on img{opacity:.75}.tg img{width:100%;height:100%;object-fit:cover;display:block}
 a.r:active{background:var(--tap)}a.r.new{border-left-color:var(--new)}a.r.ours{background:var(--ours)}a.r.gone .t{color:var(--sub)}
 .ph{width:96px;height:76px;border-radius:8px;background:var(--ph);display:grid;place-items:center;font-size:12px;color:var(--sub);overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .bx{min-width:0}.t{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -149,7 +149,8 @@ html.isa #lp{padding-top:calc(10px + env(safe-area-inset-top) + min(100*env(safe
 /* grid-template: 사진 칸의 줄 높이를 칸 높이에 묶는다(없으면 세로로 긴 사진이 칸보다 커져 아래가 잘린다. 당근 상세 #dvs 에도 같이 넣었다) */
 #lps>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);font-size:15px;color:var(--sub)}
 #lps img{width:100%;height:100%;object-fit:contain;display:block}
-#lpp.np #lps{height:64px}
+#lpp.np #lps{height:64px}#lpp.mt #lps{height:min(72vw,34vh,380px)}
+#lpc2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-size:15px;line-height:1.5;color:var(--sub);margin-top:8px}#lpc2[hidden]{display:none}#lpc2 a{font-size:19px;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:3px 0}
 #lpn{position:absolute;right:10px;bottom:10px;background:var(--dvn);color:var(--on-tag);border-radius:999px;font-size:14px;line-height:1.2;padding:6px 11px 3px}
 #lpx{padding:13px 16px 16px}
 #lpt{font-size:20px;line-height:1.35;font-weight:400;color:var(--ink)}
@@ -198,11 +199,11 @@ if(navigator.standalone===true)document.documentElement.classList.add('isa');
 <div id="dg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dgh"><h3 id="dgh">당근에서 무엇을 볼까요?</h3><p>당근은 아래 여섯 검색어의 결과만 모읍니다. 누르면 그 검색 결과가 새 창으로 열립니다.</p>
 <div id="dgl"></div><button class="btn g" id="dgx" type="button">닫기</button></div></div>
 <div id="dv" hidden role="dialog" aria-modal="true" aria-labelledby="dvt"><div id="dvh"></div>
-<div id="dvb"><div id="dvw"><div id="dvp"><div id="dvs"></div><span id="dvn" hidden></span></div>
+<div id="dvb"><div id="dvw"><div id="dvp"><div id="dvs"></div><span id="dvn" hidden></span></div><div id="dvg" class="tg" hidden></div>
 <div id="dvx"><h3 id="dvt"></h3><p id="dvr"></p><p id="dvm"></p><p id="dvc" hidden></p><p id="dvd" hidden></p><p id="dvq" hidden>사진과 설명은 원문에서 볼 수 있습니다</p></div></div></div>
 <div id="dvf"><a id="dvgo" target="_blank" rel="noopener noreferrer">원문 보기</a></div></div>
-<div id="lp" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="lpt"><div id="lpc" tabindex="-1"><div id="lpg"><div id="lpgt"></div><div id="lpgs"></div><div id="lpgb"></div></div><div id="lpb"><div id="lpp"><div id="lps"></div><span id="lpn" hidden></span></div>
-<div id="lpx"><h3 id="lpt"></h3><p id="lpr"></p><p id="lpm" class="m"></p><p id="lpd" hidden></p></div></div>
+<div id="lp" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="lpt"><div id="lpc" tabindex="-1"><div id="lpg"><div id="lpgt"></div><div id="lpgs"></div><div id="lpgb"></div></div><div id="lpb"><div id="lpp"><div id="lps"></div><span id="lpn" hidden></span></div><div id="lpq" class="tg" hidden></div>
+<div id="lpx"><h3 id="lpt"></h3><p id="lpr"></p><p id="lpm" class="m"></p><p id="lpc2" hidden></p><p id="lpd" hidden></p></div></div>
 <div id="lpf"><a id="lpgo" target="_blank" rel="noopener noreferrer">자세히 보기</a><button id="lpcl" type="button">닫기</button></div></div></div>
 <div id="toast" hidden></div>
 <script>
@@ -437,8 +438,8 @@ addEventListener('popstate', shutAll); addEventListener('keydown', e => { if (e.
 // 당근 검색어 고르는 창의 네 칸(주소 형식과 새 창으로 여는 방식은 예전 당근 칸과 같다)
 $('dgl').replaceChildren(...DG.map(w => { const a = E('a', 'w', w); link(a, dgUrl(w)); return a; }));
 
-// ===== 카드에 설명·사진 더 보이기(2026-12-28 사장님 "리스트에 끌어온자료는 최대한 보여줘") =====
-// 상세 조각 16개(합쳐서 0.6MB쯤)를 목록을 그린 뒤 뒤에서 받아, 카드에 설명 앞부분·둘째 장부터의 작은 사진·사진 장수·번호 있음을 붙인다. 벼룩시장은 상세 자료가 없어 전과 같다.
+// ===== 카드에 설명 한 줄 붙이기(2026-12-28 사장님. 사진 전부와 설명 전체는 꾹 누른 화면에) =====
+// 상세 조각 16개(합쳐서 0.6MB쯤)를 목록을 그린 뒤 뒤에서 받아, 값 옆 빈 자리에 설명 앞부분과 번호 있음을 붙인다. 벼룩시장은 상세 자료가 없어 전과 같다.
 // 다시 받는 때: 받은 지 30분이 넘었거나, 10분이 넘었는데 그 조각에 있어야 할 글이 없을 때. 늦게 온 자료는 화면이 멎은 뒤 카드에 덧붙이고 보던 카드를 같은 높이에 둔다.
 const BF = new Map(); let bfT = 0, bfBusy = false, bfTry = 0, bfPT = 0;
 const bfOf = x => { const id = dvKey(x); if (!id || id.startsWith('u:')) return null; const c = BF.get(dvSh(id)), d = c && dvHas(c.items, id) ? c.items[id] : null; return d && typeof d === 'object' && !d.g ? d : null; };
@@ -446,13 +447,8 @@ const bfOf = x => { const id = dvKey(x); if (!id || id.startsWith('u:')) return 
 const bfTxt = (d, x) => { const o = []; for (let l of String(d || '').split('\n')) { l = l.trim(); if (!l || /^설비\s*판매\s*시?$/.test(l) || l === String(x.title || '').trim()) continue;
     const m = /^\d{1,2}\s*[.)]\s*([^:：]{1,24}?)\s*[:：]\s*(.*)$/.exec(l); if (m) { const k = m[1].replace(/\s/g, ''), v = m[2].replace(/^[\s,]+/, '').trim(); if (!v || /모델|기종|가격|제목/.test(k) || (/연식|년식/.test(k) && x.year) || (/재질/.test(k) && /^all$/i.test(v))) continue; l = /재질/.test(k) ? '재질 ' + v : v; } o.push(l); }
   const t = o.join(' · '); return t.length > 180 ? t.slice(0, 180).trimEnd() + '…' : t; };
-const bfSm = (k, src) => { const u = dvPic(k, src); return src === 'daangn' ? u.replace('s=1080x1080', 's=300x300') : src === 'joongna' ? u.replace('impolicy=resize&format=webp', 'impolicy=thumb&size=300') : u.replace('/thumb/R800x0/', '/thumb/C240x180/'); };
 function bfAdd(a, x) { a._x = x; if (a._bf) return; const d = bfOf(x); if (!d) return; a._bf = true;
-  const t = bfTxt(d.d, x), ks = Array.isArray(d.i) ? d.i.slice(0, 20) : [], im = web(x.img), h0 = im ? dvPath(im, x.src) : '', all = [...new Set(ks.map((k, i) => k === h0 ? '' : bfSm(k, x.src)).filter(Boolean))], m = a.querySelector('.m'), ph = a.querySelector('.ph');
-  if (t) a.append(E('div', 'bf', t));
-  if (all.length) { const s = E('div', 'bs'); all.slice(0, 4).forEach((u, i) => { const c = E('div'), g = E('img'); g.loading = 'lazy'; g.decoding = 'async'; g.alt = ''; g.referrerPolicy = 'no-referrer'; g.draggable = false; g.onerror = () => g.remove(); g.src = u; c.append(g); if (i === 3 && all.length > 4) c.append(E('b', '', '+' + (all.length - 4))); s.append(c); }); a.append(s); }
-  if (ph && ks.length > 1) ph.append(E('span', 'pn', ks.length + '장'));
-  if (m && dvTel(d).length) m.append(E('span', 'tl', '전화번호 있음')); }
+  const t = bfTxt(d.d, x), h = dvTel(d).length, b = a.querySelector('.bx .p'); if (!b || (!t && !h)) return; const f = E('div', 'bf'); if (h) f.append(E('span', 'tl', '전화번호 있음')); f.append(t); b.append(f); }
 function bfSoon() { if (bfT || bfBusy) return; bfT = setTimeout(() => { bfT = 0; bfLoad(); }, 600); }
 async function bfLoad() { const n = Date.now(); if (bfBusy || !D || !auth.currentUser || document.hidden || n - bfTry < 60000) return; const need = new Set(), g = gen;
   for (const l of [D.items, D.hiddenList]) if (Array.isArray(l)) for (const x of l) { const id = dvKey(x); if (!id || id.startsWith('u:')) continue; const sh = dvSh(id), c = BF.get(sh); if (!c || n - c.t > 30 * 6e4 || (n - c.t > 10 * 6e4 && !dvHas(c.items, id))) need.add(sh); }
@@ -516,13 +512,17 @@ async function dvFind(id, x) { if (!id || id.startsWith('u:')) return null; /* �
   const young = +x.first > 0 && Date.now() - x.first < 30 * 6e4;
   if ((!c || (!dvHas(c.items, id) && !c.api && young)) && Date.now() > apiOff) try { c = await dvLoad(sh, true); } catch (e) { const r = e && e.res; if (r && (r.status === 403 || r.status === 429)) { const n = Date.now(), t = (+r.headers.get('x-ratelimit-reset') || 0) * 1000; apiOff = t > n && t < n + 36e5 ? t : n + 10 * 6e4; } }
   const d = c && dvHas(c.items, id) ? c.items[id] : null; return d && typeof d === 'object' ? d : null; }
-const dvSet = (n, i) => { const c = $('dvn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
+// 작은 사진 칸(미리보기·상세 같이 쓴다): 큰 사진 주소에서 작은 꼴을 만든다. 두 장부터 보인다
+const tgSm = u => u.replace('s=1080x1080', 's=300x300').replace('impolicy=resize&format=webp', 'impolicy=thumb&size=300').replace('/thumb/R800x0/', '/thumb/C240x180/');
+const tgOn = (id, i) => { const G = $(id); [...G.children].forEach((c, j) => { c.className = j === i ? 'on' : ''; }); };
+function tgPut(id, S, list) { const G = $(id); G.hidden = list.length < 2; G.replaceChildren(...(list.length < 2 ? [] : list.map(([, big], i) => { const c = E('div'), g = E('img'); g.alt = ''; g.decoding = 'async'; g.referrerPolicy = 'no-referrer'; g.draggable = false; g.onerror = () => g.remove(); g.src = tgSm(big); c.append(g); c.onclick = () => S.scrollTo({ left: i * S.clientWidth, behavior: 'smooth' }); return c; }))); tgOn(id, 0); }
+const dvSet = (n, i) => { tgOn('dvg', Math.max(0, Math.min(n - 1, i))); const c = $('dvn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
 // 큰 사진은 뒤에서 받아, 받아지면 바꾼다(못 받으면 먼저 보인 사진 그대로)
 const dvBig = (c, im, big) => { c._big = big; if (!big || big === c._sm) return; const b = new Image(); b.referrerPolicy = 'no-referrer'; b.onload = () => { if (!c.isConnected || c._big !== big) return; im.onerror = null; im.src = big; if (!im.isConnected) c.replaceChildren(im); }; b.src = big; };
 // list: [먼저 보일 주소, 큰 주소] 쌍
 function dvPics(list) { const S = $('dvs'), f = S.firstChild, kids = list.map(([sm, big], i) => { if (!i && f && f._sm === sm && f._im) { if (f._big !== big) dvBig(f, f._im, big); return f; } // 이미 보이는 첫 장은 그대로 둔다(깜박이지 않게)
     const c = E('div'), im = E('img'); c._sm = sm; c._im = im; im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; if (i) im.loading = 'lazy'; im.onerror = () => { c.textContent = '사진을 불러오지 못했습니다'; }; im.src = sm; c.append(im); dvBig(c, im, big); return c; });
-  if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; dvSet(list.length, 0); }
+  if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; tgPut('dvg', S, list); dvSet(list.length, 0); }
 // d: 조각에서 찾은 상세. undefined 받는 중, null 없음(벼룩시장은 늘 없음). 없으면 목록에 있던 것만 보이고 안내 한 줄이 붙는다. 바깥에서 온 글자는 모두 textContent 로만 넣는다
 function dvPaint(x, d) { const pr = String(x.price || ''), m = $('dvm'), ok = !!(d && !d.g), go = $('dvgo'), h = dvTel(d), C = $('dvc');
   $('dvh').textContent = DVN[x.src] || '원문'; $('dvt').textContent = String(x.title || ''); $('dvr').textContent = pr; $('dvr').hidden = !pr; $('dvr').className = ('man' in x ? x.man == null : !/\d/.test(pr)) ? 'q' : '';
@@ -595,7 +595,7 @@ if (!AND) { const V = $('dv'); let h = null, out = false;
 // ===== 꾹 눌러 미리보기(2026-12-27 사장님: 카드를 꾹 누르면 아이폰 기본 미리보기와 메뉴가 뜬다, "이건 못 바꿔?") =====
 // 휴대폰·태블릿에서 카드를 0.45초 꾹 누르면(손가락이 10px 넘게 움직이거나 목록이 밀리면 취소) 아이폰·안드로이드의 기본 미리보기·메뉴 대신 이 앱의 미리보기(#lp)가 뜬다. 다섯 곳 카드와 숨긴 글 카드 모두 같다. 컴퓨터는 전과 같다.
 // 기본 미리보기 끄기: 카드에 -webkit-touch-callout:none 과 글자 선택 막기(위 CSS). 그래도 뜨는 기종에 대비해 꾹 누르는 동안에는 카드의 링크(href)를 걷었다가 손을 뗀 뒤 되돌린다. 안드로이드는 contextmenu 를 막는다. 짧게 누르기는 전과 같은 진짜 링크다.
-// 미리보기: 큰 사진, 제목, 값, 곳 이름표·날짜·지역. 당근·중고나라·모여라는 상세 자료(사진 여러 장, 설명 앞 300자)가 있으면 같이 보인다(글 상세와 같은 조각을 받는다. 원문 사이트를 직접 부르지 않는다).
+// 미리보기: 큰 사진, 제목, 값, 곳 이름표·날짜·지역. 당근·중고나라·모여라는 상세 자료(사진 전부, 설명 전체, 번호)가 있으면 같이 보인다(글 상세와 같은 조각을 받는다. 원문 사이트를 직접 부르지 않는다).
 //  단추 둘: [자세히 보기]는 짧게 누른 것과 같은 동작(네 곳 모두 이 앱 안의 글 상세), [닫기]. 바깥 누르기·뒤로 가기(왼쪽 끝에서 밀기)·Esc 로도 닫힌다. 손을 떼도 남아 있고, 뗄 때 그 자리의 카드·단추는 눌리지 않는다.
 // 사장님·문과장 폰 화면(deals/)과 아버지 매물앱(maemul/)에 같은 코드가 들어 있고, 앱마다 다른 것은 바로 아래 LP 한 묶음뿐이다. 고칠 때는 두 곳을 함께 고친다. 실제 아이폰에서 확인하지 못한 것은 사장님 맥 integrations/deal-board/README.md "꾹 눌러 미리보기"에 적어 두었다.
 // 살짝 보기 → 꾹 열기(2026-12-27 사장님 "살짝 누르면 미리보기 나오다 꾹 누르면 뜨는 것", 옛 아이폰 3D 터치처럼). 아래 PK.on 으로 켠다(0 끔, 1 사장님 계정만, 2 모두). 꺼진 계정은 위에 적은 그대로다(0.45초 꾹 누르면 단추 달린 미리보기).
@@ -621,21 +621,22 @@ const lpBig = u => /^https:\/\/cafeptthumb-phinf\.pstatic\.net\//.test(u) ? u.re
 let lpG = null, lpT = 0, lpH = null, lpHT = 0, lpNoTap = 0, lpScr = 0, lpSeq = 0, lpGoT = 0, lpOT = 0, pkT = 0;
 // 보는 동안(누르고 있는 동안) 미뤄 둔 새 자료를 이제 그린다. c 가 있으면 그 카드를 보던 높이에 맞춘다(글 상세와 같은 방식)
 const lpLate = c => { if (!dvLate || dvCur || lpCur || (lpG && lpG.held)) return; dvLate = false; draw(); if (c) lpSeat(c, [...$('list').querySelectorAll('a')].find(e => e._lp && e._lp.url === c.x.url)); };
-const lpSet = (n, i) => { const c = $('lpn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
+const lpSet = (n, i) => { tgOn('lpq', Math.max(0, Math.min(n - 1, i))); const c = $('lpn'); c.hidden = n < 2; c.textContent = (Math.max(0, Math.min(n - 1, i)) + 1) + ' / ' + n; };
 // list: [작은 사진, 큰 사진] 쌍
 function lpPics(list) { const S = $('lps'), f = S.firstChild, kids = list.map(([sm, big], i) => { if (!i && f && f._sm === sm) return f; // 이미 보이는 첫 장은 그대로 둔다(깜박이지 않게)
     const c = E('div'), im = E('img'); c._sm = sm; im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.draggable = false; if (i) im.loading = 'lazy';
     im.onerror = () => { c.textContent = '사진을 불러오지 못했습니다'; }; im.src = sm; c.append(im);
     if (big && big !== sm) { const b = new Image(); b.referrerPolicy = 'no-referrer'; b.onload = () => { if (!c.isConnected) return; im.onerror = null; im.src = big; if (!im.isConnected) c.replaceChildren(im); }; b.src = big; } // 큰 사진은 뒤에서 받아, 받아지면 바꾼다(못 받으면 작은 사진 그대로)
     return c; });
-  $('lpp').className = kids.length ? '' : 'np'; if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; lpSet(list.length, 0); }
+  $('lpp').className = kids.length > 1 ? 'mt' : kids.length ? '' : 'np'; tgPut('lpq', S, list); if (!kids.length) kids.push(E('div', '', '사진 없음')); S.replaceChildren(...kids); S.scrollLeft = 0; lpSet(list.length, 0); }
 // d: 글 상세 자료(당근·중고나라·모여라). undefined 받는 중이거나 자료를 모으지 않는 곳. 없으면 목록에 있던 것만 보인다. 숨긴 글(hid)은 자료에 까닭·제목·값·날짜·사진·지역만 있다
 function lpPaint(x, d) { const pr = String(x.price || ''), ok = !!(d && !d.g), hid = !('ts' in x || 't0' in x), m = $('lpm'), go = $('lpgo');
   $('lpt').textContent = String(x.title || ''); LP.price($('lpr'), x, pr, 'man' in x ? x.man == null : !/\d/.test(pr));
   const dr = ok && typeof d.r === 'string' ? d.r : '', w = hid ? (x.t1 > 0 ? dh(x.t1, true) : '') : when(x), r = (x.src === 'daangn' ? dr || x.region || x.regionNote : x.region || x.regionNote || dr) || (hid ? '' : LP.noRegion), g = x.gone ? LP.gone(x) : '';
   m.replaceChildren(E('span', 'k ' + (N[x.src] ? x.src : ''), N[x.src] || x.src)); if (w) m.append(E('b', '', w)); if (r) m.append(E('span', '', String(r))); if (x.year) m.append(E('span', '', x.year + '년식'));
   if (hid && x.why) m.append(E('span', LP.why, String(x.why))); if (x.ours) m.append(E('i', '', x.ours)); if (g) m.append(E('span', 'g', g));
-  lpPics(dvList(x, d === undefined ? null : d)); let t = ok && typeof d.d === 'string' ? d.d.replace(/\s*\n\s*/g, '\n').trim() : ''; if (t.length > 300) t = t.slice(0, 300).trimEnd() + '…'; $('lpd').textContent = t; $('lpd').hidden = !t; // 설명은 앞부분만(빈 줄은 줄인다). 다 보려면 자세히 보기
+  lpPics(dvList(x, d === undefined ? null : d)); const t = ok && typeof d.d === 'string' ? d.d.replace(/\s*\n\s*/g, '\n').trim() : ''; $('lpd').textContent = t; $('lpd').hidden = !t; // 설명 전체(빈 줄은 줄인다)
+  const h = dvTel(d), C = $('lpc2'); C.replaceChildren(); C.hidden = !h.length; if (h.length) { C.append(E('span', '', '연락처')); for (const n of h) { const a = E('a', '', dvTelFmt(n)); a.href = 'tel:' + n; C.append(a); } }
   go.removeAttribute('href'); link(go, x.url); }
 // 화면을 띄운다. 방문 기록은 아직 쌓지 않는다(pend, 아래 lpPush)
 function lpOpen(x, a, pk) { if (lpCur) return; const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) { try { ae.blur(); } catch {} } // 검색칸에 자판이 떠 있으면 내린다
