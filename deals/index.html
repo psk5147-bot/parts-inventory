@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-19"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-20"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -572,7 +572,8 @@ $('dvs').addEventListener('scroll', () => { const S = $('dvs'), n = S.children.l
 //  왼쪽 끝 30px 은 닿자마자 잡아(아이폰이 앱 밖으로 나가지 않게) 위아래로 밀면 글을 대신 밀어 준다. 둘째 장부터의 사진 위에서는 사진 넘기기가 먼저다. 톡 눌러 연 상세와 안드로이드는 전처럼 기기의 뒤로 가기를 쓴다. deals/ 와 maemul/ 에 같은 코드
 //  됐다 안 됐다 하던 것 고침(2026-12-27, -14): ① 천천히·비스듬히 밀기 시작하면 아이폰이 스크롤로 먼저 가져가 막을 수 없는 손짓(cancelable=false)이 되는데 그때 포기하던 것 → 그래도 따라가고, 뗄 때 전체 거리로 한 번 더 본다
 //  ② 사진이 새로 그려져 누르던 조각이 사라지면 뗀 신호를 못 받던 것 → 신호를 처음 누른 조각에서 직접 듣는다 ③ 바로 다시 밀면 무시하던 것 ④ 아이폰이 손짓을 끊으면(touchcancel) 되돌아가던 것 → 오른쪽으로 밀던 중이면 닫는다
-if (!AND) { const V = $('dv'); let h = null, out = false;
+// -20 판(2026-12-28 사장님 "스와이프를 중간부분에서 해도 되게"): 톡 눌러 연 상세와 안드로이드도 화면 어디서 시작하든 밀면 돌아간다. 다만 그 둘의 왼쪽 끝 28px 은 전처럼 기기의 뒤로 가기에 맡긴다(두 번 돌아가지 않게). 화면을 확대해 둔 동안에는 하지 않는다
+{ const V = $('dv'); let h = null, out = false;
   const rest = () => { V.style.transition = V.style.transform = V.style.boxShadow = ''; };
   const off = g => { for (const [n, f] of g.ls) g.el.removeEventListener(n, f); };
   const drop = () => { const g = h; h = null; if (!g) return; off(g); if (g.on) { V.style.transition = 'transform .18s ease-out'; V.style.transform = 'translateX(0)'; setTimeout(() => { if (!h && !out) rest(); }, 200); } };
@@ -591,8 +592,8 @@ if (!AND) { const V = $('dv'); let h = null, out = false;
     if (!g.no && dx > ay * 1.2 && (dx >= 70 || fast)) { if (e.cancelable) e.preventDefault(); close(g); return; }
     if (g.on && e.cancelable) e.preventDefault(); drop(); };
   const cancel = () => { const g = h; if (!g) return; if (!g.no && !g.v && dvCur === g.cur && g.dx > Math.abs(g.dy) && (g.dx >= 40 || (g.edge && g.dx > 8))) close(g, true); else drop(); };
-  V.addEventListener('touchstart', e => { if (out) return; if (h) { const two = e.touches.length !== 1; drop(); if (two) return; } if (e.touches.length !== 1 || !dvCur || !dvCur.hold) return; rest();
-    const t = e.touches[0], el = e.target, edge = t.clientX <= 30, S = $('dvs'); if (!edge && S.contains(el) && S.scrollLeft > S.clientWidth * .5) return;
+  V.addEventListener('touchstart', e => { if (out) return; if (h) { const two = e.touches.length !== 1; drop(); if (two) return; } if (e.touches.length !== 1 || !dvCur) return; const vv = window.visualViewport; if ((!dvCur.hold || AND) && e.touches[0].clientX <= 28 || vv && vv.scale > 1.01) return; rest();
+    const t = e.touches[0], el = e.target, edge = dvCur.hold && !AND && t.clientX <= 30, S = $('dvs'); if (!edge && S.contains(el) && S.scrollLeft > S.clientWidth * .5) return;
     h = { id: t.identifier, x: t.clientX, y: t.clientY, ly: t.clientY, dx: 0, dy: 0, t: Date.now(), on: false, v: false, no: false, edge, cur: dvCur, el, ls: [['touchmove', move], ['touchend', end], ['touchcancel', cancel]] };
     for (const [n, f] of h.ls) el.addEventListener(n, f, { passive: false });
     if (edge && e.cancelable && !(el.closest && el.closest('a,button'))) { h.own = true; e.preventDefault(); } }, { passive: false }); }
