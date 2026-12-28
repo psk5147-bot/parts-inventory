@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-27"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-28"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -191,7 +191,7 @@ a.r.fx{position:relative;padding-right:48px}
 .ff,#dvfc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ff{grid-column:1/-1;margin:8px -38px 0 0}
 .ff .fc,#dvfc .fc{text-align:center;border-radius:9px;padding:8px 3px 5px;font-size:15px;overflow:hidden;text-overflow:clip}
 .fq{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px}
-.fs{font-style:normal;border-radius:7px;padding:3px 9px 1px;font-size:15px;line-height:1.4;white-space:nowrap;border:1.5px solid transparent}.fs.on{color:var(--ok-ink);border-color:currentColor}.fs.resv{background:#fde68a;color:#111827}.fs.sold{background:#b91c1c;color:#fff}.fs.gone{background:#4b5563;color:#fff}.fs.unk{color:var(--hint);border:1.5px dashed var(--hint)}
+.fs{font-style:normal;border-radius:7px;padding:3px 9px 1px;font-size:15px;line-height:1.4;white-space:nowrap;border:1.5px solid transparent}.fs.on{color:var(--ok-ink);border-color:currentColor}.fs.resv{background:#fde68a;color:#111827}.fs.sold{background:#b91c1c;color:#fff}.fs.gone{background:#4b5563;color:#fff}.fs.unk{color:var(--hint);border:1.5px dashed var(--hint)}.fs.chk{background:#dbeafe;color:#1e3a8a}
 .fsn{font-size:15px;color:var(--ink2);white-space:nowrap}a.r .p .fo{font-size:14px;font-weight:400;color:var(--ink2);margin-left:.5em;white-space:nowrap}a.r .p .fo~.bf{display:none}
 .fm{display:flex;gap:6px;margin:8px 0 2px}.fm button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:10px;font:inherit;font-size:16px;line-height:1.2;padding:3px 6px 0;background:var(--card);color:var(--ink2);box-shadow:var(--card-ring);cursor:pointer}.fm button.on{background:var(--yellow);color:var(--on-yellow);box-shadow:none}
 #dvfv{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:92px;min-height:54px;border:0;border-radius:12px;font:inherit;font-size:18px;line-height:1.2;padding:4px 12px 0;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--hint);cursor:pointer;white-space:nowrap}#dvfv[hidden]{display:none}#dvfv.on{background:var(--yellow);color:var(--on-yellow);box-shadow:none}
@@ -337,19 +337,23 @@ function fvDv(x) { const b = $('dvfv'), c = $('dvfc'), id = x && x.id ? String(x
 // 사장님 맥 수집기(fav-check.mjs)가 별표한 글의 원글을 하루 서너 번 열어 본 결과를 한 파일(deals-owner 의 fs.bin)로 올리고, 세 사람의 폰·컴퓨터가 모두 그 파일만 읽는다(기기마다 따로 확인하지 않는다).
 // 관심매물 카드는 각자의 목록이 아니라 처음 별표할 때 저장한 내용 + 이 결과로만 그린다. 그래서 세 사람 화면의 글·상태·확인한 때가 같다. 팔리거나 지워져도 카드는 남는다(별을 다시 눌러야 빠진다).
 // 상태 글자: 판매중, 예약중, 판매완료, 원글 삭제됨, 확인 안 됨. 확인한 때는 늘 한국 시각 '월/일 시:분'. 마지막 확인이 26시간을 넘으면 확인 안 됨으로 본다. 가격이 별표 때와 다르면 지금 가격을 보이고 옆에 '별표 때 …'를 작게 남긴다.
-const FVS = { m: null, t: 0, ok: 0, busy: false, sig: '' }, FSN = { on: '판매중', resv: '예약중', sold: '판매완료', gone: '원글 삭제됨', unk: '확인 안 됨' };
+const FVS = { m: null, t: 0, ok: 0, busy: false, sig: '' }, FSN = { on: '판매중', resv: '예약중', sold: '판매완료', gone: '원글 삭제됨', unk: '확인 안 됨', chk: '확인 중' };
 const fvTm = t => { const d = new Date(t + 9 * 36e5), z = v => String(v).padStart(2, '0'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };
+// 별표한 지 30분이 안 됐고 확인 결과가 아직 없는 글은 "확인 중"(사장님 맥이 3~4분마다 새 별표를 읽어 원글을 보고 올린다). 30분이 지나도 결과가 없으면 "확인 안 됨"
+function fvNew(id) { const o = FV.map.get(id); let t = 0; if (o) for (const w of FO) { const a = o.by[w] && o.by[w].at; if (typeof a === 'number' && a > 0 && (!t || a < t)) t = a; } const d = Date.now() - t; return t > 0 && d > -10 * 6e4 && d < 30 * 6e4; }
+function fvChk() { let n = 0; if (FVS.m) for (const id of FV.map.keys()) { const x = fvSt(id); if (x && x.s === 'chk') n++; } if (n !== FVS.ck) { const was = FVS.ck; FVS.ck = n; if (was !== undefined && FV.on && FV.view === 'fav') fvPaint(); } return n; } // 30분이 지나 글자가 바뀔 때도 다시 그린다
 function fvSt(id) { const m = FVS.m; if (!m) return FVS.ok < 0 ? { s: 'unk', note: '확인 결과를 읽지 못했습니다', r: null } : null; // 아직 받기 전이거나 확인 기능이 꺼져 있으면 아무것도 안 보인다
-  const r = Object.prototype.hasOwnProperty.call(m, id) && m[id] && typeof m[id] === 'object' ? m[id] : null; if (!r) return { s: 'unk', note: '아직 확인 전입니다', r: null };
-  const at = typeof r.at === 'number' && r.at > 0 ? r.at : 0, s = typeof r.s === 'string' && FSN[r.s] && r.s !== 'unk' && at && Date.now() - at < 26 * 36e5 ? r.s : 'unk';
+  const r = Object.prototype.hasOwnProperty.call(m, id) && m[id] && typeof m[id] === 'object' ? m[id] : null; if (!r) return fvNew(id) ? { s: 'chk', note: '10분 안에 나옵니다', r: null } : { s: 'unk', note: '아직 확인하지 못했습니다', r: null };
+  const at = typeof r.at === 'number' && r.at > 0 ? r.at : 0, s = typeof r.s === 'string' && FSN[r.s] && r.s !== 'unk' && r.s !== 'chk' && at && Date.now() - at < 26 * 36e5 ? r.s : 'unk';
   return { s, note: at ? (s === 'unk' ? '마지막 확인 ' + fvTm(at) : fvTm(at) + ' 확인') : '아직 원글을 확인하지 못했습니다', r: s === 'unk' || s === 'gone' ? null : r }; }
 function fvCard(e) { const x = fvItem(e), st = fvSt(e.id), r = st && st.r; if (r) { const n1 = typeof r.n === 'number' && isFinite(r.n) ? r.n : null, n0 = typeof e.n === 'number' && isFinite(e.n) ? e.n : null;
     if (n1 !== n0) { x.fvP0 = e.p || '가격 없음'; x.price = (typeof r.p === 'string' && r.p ? r.p.slice(0, 40) : '') || '가격 문의'; x.man = n1; } } return x; } // 숫자 가격이 달라졌을 때만 바뀐 것으로 본다
 function fvTag(a, id) { const st = fvSt(id), k = []; if (st) k.push(E('em', 'fs ' + st.s, FSN[st.s]), E('span', 'fsn', st.note)); a.classList.toggle('gone', !!st && (st.s === 'sold' || st.s === 'gone')); return k; }
 function fvOld(a, x) { if (x && x.fvP0) { const p = a.querySelector('.p'); if (p) { const f = E('span', 'fo', '별표 때 ' + x.fvP0), sg = p.querySelector('strong'), c = p.firstChild; if (sg) sg.after(f); else if (c && c.nodeType === 3) c.after(f); else p.append(f); } } return a; } // 지금 가격 바로 뒤에 붙인다
 // 원글 확인 결과 받기: 매물 상세 조각과 같은 자리(deals-owner)의 fs.bin 을 같은 열쇠로 푼다. 앱을 열 때와 보는 동안 9분마다(관심매물을 보고 있으면 3분마다). 못 받으면 전에 받은 것을 그대로 둔다. 파일이 없으면(404, 확인 기능 꺼짐) 상태 줄을 숨긴다
-async function fvsPull(gap) { if (!FV.K || FVS.busy || document.hidden || Date.now() - FVS.t < gap) return; FVS.busy = true; FVS.t = Date.now(); const g = FV.gen, K = FV.K; let j = null, miss = false;
-  for (const u of ['https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-owner/fs.bin', 'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/fs.bin?ref=deals-owner']) { try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('//api.') ? { accept: 'application/vnd.github.raw' } : {}, signal: fvSig(15000) });
+async function fvsPull(gap, fast) { if (!FV.K || FVS.busy || document.hidden || Date.now() - FVS.t < gap) return; FVS.busy = true; FVS.t = Date.now(); const g = FV.gen, K = FV.K; let j = null, miss = false;
+  const us = ['https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-owner/fs.bin', 'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/fs.bin?ref=deals-owner']; if (fast) us.reverse();
+  for (const u of us) { try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('//api.') ? { accept: 'application/vnd.github.raw' } : {}, signal: fvSig(15000) });
       if (r.status === 404) { miss = true; break; } if (!r.ok) continue; const b = new Uint8Array(await r.arrayBuffer()); if (b.length < 32 || b.length > 3e5 || b[0] !== 72 || b[1] !== 70 || b[2] !== 49) continue;
       const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(3, 15), additionalData: b.subarray(0, 3) }, K, b.subarray(15)))); if (o && o.v === 1 && o.items && typeof o.items === 'object') { j = o; break; } } catch {} }
   FVS.busy = false; if (g !== FV.gen) return; if (j) { FVS.m = j.items; FVS.ok = 1; } else if (miss) { FVS.m = null; FVS.ok = 0; } else { if (!FVS.m) FVS.ok = -1; FVS.t = Date.now() - gap + 6e4; } // 못 받았으면 1분 뒤 다시
@@ -381,7 +385,8 @@ async function fvToggle(x) { const me = fvRole(), id = String(x && x.id || ''); 
 addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('.fvb') : null; if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.button || Date.now() < lpNoTap) return; const a = b.closest('a'); if (a && a._fx) fvToggle(a._fx); }, true);
 for (const t of ['auxclick', 'contextmenu']) addEventListener(t, e => { if (e.target && e.target.closest && e.target.closest('.fvb')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 $('dvfv').onclick = () => { if (dvCur && dvCur.x) fvToggle(dvCur.x); };
-async function fvPull() { fvsPull(FV.view === 'fav' ? 3 * 6e4 : 9 * 6e4); const me = fvRole(); if (!FV.K || !me || FV.busy || document.hidden) return; FV.busy = true; const g = FV.gen; let who = null, st = 0;
+async function fvPull() { const ck = fvChk() > 0 && FV.view === 'fav'; fvsPull(ck ? 2 * 6e4 : FV.view === 'fav' ? 3 * 6e4 : 9 * 6e4, ck); // 확인 중인 글을 보고 있으면 2분마다, 늦게 바뀌는 raw 대신 api 주소부터(시간당 30번 이하)
+  const me = fvRole(); if (!FV.K || !me || FV.busy || document.hidden) return; FV.busy = true; const g = FV.gen; let who = null, st = 0;
   try { const r = await fetch(FBASE + FV.T + '/who?pageSize=10', { cache: 'no-store', signal: fvSig(15000) }); st = r.status;
     if (r.ok) { const j = await r.json(), w2 = { own: [], moon: [], dad: [] }, seen = new Map();
       for (const d of j.documents || []) { const w = String(d.name || '').split('/').pop(); if (!w2[w]) continue; const m = (((d.fields || {}).m || {}).mapValue || {}).fields || {};
