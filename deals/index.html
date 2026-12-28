@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-26"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-27"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -438,7 +438,7 @@ function draw(forceList) {
     a.append(E('small', '', live ? t + ' 확인 · ' + (typeof s.count === 'number' ? s.count : c) + '건' : '갱신 안 됨' + (t ? ' · 마지막 ' + t : ''))); return a; }));
   $('src').replaceChildren(...cells);
   warn(W.concat(soft || []).join(' '), !W.length);
-  const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''), sig = DS + D.at; if (!forceList && sig === last && key === lastQ && n - drawn < 10 * 6e4) return;
+  const ts = terms(), key = ts.join(' ') + (comp ? '~' : ''), sig = DS + D.at + (D.dj || ''); if (!forceList && sig === last && key === lastQ && n - drawn < 10 * 6e4) return;
   bfSoon();
   if (dvCur || lpCur || (lpG && lpG.held)) { dvLate = true; return; } // 글 상세나 꾹 눌러 미리보기를 보는 동안에는 목록을 다시 그리지 않고 표시만 해 둔다(돌아올 때 그린다. 보던 자리가 흔들리지 않게)
   const moved = key.replace('~', '') !== lastQ.replace('~', ''); last = sig; drawn = n; lastQ = key; const L = $('list'), open = moved ? false : !!(L.querySelector('details') || {}).open;
@@ -494,6 +494,25 @@ function grab(s, manual) { const A = SRC[s];
     if (Date.now() > apiOff) { left = 2; get(A.api, 10000, { accept: 'application/vnd.github.raw' }).then(b => { out.push({ b, fresh: true }); }, e => { const r = e.res; if (r && (r.status === 403 || r.status === 429)) { const n = Date.now(), x = (+r.headers.get('x-ratelimit-reset') || 0) * 1000; apiOff = x > n && x < n + 36e5 ? x : n + 10 * 6e4; } }).then(step); } // 횟수 제한(1시간 60번)에 걸리면 풀릴 때까지 raw만
     get(A.raw, 20000).then(b => { out.push({ b }); }, () => {}).then(step); });
 }
+// 당근 합치기(2026-12-28 사장님 "3명이 다 동일해야 돼"): 사장님 맥과 문과장 맥미니는 당근 검색 결과를 따로 쌓아 두어 당근 글 목록이 서로 달랐다. 두 자료의 당근 글을 글 번호로 합쳐 세 사람이 같은 목록을 본다(a 내가 보는 자료, b 다른 쪽 자료).
+//  같은 글이 둘 다 있으면 더 최근에 검색에서 본 쪽 것을 쓰고, 한쪽이 숨긴 글(판매완료·부품 등)은 숨긴 글로 보낸다. 한쪽 자료가 6시간 넘게 멈췄으면 그쪽 당근은 빼고 살아 있는 쪽 것만 쓴다. 다른 쪽을 못 받았으면 내 자료 그대로다(한쪽 맥이 꺼져도 나온다). 당근에 새로 요청하지 않는다(이미 올라온 두 파일만 읽는다). 어느 쪽에서 계산해도 당근 목록이 같게 나온다.
+const DGH = 6 * 36e5; let DGC = null;
+function dgJoin(a, b, n) { try {
+  if (!a || !b || !Array.isArray(a.items) || !Array.isArray(b.items) || !(b.at > 0)) return a;
+  const fa = n - a.at < DGH, fb = n - b.at < DGH; if (!fb) return a;
+  const k = a.at + ':' + b.at + ':' + fa; if (DGC && DGC.k === k && DGC.a === a) return DGC.v;
+  const S = fa ? [a, b] : [b], dg = x => x && x.src === 'daangn', so = s => (s.sources || {}).daangn || {}, js = x => JSON.stringify(x), M = new Map(), H = new Map();
+  for (const s of S) { const run = so(s).okRun || s.at;
+    for (const x of s.items) { if (!dg(x) || !x.id) continue; const t = x.gone || run, o = M.get(x.id); if (!o) { M.set(x.id, { x, t, f: x.first || 0 }); continue; }
+      if (x.first > 0 && (!o.f || x.first < o.f)) o.f = x.first; if (t > o.t || (t === o.t && js(x) < js(o.x))) { o.x = x; o.t = t; } }
+    for (const h of Array.isArray(s.hiddenList) ? s.hiddenList : []) { if (!dg(h) || !h.url) continue; const o = H.get(h.url); if (!o || js(h) < js(o)) H.set(h.url, h); } }
+  const tt = x => x.t1 || x.ts || 0, vis = [...M.values()].filter(o => !H.has(o.x.url)).map(o => o.f && o.x.first !== o.f ? { ...o.x, first: o.f } : o.x).sort((p, q) => tt(q) - tt(p) || (p.id < q.id ? -1 : 1));
+  const hid = [...H.values()].sort((p, q) => (q.t1 || 0) - (p.t1 || 0) || (p.url < q.url ? -1 : 1));
+  const items = a.items.filter(x => !dg(x)).concat(vis), ah = Array.isArray(a.hiddenList) ? a.hiddenList : [], hidden = { ...(a.hidden || {}) };
+  for (const h of ah) if (dg(h) && hidden[h.why] > 0) hidden[h.why]--; for (const h of hid) hidden[h.why] = (hidden[h.why] || 0) + 1; for (const w in hidden) if (!hidden[w]) delete hidden[w];
+  const sa = so(a), sb = so(b), sd = !fa || (sb.lastOk || 0) > (sa.lastOk || 0) ? sb : sa;
+  const v = { ...a, items, hiddenList: ah.filter(x => !dg(x)).concat(hid), hidden, sources: { ...(a.sources || {}), daangn: sd }, total: !a.total || a.total === a.items.length ? items.length : a.total + items.length - a.items.length, dj: b.at };
+  DGC = { k, a, v }; return v; } catch { return a; } }
 // 한 벌을 받아 푼다. 못 받았으면 x가 없다(권한 없음만 위로 올린다)
 async function load(s, manual) {
   let x = null, fresh = false, err = null, got = [];
@@ -513,10 +532,12 @@ async function pull1(manual) {
     if (g !== gen || !auth.currentUser || auth.currentUser.uid !== uid) return res; // 그 사이 로그아웃했으면 버린다
     if (R.own) ownMiss = !R.own.x;
     const rs = Object.values(R); if (!rs.some(r => r.x)) throw rs.map(r => r.err).find(Boolean) || Error('자료 내용이 다름');
+    for (const s of ['own', 'moon']) if (!R[s]) { try { const r = await load(s, false); if (r && r.x) R[s] = r; } catch {} } // 당근 합치기용: 이번에 안 받은 쪽도 받아 둔다(못 받아도 그만이다)
+    if (g !== gen || !auth.currentUser || auth.currentUser.uid !== uid) return res;
     for (const s in R) BEST[s] = pick(s);
     // 사장님: 맥 자료가 35분 안이면 그것, 아니면 둘 중 더 새것. 그 밖의 계정: 사무실 컴 자료
     const o = own ? BEST.own : null, m = BEST.moon, w = !own || !o ? 'moon' : !old(o) || !m || m.at <= o.at ? 'own' : 'moon', d = w === 'own' ? o : m;
-    const changed = !D || DS + D.at !== w + d.at, fresh = !!(R[w] && R[w].fresh); D = d; DS = w;
+    const dj = dgJoin(d, w === 'own' ? m : BEST.own, Date.now()), changed = !D || DS + D.at + (D.dj || '') !== w + dj.at + (dj.dj || ''), fresh = !!(R[w] && R[w].fresh); D = dj; DS = w;
     netFail = 0; denied = false; res = changed ? 'new' : 'same';
     if (manual) toast(hk(D.at) + (changed ? ' 매물로 바뀌었습니다' : fresh ? ' 매물이 가장 새것입니다' : ' 매물 그대로입니다. 새 매물은 5분쯤 늦게 올 수 있습니다'));
   } catch (e) { if (g !== gen) { /* 로그인이 바뀐 뒤 끝난 일은 지금 화면에 반영하지 않는다 */ } else if (e.denied) denied = true; else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
