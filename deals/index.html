@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-31"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-33"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -43,7 +43,6 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);color:var(--on-nav
 #warn{background:var(--red);color:var(--on-tag);font-size:14px;line-height:1.4;padding:7px 12px 6px}
 main{padding:8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))}
 .card{background:var(--card);box-shadow:var(--card-ring);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px;line-height:1.5}
-#inst{border:2px solid var(--frame)}#inst b{display:block;font-weight:400;font-size:16px;color:var(--title);margin-bottom:3px}#inst .bt{display:flex;gap:8px;margin-top:9px}
 .btn{flex:1;display:block;text-align:center;border:0;border-radius:10px;min-height:46px;padding:14px 8px 10px;font-size:16px;line-height:1.25;background:var(--blue-btn);color:var(--on-tag);text-decoration:none}.btn.g{background:var(--gray-btn);color:var(--ink)}.btn.r{background:var(--red)}
 #nv{background:var(--yellow);color:var(--on-yellow);border-radius:12px;padding:8px 9px 9px;margin-bottom:8px}#nv p{font-size:13px;line-height:1.35;margin:0 2px 6px}#nv div{display:flex;gap:8px}
 #nv a{flex:1 1 0;min-width:0;display:block;text-align:center;background:var(--pill);color:var(--on-tag);border-radius:10px;min-height:46px;padding:14px 4px 10px;font-size:16px;line-height:1.25;text-decoration:none}
@@ -203,7 +202,6 @@ if(navigator.standalone===true)document.documentElement.classList.add('isa');
 </script></head><body>
 <div id="boot"><div class="in"><h1>새 매물판</h1><p class="sub" id="bootmsg">불러오는 중입니다.</p><button class="btn" id="bootre" type="button" hidden>다시 열기</button></div></div>
 <div id="lg" hidden><div class="in"><h1>새 매물판</h1><p class="sub">대표·문과장 전용입니다. 재고 앱과 같은 계정으로 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
-<div id="insthome"></div>
 <form class="card" id="lgform" autocomplete="on"><label for="lgemail">이메일</label><input id="lgemail" type="email" name="username" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="재고 앱 로그인 이메일">
 <label for="lgpw">비밀번호</label><input id="lgpw" type="password" name="password" autocomplete="current-password">
 <p id="lgerr" hidden></p><button class="btn" id="lgbtn" type="submit">로그인</button></form></div></div>
@@ -211,10 +209,10 @@ if(navigator.standalone===true)document.documentElement.classList.add('isa');
 <div id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="매물 검색" placeholder="검색: 기계, 모델, 지역, 출처"><button id="qx" type="button">지우기</button></div><div id="fvt" hidden role="group" aria-label="목록 고르기"><button id="fva" type="button" class="on" aria-pressed="true">전체 매물</button><button id="fvf" type="button" aria-pressed="false">관심매물</button></div></header>
 <div id="ptr" aria-hidden="true"><div><i id="ptri"></i><span id="ptrt">당겨서 새로고침</span></div></div>
 <div id="warn" hidden></div>
-<main><div id="instmain"></div>
+<main>
 <div id="nv"><p>네이버 CNC 벼룩시장 글은 여기에 자동으로 안 나옵니다. 눌러서 직접 보세요.</p><div><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185" target="_blank" rel="noopener noreferrer">벼룩 CNC 보기</a><a href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/186" target="_blank" rel="noopener noreferrer">벼룩 범용 보기</a></div></div>
 <nav id="src"></nav><div id="list"></div></main>
-<footer><p id="foot"></p><p id="who"></p><button id="insthow" type="button" hidden>홈 화면에 추가하는 법</button><button id="out" type="button">로그아웃</button></footer>
+<footer><p id="foot"></p><p id="who"></p><button id="out" type="button">로그아웃</button></footer>
 <div id="bar" hidden><button id="wbtn" type="button">글쓰기<small>벼룩시장 · 모여라 · 중고나라</small></button></div>
 <div id="sh" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shh"><h3 id="shh">어디에 글을 쓸까요?</h3><p>누르면 글쓰기 화면이 새 창으로 열립니다. 노란 칸의 아이디로 로그인돼 있는지 보고, 다르면 먼저 바꾸세요. 모여라는 카카오(다음) 로그인입니다.</p>
 <a class="w" id="w185" href="https://m.cafe.naver.com/ca-fe/web/cafes/21200542/menus/185/articles/write?boardType=L" target="_blank" rel="noopener noreferrer">벼룩시장 CNC<i>아이디 bossking0</i><small>네이버 카페 CNC 벼룩시장 · CNC 공작기계</small></a>
@@ -914,26 +912,8 @@ if (!HWPC) {
   addEventListener('touchend', end); addEventListener('touchcancel', end);
   addEventListener('click', e => { if (Date.now() < noTap) { e.preventDefault(); e.stopPropagation(); } }, true); } // 당기다 뗀 자리의 글이 눌리지 않게
 
-// 홈 화면에 추가 안내(이미 홈 화면 앱으로 열렸으면 숨긴다)
-const alone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
-const INAPP = /KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|everytimeApp|; wv\)/i.test(ua) || (IOS && !alone() && !/Safari\//.test(ua));
-let bip = null, instBox = null; const HIDE = DAD ? 'maemulInstHide' : 'dealsInstallHide', LOGIN1 = DAD ? '' : ' 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.', HERE = () => DAD ? location.href : location.origin + location.pathname; // 아부지 매물앱: 로그인이 없고, 주소에 열쇠가 들어 있어야 열린다
-function inst(forceShow) {
-  if (instBox) { instBox.remove(); instBox = null; }
-  const mobile = AND || IOS; $('insthow').hidden = alone() || !mobile;
-  if (alone() || !mobile || (DAD && !auth.currentUser)) return; let hid = false; // 아부지 매물앱: 열쇠 없이 열린 안내 화면에서는 홈 화면 추가를 권하지 않는다(열쇠 없는 아이콘이 생긴다) try { hid = !!localStorage.getItem(HIDE); } catch {} if (hid && !forceShow) return;
-  const c = E('div', 'card'); c.id = 'inst'; const bt = E('div', 'bt'), x = E('button', 'btn g', '닫기'); x.type = 'button'; x.onclick = () => { try { localStorage.setItem(HIDE, '1'); } catch {} inst(); };
-  if (INAPP) { c.append(E('b', '', '바깥 브라우저로 열어 주세요'), IOS ? '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 화면 아래나 위의 공유 또는 점 세 개 메뉴에서 "Safari로 열기"(다른 브라우저로 열기)를 누르세요.' : '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 아래 버튼을 누르거나, 점 세 개 메뉴에서 "다른 브라우저로 열기"를 누르세요.');
-    if (AND) { const a = E('a', 'btn', '크롬으로 열기'); a.href = 'intent://' + location.host + location.pathname + (DAD ? location.search : '') + '#Intent;scheme=https;package=com.android.chrome;end'; bt.append(a); }
-    const cp = E('button', 'btn', '주소 복사'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(HERE()); toast('주소를 복사했습니다'); } catch { toast(DAD ? '주소를 복사하지 못했습니다' : HERE()); } }; bt.append(cp);
-  } else if (IOS) { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), /CriOS|FxiOS|EdgiOS/.test(ua) ? '공유 버튼을 누르고 "홈 화면에 추가"를 누르세요. 안 보이면 사파리로 이 주소를 여세요.' + LOGIN1 : '사파리 아래 가운데 공유 버튼(네모에서 화살표가 올라가는 모양)을 누르고 "홈 화면에 추가"를 누르세요.' + LOGIN1);
-  } else { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), bip ? '아래 버튼을 누르면 홈 화면에 "새 매물판" 아이콘이 생깁니다.' : '브라우저 오른쪽 위(또는 아래) 점 세 개 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 누르세요.');
-    if (bip) { const b = E('button', 'btn', '홈 화면에 추가'); b.type = 'button'; b.onclick = async () => { const p = bip; if (!p) return; bip = null; try { p.prompt(); await p.userChoice; } catch {} inst(); }; bt.append(b); } }
-  bt.append(x); c.append(bt); instBox = c; (auth.currentUser ? $('instmain') : $('insthome')).append(c);
-}
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; inst(); });
-addEventListener('appinstalled', () => { bip = null; try { localStorage.setItem(HIDE, '1'); } catch {} inst(); toast('홈 화면에 추가했습니다'); });
-$('insthow').onclick = () => { inst(true); scrollTo(0, 0); };
+// 홈 화면에 추가 안내는 뺐다(2026-12-28 사장님 "이거 필요없는데 이제"). 크롬이 스스로 띄우는 설치 권유만 막는다
+addEventListener('beforeinstallprompt', e => e.preventDefault());
 
 // [아부지 앱 조각 자리: 글쓰기] build-maemul.mjs가 maemul/ 을 만들 때 여기에 당근 글쓰기 조각을 넣는다. 이 줄을 지우거나 옮기지 않는다
 
@@ -956,7 +936,7 @@ onAuthStateChanged(auth, user => {
   BF.clear(); bfTry = 0; D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; shutAll(); dvShut(); lpShut();
   // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님·문과장 화면은 맥 앱 모양(body.nu)이고 출처 칸을 머리띠 바로 아래로 옮긴다. 문과장(body.moon)만 아래에 글쓰기 막대가 있다(2026-12-26). 그 밖의 계정은 예전 모양이다
   const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon' && ROLE !== 'dad'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
-  $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
+  $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : '';
   if (user) pull();
 }, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });
 if (!DAD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // (아부지 매물앱 폴더에는 sw.js가 없다)
