@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-29"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-30"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -826,6 +826,7 @@ if (!HWPC) {
   const pkBtn = () => { const c = lpCur; clearTimeout(pkT); pkT = 0; if (!c || !c.pk) return; c.pk = false; c.gone = false; lpGoT = 0; $('lp').className = ''; lpNoTap = Date.now() + 300; lpPush(); try { $('lpc').focus({ preventScroll: true }); } catch {} };
   // 미리보기가 뜬 뒤 PK.pop 만큼 더 눌렀다: 커지며 열린다
   const pkPop = () => { pkT = 0; const g = lpG, c = lpCur; if (!g || !g.held || g.st !== 1 || g.dead || !c || c !== g.c || !c.pk) return; g.st = 2; pkBuzz(20); const x = c.x, id = g.a._dv ? dvKey(x) : '';
+    const fl = id && !dvCur ? dvFlea(x) : ''; if (fl) { g.fl = true; $('lp').classList.add('pop'); pkSay('글 여는 중', ''); setTimeout(() => { if (lpCur === c) lpHide(); }, 6000); location.href = dvSame(fl) || fl; return; } // 스크립트 켠 폰의 벼룩시장: 손을 떼기를 기다리지 않고 누르고 있는 동안 바로 꾸민 원문으로
     if (id && !dvCur) { lpCur = null; lpSeq++; clearTimeout(lpOT); const V = $('lp'); V.hidden = true; V.className = ''; $('lps').replaceChildren(); dvShow(id, x, c.a, 'pop'); g.dv = dvCur.seq; return; } // 네 곳 모두: 이 앱 안의 글 상세를 바로 보인다(미리보기는 조용히 치운다. 기록 칸은 손을 뗄 때)
     g.dull = true; $('lp').classList.add('pop'); pkSay(PKB, PKC); }; // 상세를 띄울 수 없는 드문 경우: 화면 가득 커지고, 손을 떼면 단추 달린 미리보기가 된다(아래 lpEnd)
   // 꾹 눌림으로 인정(전 방식은 0.45초, 살짝 보기는 PK.peek 이 됐거나, 안드로이드의 contextmenu 가 먼저 왔다). 누르고 있는 동안 카드의 링크를 걷어 둔다(아이폰 기본 미리보기가 뜰 거리를 없앤다)
@@ -855,10 +856,11 @@ if (!HWPC) {
       const late = dvLate; dvLate = false; lpHide(); lpDrop(); lpBack(); lpNoTap = 0;
       if (AND || g.a._dv) { if (e.cancelable) e.preventDefault(); g.a.click(); if (dvCur) dvCur.hold = true; if (late) { dvLate = true; lpLate(c); } } else if (late) { dvLate = true; setTimeout(() => lpLate(c), 600); } return; }
     lpDrop(); lpLater(); // 아래는 커진 뒤
+    if (g.fl) { kill(); return; } // 원문으로 넘어가는 중: 미리보기는 화면이 바뀔 때 닫힌다(아래 pagehide)
     if (g.dv) { kill(); const fl = dvCur && dvCur.seq === g.dv ? dvFlea(dvCur.x) : ''; if (fl) { dvHide(); location.href = dvSame(fl) || fl; return; } /* 스크립트 켠 폰의 벼룩시장: 꾹 눌러 열어도 짧게 누른 것과 같이 꾸민 원문으로 */ if (dvCur && dvCur.seq === g.dv) { dvCur.hold = true; dvMan(true); try { history.pushState({ dv: dvCur.id }, ''); } catch { dvMan(false); dvHide(); } } return; } // 글 상세가 떠 있다: 뒤로 가기로 닫히게 이제 기록 한 칸을 쌓는다(못 쌓으면 닫는다)
     kill(); if (lpCur === c) pkBtn(); }; // 상세를 띄우지 못한 드문 경우: 단추 달린 미리보기로 바꾼다
   addEventListener('touchend', lpEnd, { passive: false }); addEventListener('touchcancel', lpEnd, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { const g = lpG; if (g && !g.held) lpDrop(); else if (g && g.pk && !g.dead) { g.dead = true; pkQuit(g); } } else lpRet(); }); addEventListener('pageshow', lpRet); addEventListener('focus', lpRet);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { const g = lpG; if (g && !g.held) lpDrop(); else if (g && g.pk && !g.dead) { g.dead = true; pkQuit(g); } } else lpRet(); }); addEventListener('pageshow', lpRet); addEventListener('focus', lpRet); addEventListener('pagehide', () => { if (lpCur && lpCur.pk) lpHide(); });
   // 카드와 미리보기에서는 브라우저의 꾹 누름 메뉴를 막는다. 마우스 오른쪽 단추(태블릿에 마우스를 단 경우)로도 미리보기를 연다
   addEventListener('contextmenu', e => { const t = e.target, a = lpCard(t), held = !!(lpG && lpG.held); if (!a && !held && !(t && t.closest && t.closest('#lp'))) return; e.preventDefault(); if (!a) return;
     if (lpG) { if (lpG.a === a && !lpG.held) lpFire(); } else if (e.button === 2 && !lpCur && LP.ok()) { lpOpen(a._lp, a); lpPush(); } }, true);
