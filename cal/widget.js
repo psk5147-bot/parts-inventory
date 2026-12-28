@@ -880,15 +880,15 @@ async function safe(fam, param, action) {
 async function show() {
   const big = FAMS[3], ios = parseInt(Device.systemVersion(), 10) || 0;
   if (ios >= 27) {
-    const w = await safe(big[0], '', null);
+    const w = await safe(big[0], CALMODE, null);
     if (typeof w[big[2]] === 'function') return w[big[2]]();
   }
-  return (await safe('large', '', null)).presentLarge();
+  return (await safe('large', CALMODE, null)).presentLarge();
 }
 if (config.runsInWidget) {
   const a = args.widgetAction, t0 = Date.now(), n = a ? '누름 ' + String(a.id).split('|').slice(0, 2).join('|') : '그리기';
   log(n + ' 시작 ' + config.widgetFamily);
-  const w = await safe(config.widgetFamily, args.widgetParameter, a);
+  const w = await safe(config.widgetFamily, args.widgetParameter || CALMODE, a);
   Script.setWidget(w);
   log(n + ' 끝 ' + (Date.now() - t0) + 'ms 고른날=' + (st.day || '-') + ' 달=' + (MO || '-'));
 } else await show();
