@@ -151,7 +151,7 @@ function form(e,day){fm=true;$('ae').textContent='';$('s').className='show';$('h
   var bad=function(x){y.disabled=false;y.textContent='저장';er.textContent='저장되지 않았습니다. '+(x&&x.message||'')};
   if(e)run('edit',[e.a,e.c,e.id,e.at,ti.value,me&&me.value!==e.m?me.value:null,da.value],da.value==e.a?null:da.value,bad);else run('add',[c,da.value,ti.value,me.value],da.value,bad)};
  a.appendChild(n);a.appendChild(y);f.appendChild(a);f.appendChild(er);l.appendChild(f);if(!e)ti.focus()}
-var ALL=[['문형록','#ffcf8a'],['문상록','#d3bdf7'],['문재영','#9fe0b4'],['개인','#d5dccf']];
+var ALL=[['문형록','#ffcf8a'],['문상록','#d3bdf7'],['문재영','#9fe0b4'],['개인','#a9def0']];
 var W=[];try{W=JSON.parse(localStorage.getItem(PX+'W'))||[]}catch(e){}
 function mine(){return W[0]}
 function cals(){return ALL.map(function(x,i){return{c:i,who:x[0],color:x[1]}}).filter(function(q){return W.indexOf(q.c)>=0})}
