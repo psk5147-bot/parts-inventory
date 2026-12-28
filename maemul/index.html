@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="매물앱">
-<meta name="hw-ver" content="20261228-26"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
+<meta name="hw-ver" content="20261228-27"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시. 아래 "새 판 확인") -->
 <title>매물앱</title><style>
 /* 매물앱(아버지용). 2026-12-26 고침: 당근 글쓰기 3단계(적기, 확인, 올리기), 컴퓨터 넓은 화면, 글씨 20px 이상. 같은 날 밤: 돌아오는 법 안내(#bk, 휴대폰만). 설명: 사장님 맥 integrations/deal-board/README.md */
 /* 글씨는 G마켓 산스 Bold 하나다. 굵기 400·700 어느 쪽으로 불러도 같은 파일을 써서 덧굵게 그리지 않게 한다. 크기는 rem이라 브라우저 글자 크기·확대를 따라간다(1rem=16px 기준). */
@@ -245,7 +245,9 @@ a.r.fx{position:relative;padding-right:3.5rem}
 @media (prefers-color-scheme:dark){.fc.dad{background:#f8fafc;color:#111827}}
 .ff,#dvfc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.ff{grid-column:1/-1;margin:.6rem -2.75rem 0 0}
 .ff .fc,#dvfc .fc{text-align:center;border-radius:.6rem;padding:.5rem .2rem .3rem;font-size:1.125rem;overflow:hidden;text-overflow:clip}
-.ff .g{grid-column:1/-1;font-size:1.125rem;line-height:1.35;color:var(--amber-ink)}
+.fq{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .5rem}
+.fs{font-style:normal;border-radius:.5rem;padding:.2rem .6rem .05rem;font-size:1.05rem;line-height:1.4;white-space:nowrap;border:1.5px solid transparent}.fs.on{color:var(--ok-ink);border-color:currentColor}.fs.resv{background:#fde68a;color:#111827}.fs.sold{background:#b91c1c;color:#fff}.fs.gone{background:#4b5563;color:#fff}.fs.unk{color:var(--hint);border:1.5px dashed var(--hint)}
+.fsn{font-size:1.05rem;color:var(--ink2);white-space:nowrap}a.r .p .fo{font-size:1.05rem;font-weight:400;color:var(--ink2);margin-left:.5em;white-space:nowrap}
 .fm{display:flex;gap:.5rem;margin:.25rem 0 .5rem}.fm button{flex:1 1 0;min-width:0;min-height:3rem;border:0;border-radius:.8rem;font:inherit;font-size:1.25rem;line-height:1.2;padding:.45rem .4rem .25rem;background:var(--card);color:var(--ink2);box-shadow:var(--card-ring);cursor:pointer}.fm button.on{background:var(--yellow);color:var(--on-yellow);box-shadow:none}
 #dvfv{flex:none;display:flex;align-items:center;justify-content:center;gap:.35rem;min-width:6.5rem;min-height:4.5rem;border:0;border-radius:1rem;font:inherit;font-size:1.5rem;line-height:1.2;padding:.5rem .7rem .3rem;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--hint);cursor:pointer;white-space:nowrap}#dvfv[hidden]{display:none}#dvfv.on{background:var(--yellow);color:var(--on-yellow);box-shadow:none}
 body.fv #dvf{display:flex;gap:.5rem}body.fv #dvgo{flex:1 1 auto;min-width:0}
@@ -613,7 +615,7 @@ const fvOpen = async t => { const b = Uint8Array.from(atob(t), c => c.charCodeAt
 async function fvKey(raw) { const g = ++FV.gen; try { const pre = fvTE.encode('hwacheon-fav-v1:'), b = new Uint8Array(pre.length + raw.length); b.set(pre); b.set(raw, pre.length);
     const T = fvHex(await crypto.subtle.digest('SHA-256', b)); if (g !== FV.gen) return; if (T === FV.T && FV.K) return; const K = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); if (g !== FV.gen) return; FV.T = T; FV.K = K; fvPull(); } catch {} }
 function fvHide() { const was = FV.on; FV.on = false; FV.view = 'all'; FV.mine = false; FV.keep.clear(); FV.pend.clear(); document.body.classList.remove('fv'); $('fvt').hidden = true; $('fva').className = 'on'; $('fvf').className = ''; $('dvfv').hidden = true; $('dvfc').hidden = true; return was; }
-function fvReset() { FV.gen++; FV.T = ''; FV.K = null; FV.who = { own: [], moon: [], dad: [] }; FV.map = new Map(); FV.dec = new Map(); FV.sig = ''; FV.bad = false; fvHide(); } // 로그아웃·계정 바뀜: 받은 별표와 열쇠를 메모리에서 지운다
+function fvReset() { FV.gen++; FV.T = ''; FV.K = null; FV.who = { own: [], moon: [], dad: [] }; FV.map = new Map(); FV.dec = new Map(); FV.sig = ''; FV.bad = false; FVS.m = null; FVS.t = 0; FVS.ok = 0; FVS.sig = ''; fvHide(); } // 로그아웃·계정 바뀜: 받은 별표와 열쇠를 메모리에서 지운다
 function fvIndex() { const m = new Map(); for (const w of FO) for (const e of FV.who[w] || []) { if (!e || typeof e.id !== 'string') continue; let o = m.get(e.id); if (!o) m.set(e.id, o = { id: e.id, by: {}, at: 0 }); o.by[w] = e; if (e.at > o.at) o.at = e.at; } FV.map = m; $('fvf').textContent = '관심매물 ' + m.size; }
 const fvStr = (v, k) => typeof v === 'string' ? v.slice(0, k) : '', fvNum = v => typeof v === 'number' && isFinite(v) ? v : null;
 const fvEnt = x => { const u = fvStr(x.url, 500), i = fvStr(x.img, 700); return { v: 1, id: fvStr(String(x.id || ''), 80), s: fvStr(x.src, 12), t: fvStr(String(x.title || ''), 140), p: fvStr(String(x.price || ''), 40), n: fvNum(x.man), u: web(u), i: web(i), r: fvStr(x.region, 60), y: fvNum(x.year), d: fvNum(T1(x)), d0: fvNum(T0(x)), o: x.dateOnly ? 1 : 0, at: Date.now() }; };
@@ -623,21 +625,41 @@ function fvSlots(o, box) { for (const w of FO) { const on = !!(o && o.by[w]), c 
 function fvMark(a) { const x = a._fx; if (!x) return; const id = String(x.id), o = FV.map.get(id), on = !!(o && o.by[fvRole()]), b = a.querySelector('.fvb'), ws = o ? FO.filter(w => o.by[w]) : [];
   if (b) { b.className = 'fvb' + (on ? ' on' : '') + (FV.pend.has(id) ? ' wait' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? '관심매물에서 내 별표 빼기' : '관심매물에 넣기'); }
   a.querySelectorAll('.fc,.ff').forEach(c => c.remove());
-  if (FV.view === 'fav') { const f = E('div', 'ff'); fvSlots(o, f); if (a._ft) f.append(E('span', 'g', a._ft)); a.append(f); } // 관심매물: 카드 아래 세 칸
+  if (FV.view === 'fav') { const f = E('div', 'ff'), k = fvTag(a, id); if (k.length) { const q = E('div', 'fq'); q.append(...k); f.append(q); } fvSlots(o, f); a.append(f); } // 관심매물: 카드 아래에 원글 상태 한 줄과 세 칸
   else { let at = a.querySelector('.m .k'); if (at) for (const w of ws) { const c = E('em', 'fc ' + w, FN[w]); c.setAttribute('aria-label', FN[w] + ' 관심'); at.after(c); at = c; } } } // 전체 목록에서는 누른 사람만 출처 옆에
 function fvDeco(a, x) { if (!FV.on || !x || !x.id) return; a._fx = x; a.classList.add('fx'); const b = E('button', 'fvb'); b.type = 'button'; b.innerHTML = FSV; a.append(b); fvMark(a); }
 function fvDv(x) { const b = $('dvfv'), c = $('dvfc'), id = x && x.id ? String(x.id) : ''; if (!FV.on || !id) { b.hidden = true; c.hidden = true; return; }
   const o = FV.map.get(id), on = !!(o && o.by[fvRole()]), ws = o ? FO.filter(w => o.by[w]) : []; b.hidden = false; b.className = (on ? 'on' : '') + (FV.pend.has(id) ? ' wait' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? '관심매물에서 내 별표 빼기' : '관심매물에 넣기');
   c.replaceChildren(); c.hidden = !ws.length; if (ws.length) fvSlots(o, c); }
-function fvList(n, ts) { const me = fvRole(), live = new Map((Array.isArray(D.items) ? D.items : []).map(x => [String(x.id), x])), hid = new Map((Array.isArray(D.hiddenList) ? D.hiddenList : []).filter(x => x && x.url).map(x => [x.url, x])), all = new Map(FV.keep); for (const [k, o] of FV.map) all.set(k, o);
-  let L2 = [...all.values()].filter(o => !FV.mine || o.by[me] || FV.keep.has(o.id)).sort((a, b) => b.at - a.at).map(o => { const e = FO.map(w => o.by[w]).filter(Boolean).sort((a, b) => b.at - a.at)[0] || o.e; let x = live.get(o.id), tag = '';
-    if (!x && e) { x = fvItem(e); const h = hid.get(x.url); tag = h ? (h.why === '판매완료' ? '판매완료' : '숨긴 글 · ' + String(h.why || '')) : '지금 목록에 없는 글'; } return x ? { x, tag } : null; }).filter(Boolean); // 판매완료는 자료에 그렇게 적혀 있을 때만 쓴다. 그 밖에는 목록에 없다는 사실만 적는다
+// ---- 관심매물 원글 확인 결과(2026-12-28 사장님 "3명이 다 동일해야 돼") ----
+// 사장님 맥 수집기(fav-check.mjs)가 별표한 글의 원글을 하루 서너 번 열어 본 결과를 한 파일(deals-owner 의 fs.bin)로 올리고, 세 사람의 폰·컴퓨터가 모두 그 파일만 읽는다(기기마다 따로 확인하지 않는다).
+// 관심매물 카드는 각자의 목록이 아니라 처음 별표할 때 저장한 내용 + 이 결과로만 그린다. 그래서 세 사람 화면의 글·상태·확인한 때가 같다. 팔리거나 지워져도 카드는 남는다(별을 다시 눌러야 빠진다).
+// 상태 글자: 판매중, 예약중, 판매완료, 원글 삭제됨, 확인 안 됨. 확인한 때는 늘 한국 시각 '월/일 시:분'. 마지막 확인이 26시간을 넘으면 확인 안 됨으로 본다. 가격이 별표 때와 다르면 지금 가격을 보이고 옆에 '별표 때 …'를 작게 남긴다.
+const FVS = { m: null, t: 0, ok: 0, busy: false, sig: '' }, FSN = { on: '판매중', resv: '예약중', sold: '판매완료', gone: '원글 삭제됨', unk: '확인 안 됨' };
+const fvTm = t => { const d = new Date(t + 9 * 36e5), z = v => String(v).padStart(2, '0'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };
+function fvSt(id) { const m = FVS.m; if (!m) return FVS.ok < 0 ? { s: 'unk', note: '확인 결과를 읽지 못했습니다', r: null } : null; // 아직 받기 전이거나 확인 기능이 꺼져 있으면 아무것도 안 보인다
+  const r = Object.prototype.hasOwnProperty.call(m, id) && m[id] && typeof m[id] === 'object' ? m[id] : null; if (!r) return { s: 'unk', note: '아직 확인 전입니다', r: null };
+  const at = typeof r.at === 'number' && r.at > 0 ? r.at : 0, s = typeof r.s === 'string' && FSN[r.s] && r.s !== 'unk' && at && Date.now() - at < 26 * 36e5 ? r.s : 'unk';
+  return { s, note: at ? (s === 'unk' ? '마지막 확인 ' + fvTm(at) : fvTm(at) + ' 확인') : '아직 원글을 확인하지 못했습니다', r: s === 'unk' || s === 'gone' ? null : r }; }
+function fvCard(e) { const x = fvItem(e), st = fvSt(e.id), r = st && st.r; if (r) { const n1 = typeof r.n === 'number' && isFinite(r.n) ? r.n : null, n0 = typeof e.n === 'number' && isFinite(e.n) ? e.n : null;
+    if (n1 !== n0) { x.fvP0 = e.p || '가격 없음'; x.price = (typeof r.p === 'string' && r.p ? r.p.slice(0, 40) : '') || '가격 문의'; x.man = n1; } } return x; } // 숫자 가격이 달라졌을 때만 바뀐 것으로 본다
+function fvTag(a, id) { const st = fvSt(id), k = []; if (st) k.push(E('em', 'fs ' + st.s, FSN[st.s]), E('span', 'fsn', st.note)); a.classList.toggle('gone', !!st && (st.s === 'sold' || st.s === 'gone')); return k; }
+function fvOld(a, x) { if (x && x.fvP0) { const p = a.querySelector('.p'); if (p) { const f = E('span', 'fo', '별표 때 ' + x.fvP0), sg = p.querySelector('strong'), c = p.firstChild; if (sg) sg.after(f); else if (c && c.nodeType === 3) c.after(f); else p.append(f); } } return a; } // 지금 가격 바로 뒤에 붙인다
+// 원글 확인 결과 받기: 매물 상세 조각과 같은 자리(deals-owner)의 fs.bin 을 같은 열쇠로 푼다. 앱을 열 때와 보는 동안 9분마다(관심매물을 보고 있으면 3분마다). 못 받으면 전에 받은 것을 그대로 둔다. 파일이 없으면(404, 확인 기능 꺼짐) 상태 줄을 숨긴다
+async function fvsPull(gap) { if (!FV.K || FVS.busy || document.hidden || Date.now() - FVS.t < gap) return; FVS.busy = true; FVS.t = Date.now(); const g = FV.gen, K = FV.K; let j = null, miss = false;
+  for (const u of ['https://raw.githubusercontent.com/psk5147-bot/hwacheon-deals/deals-owner/fs.bin', 'https://api.github.com/repos/psk5147-bot/hwacheon-deals/contents/fs.bin?ref=deals-owner']) { try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('//api.') ? { accept: 'application/vnd.github.raw' } : {}, signal: fvSig(15000) });
+      if (r.status === 404) { miss = true; break; } if (!r.ok) continue; const b = new Uint8Array(await r.arrayBuffer()); if (b.length < 32 || b.length > 3e5 || b[0] !== 72 || b[1] !== 70 || b[2] !== 49) continue;
+      const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(3, 15), additionalData: b.subarray(0, 3) }, K, b.subarray(15)))); if (o && o.v === 1 && o.items && typeof o.items === 'object') { j = o; break; } } catch {} }
+  FVS.busy = false; if (g !== FV.gen) return; if (j) { FVS.m = j.items; FVS.ok = 1; } else if (miss) { FVS.m = null; FVS.ok = 0; } else { if (!FVS.m) FVS.ok = -1; FVS.t = Date.now() - gap + 6e4; } // 못 받았으면 1분 뒤 다시
+  const sig = JSON.stringify([FVS.m, FVS.ok]); if (sig !== FVS.sig) { FVS.sig = sig; if (FV.on && FV.view === 'fav') fvPaint(); } }
+function fvList(n, ts) { const me = fvRole(), all = new Map(FV.keep); for (const [k, o] of FV.map) all.set(k, o);
+  let L2 = [...all.values()].filter(o => !FV.mine || o.by[me] || FV.keep.has(o.id)).sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1)).map(o => { const e = FO.map(w => o.by[w]).filter(Boolean).sort((a, b) => a.at - b.at)[0] || o.e; return e ? { x: fvCard(e) } : null; }).filter(Boolean); // 카드는 처음 별표한 사람이 저장한 내용으로 만든다(내 목록에 그 글이 있든 없든 세 사람이 같은 카드를 본다)
   if (ts.length) L2 = L2.filter(v => hit(v.x, ts));
   const fm = E('div', 'fm'), b1 = E('button', FV.mine ? '' : 'on', '모두'), b2 = E('button', FV.mine ? 'on' : '', '내 것만'); b1.type = b2.type = 'button'; b1.setAttribute('aria-pressed', FV.mine ? 'false' : 'true'); b2.setAttribute('aria-pressed', FV.mine ? 'true' : 'false');
   b1.onclick = () => { if (!FV.mine) return; FV.mine = false; draw(true); }; b2.onclick = () => { if (FV.mine) return; FV.mine = true; draw(true); }; fm.append(b1, b2);
-  const h = E('h2', '', (ts.length ? "'" + Q.trim() + "' " : '') + '관심매물 ' + L2.length + '건'); h.append(E('small', '', '대표·문과장·아부지가 같이 보는 목록입니다. 별을 다시 누르면 내 별표만 빠집니다.'));
+  const h = E('h2', '', (ts.length ? "'" + Q.trim() + "' " : '') + '관심매물 ' + L2.length + '건'); h.append(E('small', '', '대표·문과장·아부지가 같이 보는 목록입니다. 별을 다시 누르면 내 별표만 빠집니다. 팔리거나 지워진 글도 별을 뺄 때까지 남고, 원글 상태는 하루 서너 번 확인해 적습니다.'));
   const kids = [fm, h]; if (FV.bad) kids.push(E('div', 'card', '지금 관심매물을 새로 읽지 못하고 있습니다. 인터넷을 확인해 주세요. 아래는 마지막으로 읽은 것입니다.'));
-  for (const v of L2) { const a = row(v.x, n); a._ft = v.tag; if (v.tag) a.classList.add('gone'); fvMark(a); kids.push(a); }
+  for (const v of L2) kids.push(fvOld(row(v.x, n), v.x));
   if (!L2.length) kids.push(E('div', 'card', ts.length ? '관심매물 가운데에는 없습니다.' : FV.mine ? '내가 별표한 매물이 없습니다. 전체 매물에서 카드 오른쪽 별을 누르면 여기에 모입니다.' : '아직 관심매물이 없습니다. 전체 매물에서 카드 오른쪽 별을 누르면 여기에 모입니다.')); return kids; }
 function fvPaint() { if (dvCur) fvDv(dvCur.x); if (FV.view === 'fav') { draw(true); return; } document.querySelectorAll('#list a.fx').forEach(fvMark); }
 function fvView(v) { if (!FV.on || FV.view === v) return; FV.view = v; FV.keep.clear(); $('fva').className = v === 'all' ? 'on' : ''; $('fvf').className = v === 'fav' ? 'on' : ''; $('fva').setAttribute('aria-pressed', v === 'all' ? 'true' : 'false'); $('fvf').setAttribute('aria-pressed', v === 'fav' ? 'true' : 'false'); draw(true); toTop(); if (v === 'fav') fvPull(); }
@@ -657,7 +679,7 @@ async function fvToggle(x) { const me = fvRole(), id = String(x && x.id || ''); 
 addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('.fvb') : null; if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.button || Date.now() < lpNoTap) return; const a = b.closest('a'); if (a && a._fx) fvToggle(a._fx); }, true);
 for (const t of ['auxclick', 'contextmenu']) addEventListener(t, e => { if (e.target && e.target.closest && e.target.closest('.fvb')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 $('dvfv').onclick = () => { if (dvCur && dvCur.x) fvToggle(dvCur.x); };
-async function fvPull() { const me = fvRole(); if (!FV.K || !me || FV.busy || document.hidden) return; FV.busy = true; const g = FV.gen; let who = null, st = 0;
+async function fvPull() { fvsPull(FV.view === 'fav' ? 3 * 6e4 : 9 * 6e4); const me = fvRole(); if (!FV.K || !me || FV.busy || document.hidden) return; FV.busy = true; const g = FV.gen; let who = null, st = 0;
   try { const r = await fetch(FBASE + FV.T + '/who?pageSize=10', { cache: 'no-store', signal: fvSig(15000) }); st = r.status;
     if (r.ok) { const j = await r.json(), w2 = { own: [], moon: [], dad: [] }, seen = new Map();
       for (const d of j.documents || []) { const w = String(d.name || '').split('/').pop(); if (!w2[w]) continue; const m = (((d.fields || {}).m || {}).mapValue || {}).fields || {};
