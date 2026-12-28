@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-30"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261228-31"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -93,7 +93,7 @@ body.nu #src{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
 body.nu .s{grid-column:span 2}body.nu .s.man{grid-column:span 3}
 body.nu h2.i small{display:inline;margin:0 0 0 8px}body.nu #toast{bottom:calc(30px + env(safe-area-inset-bottom))}
 /* 문과장: 글쓰기 막대(70px + 아이폰 아래 안전 영역)가 맨 아래 글·로그아웃을 가리지 않게 아래 여백을 막대보다 크게 두고, 알림도 막대 위에 띄운다 */
-body.moon{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.moon #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+body.moon,body.dad{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.moon #toast,body.dad #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
 /* 검색 화면(2026-12-26 밤 늦게, 사장님이 고른 시안 1 + 4. 설명: 사장님 맥 integrations/deal-board/README.md 맨 아래 절).
    첫 줄(h2.f)은 왼쪽 검색어·건수(.fq, 검색어 .fw 는 길면 말줄임). 찾은 글이 4건 이상일 때만 오른쪽에 테두리만 있는 작은 칸(a.fl, 보이는 칸 32px·누르는 자리 44px)이 있고 누르면 맨 아래 단추 줄로 내려간다(바깥 화면을 여는 단추가 아니다).
    그 아래 찾은 글 카드(a.r). 평소 목록에서 숨기는 글은 같은 카드에 까닭 딱지(.m .y)를 달아 이어서 보인다. 숨긴 글 자료에 사진이 없으면 사진 칸 없는 카드(a.r.np)다.
@@ -241,12 +241,17 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 // 재고 앱과 같은 Firebase(같은 주소라 같은 브라우저면 로그인이 이어진다)
 const auth = getAuth(initializeApp({ apiKey: "AIzaSyB-wYELUMAs85APk_P4wRIpX216Tw50-2U", authDomain: "parts-inventory-71606.firebaseapp.com", projectId: "parts-inventory-71606", storageBucket: "parts-inventory-71606.firebasestorage.app", messagingSenderId: "216547721139", appId: "1:216547721139:web:c99ed4ea1c66be198515c6" }));
+// 아부지 매물앱(maemul/index.html)은 이 파일에서 만들어 낸다(2026-12-28 사장님 "내 앱이랑 똑같이, 글쓰기만 빼고". 사장님 맥 integrations/deal-board-app/build-maemul.mjs). 그렇게 만든 파일에서만 DAD가 true다:
+// 로그인 대신 열쇠 주소로 열고(위 Firebase 로그인 자리가 열쇠 조각으로 바뀐다), 화면·자료·기능은 사장님과 같고, 아래 막대에 "일반당근에 글쓰기" 하나가 있다(역할 dad, 화면 표시 body.nu + body.dad).
+// 이 파일(deals/)에서는 늘 false라 아래 DAD 갈래는 돌지 않는다. 이 파일을 고쳐 올릴 때는 그 스크립트를 돌려 maemul/ 도 같이 올린다(안 돌리면 아부지 앱만 옛 화면으로 남는다).
+const DAD = false;
 const ALLOWED = ['mohoro@naver.com', 'mixfactorydj@gmail.com'];
 // 계정 구분(2026-12-26). 재고 앱 Firestore 규칙에 적힌 두 계정의 고유번호가 기준이고, 못 알아보면 이메일로 본다. 화면과 받는 자료를 나누는 데만 쓴다(권한은 예전처럼 열쇠 문서 규칙이 지킨다).
 // own 사장님: 보기 전용, 맥 앱 모양. moon 문과장: 사장님과 같은 모양에 글쓰기 막대가 더 있다(자료는 사무실 컴 것만 받는다). 그 밖의 계정(etc)은 문과장 쪽 자료를 받는 예전 모양·동작 그대로다.
 const UIDS = new Map([['j9OwgWw3NTefukVDDhDdswqrYkG2', 'own'], ['ne6NYViabuUejkhWCkmiUEnaNEy2', 'moon']]), MAILS = new Map([['mohoro@naver.com', 'own'], ['mixfactorydj@gmail.com', 'moon']]);
-const roleOf = u => !u ? '' : UIDS.get(u.uid) || MAILS.get(String(u.email || '').toLowerCase()) || 'etc';
-const isNu = r => r === 'own' || r === 'moon'; // 새 모양(맥 앱 모양)을 쓰는 계정
+const roleOf = u => !u ? '' : DAD ? 'dad' : UIDS.get(u.uid) || MAILS.get(String(u.email || '').toLowerCase()) || 'etc';
+const isNu = r => r === 'own' || r === 'moon' || r === 'dad'; // 새 모양(맥 앱 모양)을 쓰는 계정
+const ownSide = () => ROLE === 'own' || ROLE === 'dad'; // 사장님 맥 자료를 먼저 받는 쪽(사장님, 아부지 매물앱)
 // 암호화된 자료는 두 벌이다(같은 형식·같은 열쇠, 로그인한 두 계정만 읽을 수 있는 열쇠 문서로 푼다).
 //  moon: 문과장 사무실 컴이 15분마다 올림(deals-data). 문과장 화면은 이것만 받는다(사장님 맥이 꺼져 있어도 상관없다).
 //  own: 사장님 맥이 올림(deals-owner). 사장님 화면은 이것을 먼저 받고, 없거나 35분 넘게 오래됐으면 moon도 받아 더 새것을 보인다.
@@ -309,7 +314,7 @@ const toast = m => { clearTimeout(tT); $('toast').textContent = m; $('toast').hi
 // 읽기: 앱을 열 때, 화면으로 돌아올 때, 보는 동안 1분마다(한 번에 문서 3개). 저장이 안 되면 별을 켜지 않고 안내한다. 저장 자리를 닫으면(규칙에서 dealfav 줄을 빼면 403) 별표와 전환 단추가 사라지고 전과 같은 화면이 된다.
 const FV = { on: false, T: '', K: null, gen: 0, view: 'all', mine: false, who: { own: [], moon: [], dad: [] }, map: new Map(), pend: new Set(), keep: new Map(), dec: new Map(), bad: false, sig: '', at: 0, busy: false };
 const FN = { own: '대표', moon: '문과장', dad: '아부지' }, FO = ['own', 'moon', 'dad'], FMAX = 300, FBASE = 'https://firestore.googleapis.com/v1/projects/parts-inventory-71606/databases/(default)/documents/dealfav/', FSV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>';
-const fvRole = () => ROLE === 'own' || ROLE === 'moon' ? ROLE : ''; // 이 화면에서 별표를 누르는 사람
+const fvRole = () => ROLE === 'own' || ROLE === 'moon' || ROLE === 'dad' ? ROLE : ''; // 이 화면에서 별표를 누르는 사람
 const fvTE = new TextEncoder(), fvAAD = fvTE.encode('HF1'), fvHex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join(''), fvSig = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 const fvId = async id => 'k' + fvHex(await crypto.subtle.digest('SHA-256', fvTE.encode('hwacheon-fav-id:' + FV.T + ':' + id))).slice(0, 24);
 const fvSeal = async o => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: fvAAD }, FV.K, fvTE.encode(JSON.stringify(o)))), b = new Uint8Array(12 + c.length); b.set(iv); b.set(c, 12); let t = ''; for (const v of b) t += String.fromCharCode(v); return btoa(t); };
@@ -423,7 +428,7 @@ const terms = () => Q.normalize('NFC').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\
 const hit = (x, ts) => { const f = [x.title, x.region, N[x.src] || x.src, x.year ? x.year + '년식' : '', x.ours, x.why, ...(isFlea(x) ? ['벼룩시장 네이버 카페'] : [])].map(nz).join('|'), d = comp ? f.normalize('NFD') : f; return ts.every(t => d.includes(comp ? t.normalize('NFD') : t)); };
 
 function draw(forceList) {
-  const n = Date.now(), W = [], own = ROLE === 'own', nu = isNu(ROLE), warn = (t, soft) => { $('warn').hidden = !t; $('warn').textContent = t; $('warn').className = t && soft ? 'soft' : ''; };
+  const n = Date.now(), W = [], own = ownSide(), nu = isNu(ROLE), warn = (t, soft) => { $('warn').hidden = !t; $('warn').textContent = t; $('warn').className = t && soft ? 'soft' : ''; };
   if (!auth.currentUser) return;
   if (denied) { $('upd').textContent = '권한 없음'; $('upd').className = 'bad'; $('sum').textContent = ''; $('src').replaceChildren();
     const c = E('div', 'card', '이 계정(' + (auth.currentUser.email || '') + ')은 매물판을 볼 권한이 없습니다. 대표 또는 문과장 계정으로 다시 로그인해 주세요.'); $('list').replaceChildren(c); warn(''); return; }
@@ -478,11 +483,15 @@ function getKey(fresh) {
   if (KEY && !fresh) return Promise.resolve(KEY);
   if (KP) return KP; // 두 자료를 함께 받을 때도 열쇠는 한 번만 읽는다
   const g = gen, p = (async () => {
-    const r = await fetch(KEYDOC, { headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, cache: 'no-store' });
-    if (r.status === 401 || r.status === 403) throw Object.assign(Error('denied'), { denied: true });
-    if (!r.ok) throw Error('열쇠 ' + r.status);
-    const k = ((((await r.json()).fields || {}).k || {}).stringValue) || '';
-    const raw = Uint8Array.from(atob(k), c => c.charCodeAt(0)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); if (g === gen) { KEY = key; fvKey(raw); } return key; })(); // 읽는 사이 로그인이 바뀌었으면 남기지 않는다
+    let raw;
+    if (DAD) raw = auth.raw(); // 아부지 매물앱: 주소에 든 열쇠(어디서도 받아 오지 않는다)
+    else {
+      const r = await fetch(KEYDOC, { headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, cache: 'no-store' });
+      if (r.status === 401 || r.status === 403) throw Object.assign(Error('denied'), { denied: true });
+      if (!r.ok) throw Error('열쇠 ' + r.status);
+      const k = ((((await r.json()).fields || {}).k || {}).stringValue) || '';
+      raw = Uint8Array.from(atob(k), c => c.charCodeAt(0)); }
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); if (g === gen) { KEY = key; fvKey(raw); } return key; })(); // 읽는 사이 로그인이 바뀌었으면 남기지 않는다
   KP = p; const end = () => { if (KP === p) KP = null; }; p.then(end, end); return p;
 }
 const open1 = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(3, 15), additionalData: b.subarray(0, 3) }, key, b.subarray(15));
@@ -527,7 +536,7 @@ async function load(s, manual) {
   return { x, fresh, err };
 }
 async function pull1(manual) {
-  if (!auth.currentUser || busy) return 'busy'; busy = true; lastPull = Date.now(); const uid = auth.currentUser.uid, g = gen, own = ROLE === 'own'; if (manual || !D) draw(); let res = 'fail';
+  if (!auth.currentUser || busy) return 'busy'; busy = true; lastPull = Date.now(); const uid = auth.currentUser.uid, g = gen, own = ownSide(); if (manual || !D) draw(); let res = 'fail';
   try {
     // old: 없거나 35분 넘게 오래됨. pick: 전에 본 것과 이번에 받은 것 중 새것(깃허브 캐시가 더 옛 자료를 주면 버린다, 뒤로 가지 않게)
     const R = {}, old = x => !x || Date.now() - x.at > STALE, pick = s => { const a = BEST[s], b = R[s] && R[s].x; return b && (!a || b.at >= a.at) ? b : a; };
@@ -536,16 +545,16 @@ async function pull1(manual) {
     else { R.own = await load('own', manual); if (old(pick('own'))) R.moon = await load('moon', manual); } // 평소에는 사장님 맥 자료만 받고, 받아 보니 없거나 오래됐을 때만 사무실 컴 자료도 받는다
     if (g !== gen || !auth.currentUser || auth.currentUser.uid !== uid) return res; // 그 사이 로그아웃했으면 버린다
     if (R.own) ownMiss = !R.own.x;
-    const rs = Object.values(R); if (!rs.some(r => r.x)) throw rs.map(r => r.err).find(Boolean) || Error('자료 내용이 다름');
+    const rs = Object.values(R); if (!rs.some(r => r.x)) throw Object.assign(rs.map(r => r.err).find(Boolean) || Error('자료 내용이 다름'), { wrong: DAD && rs.every(r => r.err && r.err.name === 'OperationError') }); // wrong: 받아 본 쪽이 모두 열쇠로 안 풀림(아부지 매물앱의 주소 열쇠가 틀렸을 때만 본다)
     for (const s of ['own', 'moon']) if (!R[s]) { try { const r = await load(s, false); if (r && r.x) R[s] = r; } catch {} } // 당근 합치기용: 이번에 안 받은 쪽도 받아 둔다(못 받아도 그만이다)
     if (g !== gen || !auth.currentUser || auth.currentUser.uid !== uid) return res;
     for (const s in R) BEST[s] = pick(s);
     // 사장님: 맥 자료가 35분 안이면 그것, 아니면 둘 중 더 새것. 그 밖의 계정: 사무실 컴 자료
     const o = own ? BEST.own : null, m = BEST.moon, w = !own || !o ? 'moon' : !old(o) || !m || m.at <= o.at ? 'own' : 'moon', d = w === 'own' ? o : m;
     const dj = dgJoin(d, w === 'own' ? m : BEST.own, Date.now()), changed = !D || DS + D.at + (D.dj || '') !== w + dj.at + (dj.dj || ''), fresh = !!(R[w] && R[w].fresh); D = dj; DS = w;
-    netFail = 0; denied = false; res = changed ? 'new' : 'same';
+    netFail = 0; denied = false; res = changed ? 'new' : 'same'; if (DAD) auth.keep(); // 아부지 매물앱: 열쇠가 맞았으니 주소와 기기에 남겨 둔다
     if (manual) toast(hk(D.at) + (changed ? ' 매물로 바뀌었습니다' : fresh ? ' 매물이 가장 새것입니다' : ' 매물 그대로입니다. 새 매물은 5분쯤 늦게 올 수 있습니다'));
-  } catch (e) { if (g !== gen) { /* 로그인이 바뀐 뒤 끝난 일은 지금 화면에 반영하지 않는다 */ } else if (e.denied) denied = true; else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
+  } catch (e) { if (g !== gen) { /* 로그인이 바뀐 뒤 끝난 일은 지금 화면에 반영하지 않는다 */ } else if (e.denied) denied = true; else if (DAD && e.wrong && !D) auth.wrong(); else { netFail++; if (manual) toast('받지 못했습니다. 인터넷 연결을 확인해 주세요.'); } }
   finally { busy = false; draw(); }
   return res;
 }
@@ -558,7 +567,7 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposin
 $('qx').onclick = () => { $('q').value = ''; comp = false; find(); };
 $('upd').onclick = () => pull(true);
 // 사장님 화면: 맥 자료가 35분을 막 넘겼으면 5분을 채우지 않고 바로 한 번 다시 받는다(사무실 컴 자료와 견주게). 넘긴 뒤에는 평소대로 5분마다다.
-setInterval(() => { if (document.hidden || !auth.currentUser) return; const n = Date.now(), o = BEST.own; if (n - lastPull > 5 * 6e4 - 5000 || (ROLE === 'own' && o && n - o.at > STALE && lastPull < o.at + STALE)) pull(); else draw(); }, 60000);
+setInterval(() => { if (document.hidden || !auth.currentUser) return; const n = Date.now(), o = BEST.own; if (n - lastPull > 5 * 6e4 - 5000 || (ownSide() && o && n - o.at > STALE && lastPull < o.at + STALE)) pull(); else draw(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (auth.currentUser && Date.now() - lastPull > 6e4) pull(); newer(); });
 addEventListener('online', () => { if (auth.currentUser) pull(); });
 
@@ -566,12 +575,13 @@ addEventListener('online', () => { if (auth.currentUser) pull(); });
 // 로그인 화면·글쓰기 창·검색 중에는 하지 않는다. 같은 판으로는 15분에 한 번만 다시 연다(다시 열었는데도 옛 화면이면 되풀이하지 않게). 기기에 기록을 남길 수 없으면 하지 않는다.
 const VER = (document.querySelector('meta[name="hw-ver"]') || {}).content || ''; let verAt = Date.now();
 const SHS = ['sh', 'dg'], shOpen = () => SHS.some(i => !$(i).hidden); // 아래에서 올라오는 창 두 개: sh 글쓰기(문과장만), dg 당근 검색어 고르기(사장님·문과장)
-const calm = () => !document.hidden && !!auth.currentUser && !shOpen() && !dvCur && !lpCur && !$('q').value && navigator.onLine !== false;
+const wrOn = () => DAD && (document.body.classList.contains('wr') || !$('dlg').hidden || /[#&]w=/.test(location.hash || '')); // 아부지 매물앱의 당근 글쓰기 화면·묻는 창이 떠 있거나, 컴퓨터에서 보낸 글 조각(#w=)이 막 들어온 참
+const calm = () => !document.hidden && !!auth.currentUser && !shOpen() && !wrOn() && !dvCur && !lpCur && !$('q').value && navigator.onLine !== false;
 async function newer() {
   if (!VER || !calm() || Date.now() - verAt < 10 * 6e4) return; verAt = Date.now();
-  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); let h = ''; try { const r = await fetch(location.href.replace(/#.*$/, ''), { cache: 'no-store', signal: c.signal }); if (r.ok) h = await r.text(); } finally { clearTimeout(t); }
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); let h = ''; try { const r = await fetch(DAD ? location.origin + location.pathname : location.href.replace(/#.*$/, ''), { cache: 'no-store', signal: c.signal }); /* 아부지 매물앱은 주소 물음표에 열쇠가 있어 떼고 묻는다 */ if (r.ok) h = await r.text(); } finally { clearTimeout(t); }
     const v = (/<meta name="hw-ver" content="([\w.\-]+)"/.exec(h) || [])[1]; if (!v || v === VER) return;
-    const K = 'dealsVerTry', was = String(localStorage.getItem(K) || '').split('|'); if (was[0] === v && Date.now() - (+was[1] || 0) < 15 * 6e4) return;
+    const K = DAD ? 'maemulVerTry' : 'dealsVerTry', was = String(localStorage.getItem(K) || '').split('|'); if (was[0] === v && Date.now() - (+was[1] || 0) < 15 * 6e4) return;
     localStorage.setItem(K, v + '|' + Date.now()); if (String(localStorage.getItem(K) || '').split('|')[0] !== v || !calm()) return;
     location.reload();
   } catch {}
@@ -687,7 +697,7 @@ function dvShow(id, x, a, anim) { const V = $('dv'), seq = ++dvSeq; dvCur = { id
   $('dvs').replaceChildren(); dvPaint(x, undefined); V.hidden = false; V.className = anim === 'pop' ? 'pop' : anim ? 'in' : ''; $('dvb').scrollTop = 0;
   dvFind(id, x).then(d => d, () => null).then(d => { if (dvCur && dvCur.seq === seq) dvPaint(x, d); }); }
 // 돌아올 때 목록의 자리는 이 화면이 직접 지킨다. 상세를 여는 동안에는 브라우저가 뒤로 갈 때 스스로 자리를 되돌리는 일을 꺼 둔다(목록은 뒤에 그대로 있어 되돌릴 것이 없다. 보는 동안 새 자료가 와서 목록을 다시 그렸을 때 브라우저가 옛 자리로 끌고 가지 않게). 목록으로 돌아오면 다시 켠다
-const dvMan = on => { try { if ('scrollRestoration' in history) history.scrollRestoration = on ? 'manual' : 'auto'; } catch {} };
+const dvMan = on => { try { if ('scrollRestoration' in history) history.scrollRestoration = on || wrOn() ? 'manual' : 'auto'; } catch {} };
 // 방문 기록을 먼저 한 칸 쌓고 화면을 띄운다. 기록을 못 쌓으면(false) 누른 링크가 전처럼 원문으로 간다
 // rep: 꾹 눌러 미리보기의 "자세히 보기"로 올 때. 미리보기가 쌓아 둔 기록 칸을 이어 쓴다(새로 쌓지 않는다)
 // 벼룩시장 보기 스크립트(flea-phone.user.js, 사파리 Userscripts)를 켠 폰에서만: 벼룩시장 카드는 상세 대신 원문을 같은 창에 바로 연다(스크립트가 원문 모양을 맞춘다). 안 켠 폰은 전과 같다
@@ -703,7 +713,7 @@ const dvShut = () => { if (!dvCur) return; let st = null; try { st = history.sta
 const dvItem = id => { if (!D) return null; for (const l of [D.items, D.hiddenList]) if (Array.isArray(l)) for (const x of l) if (x && dvKey(x) === id) return x; return null; };
 try { if (history.state && history.state.dv) { history.replaceState(null, ''); dvMan(false); } } catch {} // 화면을 다시 불러와 상세 기록 칸에서 시작했으면 보통 칸으로 바꿔 둔다
 // 카드를 톡 치면 꾹 눌러 열린 것과 같은 앱 안 상세를 연다(2026-12-28 -18 판. -16·-17 판에서는 원문이 바로 열렸다)
-document.addEventListener('click', e => { if (HWPC || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !auth.currentUser) return;
+document.addEventListener('click', e => { if (HWPC || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !auth.currentUser || wrOn()) return;
   const a = e.target && e.target.closest ? e.target.closest('a[data-dv]') : null; if (a && a._dv && dvOpen(a._dv, a)) e.preventDefault(); });
 // 같은 글을 1.5초 안에 다시 누르면 버린다(두 번 눌러 원문이 두 번 열리는 일을 막는다)
 { let u0 = '', t0 = 0; document.addEventListener('click', e => { const a = e.target && e.target.closest ? e.target.closest('a[target="_blank"][href]') : null; if (!a || (a._dv && !HWPC)) return; /* 폰 카드는 원문이 아니라 상세를 여니 세지 않는다(바로 "원문 보기"를 눌러도 막히지 않게) */ const n = Date.now(); if (a.href === u0 && n - t0 < 1500) { e.preventDefault(); e.stopPropagation(); return; } u0 = a.href; t0 = n; }, true); }
@@ -767,7 +777,7 @@ $('dvs').addEventListener('scroll', () => { const S = $('dvs'), n = S.children.l
 //  진동: 안드로이드만(navigator.vibrate). 아이폰 웹은 낼 방법이 없다(switch 체크박스를 누르게 하는 방법은 사람이 그 스위치를 직접 눌러야 하고, 스크립트로 대신 누르는 길은 웹킷이 2026-05에 막았다).
 // LP: noRegion 지역을 모를 때 적는 말(카드와 같게), why 숨긴 까닭 딱지의 모양 이름, man 뒤로 갈 때 브라우저가 스스로 자리를 되돌리는 일 끄기(글 상세와 같은 dvMan), ok 미리보기를 띄워도 되는 때, idle 다른 창이 떠 있지 않음, guide·quiet 돌아오는 법 안내(아버지 매물앱에만 있다), gone 사라진 글에 적는 말, price 값 줄(카드와 같게)
 const LP = { noRegion: '지역 원문 확인', why: 'y', man: on => dvMan(on), guide: () => false, quiet: () => false,
-  ok: () => !!auth.currentUser && !shOpen() && !dvCur, idle: () => !shOpen() && !dvCur,
+  ok: () => !!auth.currentUser && !shOpen() && !dvCur && !wrOn(), idle: () => !shOpen() && !dvCur && !wrOn(),
   gone: x => x.goneIn ? '목록에서 사라짐 · 팔렸거나 지워진 듯' : '최근 목록 밖 · ' + dh(x.gone, true) + ' 마지막 확인',
   price(el, x, pr, mu) { el.replaceChildren(); el.hidden = !pr; if (!pr) return; el.append(E('strong', mu ? 'q' : '', pr)); if (x.priceRaw) el.append(E('span', '', x.priceRaw)); if (x.sise) { el.append(E('span', '', x.sise.text)); if (x.sise.check) el.append(E('span', 'c', '확인 필요')); } } };
 // PK: on 0 끔 · 1 사장님 계정만 · 2 모두. peek 대고 있으면 미리보기가 뜨는 때, tap 누른 지 이 안에 떼면 톡으로 본다, pop 미리보기가 뜬 뒤 이만큼 더 누르면 열린다(ms). slop 이보다 크게 움직이면 손짓을 막는다, far 이보다 멀리 빼면 그만둔다(px)
@@ -889,7 +899,7 @@ if (!HWPC) {
 
 // 당겨서 새로고침: 목록 맨 위에서 한 손가락으로 아래로 당겼다 놓으면 새로 받는다. 옆으로 밀기·두 손가락·검색칸·글쓰기 창·로그인 화면·꾹 눌러 미리보기에서는 하지 않는다.
 { const P = $('ptr'), PT = $('ptrt'), TH = 56, MX = 100, vv = window.visualViewport; let g = null, spin = false, noTap = 0;
-  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || shOpen() || !!dvCur || !!lpCur || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
+  const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0, blocked = () => !auth.currentUser || shOpen() || wrOn() || !!dvCur || !!lpCur || !$('lg').hidden || !$('boot').hidden || !!(vv && (vv.scale > 1.01 || vv.offsetTop > 1));
   const show = (h, c, t) => { P.className = c; PT.textContent = t; P.style.height = h + 'px'; }, hide = () => { P.className = ''; P.style.height = '0px'; };
   const drop = () => { if (g && g.on && !g.idle) { noTap = Date.now() + 400; hide(); } g = null; };
   addEventListener('touchstart', e => { if (g) drop(); if (e.touches.length !== 1 || blocked() || !top()) return; const el = e.target; if (el && el.closest && el.closest('input,textarea,select,#bar,#sh,#dg,#lg,#boot,#lp')) return;
@@ -907,16 +917,16 @@ if (!HWPC) {
 // 홈 화면에 추가 안내(이미 홈 화면 앱으로 열렸으면 숨긴다)
 const alone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const INAPP = /KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|everytimeApp|; wv\)/i.test(ua) || (IOS && !alone() && !/Safari\//.test(ua));
-let bip = null, instBox = null; const HIDE = 'dealsInstallHide';
+let bip = null, instBox = null; const HIDE = DAD ? 'maemulInstHide' : 'dealsInstallHide', LOGIN1 = DAD ? '' : ' 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.', HERE = () => DAD ? location.href : location.origin + location.pathname; // 아부지 매물앱: 로그인이 없고, 주소에 열쇠가 들어 있어야 열린다
 function inst(forceShow) {
   if (instBox) { instBox.remove(); instBox = null; }
   const mobile = AND || IOS; $('insthow').hidden = alone() || !mobile;
-  if (alone() || !mobile) return; let hid = false; try { hid = !!localStorage.getItem(HIDE); } catch {} if (hid && !forceShow) return;
+  if (alone() || !mobile || (DAD && !auth.currentUser)) return; let hid = false; // 아부지 매물앱: 열쇠 없이 열린 안내 화면에서는 홈 화면 추가를 권하지 않는다(열쇠 없는 아이콘이 생긴다) try { hid = !!localStorage.getItem(HIDE); } catch {} if (hid && !forceShow) return;
   const c = E('div', 'card'); c.id = 'inst'; const bt = E('div', 'bt'), x = E('button', 'btn g', '닫기'); x.type = 'button'; x.onclick = () => { try { localStorage.setItem(HIDE, '1'); } catch {} inst(); };
   if (INAPP) { c.append(E('b', '', '바깥 브라우저로 열어 주세요'), IOS ? '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 화면 아래나 위의 공유 또는 점 세 개 메뉴에서 "Safari로 열기"(다른 브라우저로 열기)를 누르세요.' : '지금은 카톡·문자 안의 창이라 홈 화면에 추가할 수 없습니다. 아래 버튼을 누르거나, 점 세 개 메뉴에서 "다른 브라우저로 열기"를 누르세요.');
-    if (AND) { const a = E('a', 'btn', '크롬으로 열기'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; bt.append(a); }
-    const cp = E('button', 'btn', '주소 복사'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('주소를 복사했습니다'); } catch { toast(location.origin + location.pathname); } }; bt.append(cp);
-  } else if (IOS) { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), /CriOS|FxiOS|EdgiOS/.test(ua) ? '공유 버튼을 누르고 "홈 화면에 추가"를 누르세요. 안 보이면 사파리로 이 주소를 여세요. 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.' : '사파리 아래 가운데 공유 버튼(네모에서 화살표가 올라가는 모양)을 누르고 "홈 화면에 추가"를 누르세요. 홈 화면 앱을 처음 열면 한 번 더 로그인합니다.');
+    if (AND) { const a = E('a', 'btn', '크롬으로 열기'); a.href = 'intent://' + location.host + location.pathname + (DAD ? location.search : '') + '#Intent;scheme=https;package=com.android.chrome;end'; bt.append(a); }
+    const cp = E('button', 'btn', '주소 복사'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(HERE()); toast('주소를 복사했습니다'); } catch { toast(DAD ? '주소를 복사하지 못했습니다' : HERE()); } }; bt.append(cp);
+  } else if (IOS) { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), /CriOS|FxiOS|EdgiOS/.test(ua) ? '공유 버튼을 누르고 "홈 화면에 추가"를 누르세요. 안 보이면 사파리로 이 주소를 여세요.' + LOGIN1 : '사파리 아래 가운데 공유 버튼(네모에서 화살표가 올라가는 모양)을 누르고 "홈 화면에 추가"를 누르세요.' + LOGIN1);
   } else { c.append(E('b', '', '홈 화면에 추가하면 앱처럼 씁니다'), bip ? '아래 버튼을 누르면 홈 화면에 "새 매물판" 아이콘이 생깁니다.' : '브라우저 오른쪽 위(또는 아래) 점 세 개 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 누르세요.');
     if (bip) { const b = E('button', 'btn', '홈 화면에 추가'); b.type = 'button'; b.onclick = async () => { const p = bip; if (!p) return; bip = null; try { p.prompt(); await p.userChoice; } catch {} inst(); }; bt.append(b); } }
   bt.append(x); c.append(bt); instBox = c; (auth.currentUser ? $('instmain') : $('insthome')).append(c);
@@ -924,6 +934,8 @@ function inst(forceShow) {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; inst(); });
 addEventListener('appinstalled', () => { bip = null; try { localStorage.setItem(HIDE, '1'); } catch {} inst(); toast('홈 화면에 추가했습니다'); });
 $('insthow').onclick = () => { inst(true); scrollTo(0, 0); };
+
+// [아부지 앱 조각 자리: 글쓰기] build-maemul.mjs가 maemul/ 을 만들 때 여기에 당근 글쓰기 조각을 넣는다. 이 줄을 지우거나 옮기지 않는다
 
 // 로그인
 const say = t => { $('lgerr').textContent = t; $('lgerr').hidden = !t; };
@@ -943,9 +955,9 @@ onAuthStateChanged(auth, user => {
   gen++; ROLE = roleOf(user); fvReset();
   BF.clear(); bfTry = 0; D = null; DS = ''; BEST = { own: null, moon: null }; ownMiss = false; KEY = null; KP = null; denied = false; netFail = 0; last = 0; lastQ = ''; $('list').replaceChildren(); $('src').replaceChildren(); $('sum').textContent = ''; $('warn').hidden = true; shutAll(); dvShut(); lpShut();
   // 글쓰기는 문과장 계정에만 보인다(사장님은 필요 없다고 하심, 2026-12-25). 사장님·문과장 화면은 맥 앱 모양(body.nu)이고 출처 칸을 머리띠 바로 아래로 옮긴다. 문과장(body.moon)만 아래에 글쓰기 막대가 있다(2026-12-26). 그 밖의 계정은 예전 모양이다
-  const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
+  const nu = isNu(ROLE); $('bar').hidden = ROLE !== 'moon' && ROLE !== 'dad'; document.body.classList.toggle('nu', nu); document.body.classList.toggle('moon', ROLE === 'moon'); (nu ? $('warn') : $('list')).before($('src'));
   $('lg').hidden = !!user; $('who').textContent = user ? '로그인: ' + (user.email || '') : ''; inst();
   if (user) pull();
 }, () => { $('bootmsg').textContent = '로그인 상태를 확인하지 못했습니다. 다시 열어 주세요.'; $('bootre').hidden = false; $('bootre').onclick = () => location.reload(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!DAD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // (아부지 매물앱 폴더에는 sw.js가 없다)
 </script></body></html>
