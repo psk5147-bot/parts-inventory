@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '9판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '10판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -185,7 +185,8 @@ function overdue() {
   return uniq(out);
 }
 function people() { return [0, 1, 2].map(c => { const e = D.e.filter(x => x.c === c)[0]; return { c: c, who: e && e.who ? e.who : NAME[c] }; }); }
-function own(q, l) { return l.filter(e => e.c === q.c || (q.c === 0 && e.c === 3)); }
+// 개인(3)은 서버가 보는 사람 본인 것만 보내므로 본인 줄에 붙인다
+function own(q, l) { return l.filter(e => e.c === q.c || (e.c === 3 && q.c === ((D.w || [])[0] || 0))); }
 function pc(e) { return e.c >= 0 && e.c < 4 ? e.c : 3; }
 function deep(e) { return CD[pc(e)]; }
 // 글자 너비 어림(한글 1, 숫자·영문 .62, 빈칸·점 .3). 실제보다 조금 넉넉하게 잡는다
