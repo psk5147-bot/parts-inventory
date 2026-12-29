@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '7판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '8판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -323,13 +323,19 @@ function top(p, m, left, right, rc, holi) {
 function countText(list, word) { const l = undone(list); return list.length ? (l ? (word || '남은 일 ') + l : '모두 완료') : ''; }
 function countColor(list) { return undone(list) ? C.blue : C.green; }
 // 맨 아랫줄(큰 크기): 왼쪽에 읽은 시각이나 알림, 오른쪽에 새로고침. 누르는 자리는 넓게, 모양은 가는 테두리로 조용하게
-function foot(p, m) {
+// s: 등록 창에 미리 채울 날짜(비우면 오늘). 위젯은 글자를 못 받아서 '+ 일정'은 웹 달력의 등록 창을 바로 연다
+function foot(p, m, s) {
   const r = B(p, 0, m.fh), n = notice(), day = new Date(D.at + KST).toISOString().slice(0, 10), fz = BIG ? 14 : 12;
   r.centerAlignContent();
   if (n) X(r, hm(st.msgAt) + ' ' + n, fz, C.warn, 'b');
   else if (D.old) X(r, '연결 안 됨. ' + (ymd(0) === day ? '' : md(day) + ' ') + hm(D.at) + ' 자료', fz, C.warn, 'b');
   else X(r, hm(D.at) + ' 기준 · ' + VER, fz, C.dim);
   r.addSpacer();
+  if (ACT !== 'none') {
+    const a = B(r, fz * 3 + 24, m.fh); a.backgroundColor = C.bg; a.url = APP + '&add=' + (s || 'today'); a.centerAlignContent(); a.addSpacer();
+    const q = B(a, fz * 3 + 18, fz + 10); q.cornerRadius = fz / 2 + 5; q.borderWidth = 1; q.borderColor = C.blue; q.centerAlignContent();
+    X(q, '+ 일정', fz, C.blue, 'b'); a.addSpacer();
+  }
   if (ACT === 'act') {
     const b = B(r, fz * 4 + 30, m.fh); b.centerAlignContent(); b.addSpacer();
     const g = B(b, fz * 4 + 18, fz + 10); g.cornerRadius = fz / 2 + 5; g.borderWidth = 1; g.borderColor = C.line; g.centerAlignContent();
@@ -722,7 +728,7 @@ function vDay(p, iw, ih, m, s) {
   if (spare >= 44) {   // 남는 자리도 돌아가기 버튼으로
     const b = B(p, 0, Math.floor(spare)); b.centerAlignContent(); b.addSpacer(); X(b, '‹ 달력으로 돌아가기', fz, C.dim, 's'); b.addSpacer(); hit(b, '달력으로 돌아가기', back);
   }
-  p.addSpacer(); foot(p, m);
+  p.addSpacer(); foot(p, m, s);
 }
 function vCal(p, iw, ih, m) {
   const cm = MO || T.slice(0, 7);
@@ -785,7 +791,7 @@ function vCal(p, iw, ih, m) {
   }
   const det = !MO && XL && fitsDetail(sl, room, m);
   drawPlan(p, plan(secs, room, m, false, det), m, { tag: 1, detail: det, open: act });
-  p.addSpacer(); foot(p, m);
+  p.addSpacer(); foot(p, m, MO ? first : '');
 }
 // 잠금 화면 작은 위젯(글자만)
 function vLock(w, fam) {
