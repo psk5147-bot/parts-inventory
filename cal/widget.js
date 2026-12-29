@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '8판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '9판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -220,7 +220,7 @@ function metrics() {
     : FAM === 'medium' ? { fs: b ? 16 : 13, rh: b ? 28 : 24, hh: b ? 23 : 20, nh: b ? 21 : 18, top: b ? 26 : 24, tf: b ? 18 : 16, gap: 4 }
     : XL ? { fs: b ? 18 : 14, rh: b ? 33 : 26, hh: b ? 28 : 23, nh: b ? 25 : 20, top: b ? 34 : 30, tf: b ? 23 : 20, gap: 9 }
     : { fs: b ? 17 : 13, rh: b ? 30 : 24, hh: b ? 27 : 22, nh: b ? 23 : 19, top: b ? 32 : 28, tf: b ? 21 : 18, gap: 7 };
-  m.sub = b ? (sm ? 14 : 15) : 12; m.hf = b ? m.fs - 1 : sm ? m.fs : 12; m.dh = m.sub + 5; m.box = m.fs + 5; m.lw = m.box + 9; m.fh = sm ? 24 : b ? 32 : 28;
+  m.sub = b ? (sm ? 14 : 15) : 12; m.hf = b ? m.fs - 1 : sm ? m.fs : 12; m.dh = m.sub + 5; m.box = m.fs + 5; m.lw = m.box + 9; m.fh = sm ? 24 : (b ? 32 : 28) + (XL ? 6 : 0);
   if (ACT === 'btn') { m.rh = Math.max(m.rh, 34); m.fh = 34; }   // 시스템 버튼은 높이를 넉넉히
   return m;
 }
@@ -322,25 +322,26 @@ function top(p, m, left, right, rc, holi) {
 }
 function countText(list, word) { const l = undone(list); return list.length ? (l ? (word || '남은 일 ') + l : '모두 완료') : ''; }
 function countColor(list) { return undone(list) ? C.blue : C.green; }
-// 맨 아랫줄(큰 크기): 왼쪽에 읽은 시각이나 알림, 오른쪽에 새로고침. 누르는 자리는 넓게, 모양은 가는 테두리로 조용하게
-// s: 등록 창에 미리 채울 날짜(비우면 오늘). 위젯은 글자를 못 받아서 '+ 일정'은 웹 달력의 등록 창을 바로 연다
+// 맨 아랫줄(큰 크기): 왼쪽에 읽은 시각과 조용한 새로고침, 오른쪽 끝에 '+ 일정'. 엄지가 닿는 자리에 하나만 파랗게 채우고 새로고침과 떼어 잘못 누르지 않게 한다
+// s: 등록 창에 미리 채울 날짜(비우면 오늘). 위젯은 글자를 못 받아서 웹 달력의 등록 창을 바로 연다
 function foot(p, m, s) {
   const r = B(p, 0, m.fh), n = notice(), day = new Date(D.at + KST).toISOString().slice(0, 10), fz = BIG ? 14 : 12;
   r.centerAlignContent();
-  if (n) X(r, hm(st.msgAt) + ' ' + n, fz, C.warn, 'b');
-  else if (D.old) X(r, '연결 안 됨. ' + (ymd(0) === day ? '' : md(day) + ' ') + hm(D.at) + ' 자료', fz, C.warn, 'b');
-  else X(r, hm(D.at) + ' 기준 · ' + VER, fz, C.dim);
+  const t = n ? X(r, hm(st.msgAt) + ' ' + n, fz, C.warn, 'b')
+    : D.old ? X(r, '연결 안 됨 ' + (ymd(0) === day ? '' : md(day) + ' ') + hm(D.at) + ' 자료', fz, C.warn, 'b')
+    : X(r, hm(D.at) + ' · ' + VER, fz, C.dim);
+  t.minimumScaleFactor = .7;
+  if (ACT === 'act') {
+    r.addSpacer(4);
+    const b = B(r, fz * 4 + 26, m.fh); b.centerAlignContent(); b.addSpacer();
+    const g = B(b, fz * 4 + 16, fz + 10); g.cornerRadius = fz / 2 + 5; g.borderWidth = 1; g.borderColor = C.line; g.centerAlignContent();
+    X(g, '새로고침', fz, BIG ? C.ink : C.dim, 'm'); b.addSpacer(); hit(b, '새로고침', 'r');
+  } else if (ACT === 'btn' && typeof r.addRefreshButton === 'function') r.addRefreshButton('새로고침');
   r.addSpacer();
   if (ACT !== 'none') {
-    const a = B(r, fz * 3 + 24, m.fh); a.backgroundColor = C.bg; a.url = APP + '&add=' + (s || 'today'); a.centerAlignContent(); a.addSpacer();
-    const q = B(a, fz * 3 + 18, fz + 10); q.cornerRadius = fz / 2 + 5; q.borderWidth = 1; q.borderColor = C.blue; q.centerAlignContent();
-    X(q, '+ 일정', fz, C.blue, 'b'); a.addSpacer();
+    const az = BIG ? 17 : 15, q = B(r, Math.round(az * 3) + 32, m.fh); q.cornerRadius = m.fh / 2; q.backgroundColor = C.blue; q.centerAlignContent();
+    q.url = APP + '&add=' + (s || 'today'); X(q, '+ 일정', az, C.onBlue, 'b');
   }
-  if (ACT === 'act') {
-    const b = B(r, fz * 4 + 30, m.fh); b.centerAlignContent(); b.addSpacer();
-    const g = B(b, fz * 4 + 18, fz + 10); g.cornerRadius = fz / 2 + 5; g.borderWidth = 1; g.borderColor = C.line; g.centerAlignContent();
-    X(g, '새로고침', fz, BIG ? C.ink : C.dim, 'm'); hit(b, '새로고침', 'r');
-  } else if (ACT === 'btn' && typeof r.addRefreshButton === 'function') r.addRefreshButton('새로고침');
   return m.fh;
 }
 function dots(p, list, w, h, size) {
