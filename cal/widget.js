@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '10판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '11판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -120,11 +120,34 @@ function patch(c, id, at, on) {
     if (hit) wr(k, d);
   });
 }
+// 지운 일정을 저장본에서 뺀다
+function drop(c, id, at) { KINDS.forEach(k => { const d = rd(k); if (!d || !d.e) return; const l = d.e.filter(e => !(e.c === c && e.id === id && e.at === at)); if (l.length !== d.e.length) { d.e = l; wr(k, d); } }); }
+// 삭제 모드: 날짜 화면에서만, 2분 동안. st.ask는 '정말 삭제'가 떠 있는 일정
+function delMode() { return !!st.del && NOW - st.del < 12e4 && NOW >= st.del; }
+function xid(e) { return e.a + '|' + e.c + '|' + e.at + '|' + e.id; }
 // 버튼 정보: k|시작일|칸|시작시각|1(완료) 또는 0(취소)|일정 id. '뒤집기'가 아니라 '이 상태로'라서 두 번 눌려도 결과가 같다.
 // 시작일이 들어 있어 자정이 지나서 눌러도 같은 일정을 찾는다.
 function kid(e, on) { return 'k|' + e.a + '|' + e.c + '|' + e.at + '|' + (on ? 1 : 0) + '|' + e.id; }
+// 첫 번째 누름은 '정말 삭제'로 바꾸기만, 두 번째에 지운다. 빠르게 두 번 눌린 것(0.8초 안)은 한 번으로 본다
+async function kill(k, dm) {
+  const p = k.split('|'), c = +p[1], at = +p[2], eid = p.slice(3).join('|');
+  if (!dm || !live() || !st.day || !eid) { st.del = 0; st.ask = ''; return 'cache'; }
+  st.selAt = st.del = NOW;
+  if (st.ask !== k) { st.ask = k; st.askAt = NOW; return 'cache'; }
+  if (NOW - st.askAt < 800) return 'cache';
+  st.ask = ''; wr('state', st);   // 서버를 기다리는 동안 또 눌려도 다시 보내지 않게
+  let j = null;
+  try { j = await call('del', [p[0], c, eid, at], 15); } catch (x) {}
+  st.del = 0; st.pg = 0;
+  if (j && j.ok) { drop(c, eid, at); say(''); return 'cache'; }
+  say(j && j.key === false ? '막힌 주소입니다' : j ? '삭제 안 됨. ' + String(j.err || '').slice(0, 24) : '삭제 안 됨. 연결을 확인해 주세요');
+  return 'net';   // 지워졌는지 새로 읽어 맞춘다
+}
 async function act(a) {
-  const id = String(a && a.id || ''), p = id.split('|');
+  const id = String(a && a.id || ''), p = id.split('|'), dm = delMode();
+  if (p[0] !== 'x') { st.del = 0; st.ask = ''; }   // 삭제가 아닌 것을 누르면 삭제 모드는 끝
+  if (p[0] === 'q') { if (live() && st.day) { st.selAt = NOW; st.pg = 0; if (p[1] === '1' || (p[1] === '2' && dm)) { st.del = NOW; st.pg = +p[2] || 0; } } return 'cache'; }
+  if (p[0] === 'x') return await kill(id.slice(2), dm);
   if (p[0] === 'r') { say(''); return 'net'; }
   if (p[0] === 'd') {
     if (/^\d{4}-\d\d-\d\d$/.test(p[1] || '')) { goMo(p[2]); st.day = p[1]; st.pg = +p[3] || 0; }   // 그날 전체 보기(몇 번째 쪽)
@@ -248,9 +271,14 @@ function evRow(p, e, m, x, s) {
   // 좁은 자리(작은 칸, 다음 일정 옆 목록)에서는 제목이 먼저다: 날짜가 붙으면 시각을 빼고, 시스템 버튼이 붙는 줄과 작은 칸의 큰 글씨는 둘 다 뺀다
   const slim = FAM === 'small' || x.slim, wt = (slim && ACT === 'btn' && e.ok && !x.dot) || (FAM === 'small' && BIG) ? '' : slim && x.pre ? x.pre.trim() : ((x.pre || '') + e.h).trim(), tw = x.tw || (wt ? Math.ceil(wid(wt, m.fs)) + 5 : 0);
   if (tw) { const t = B(r, tw, rh); t.centerAlignContent(); X(t, wt, m.fs, BIG && !e.on ? C.ink : C.dim); t.addSpacer(); }
-  X(r, e.t + (s && e.b > s ? ' (~' + md(e.b) + ')' : ''), m.fs, e.on ? C.dim : C.ink, e.on ? '' : BIG ? 's' : 'm', x.ln);
+  X(r, e.t + (s && e.b > s ? ' (~' + md(e.b) + ')' : ''), m.fs, x.del === 2 ? C.red : e.on ? C.dim : C.ink, x.del === 2 ? 'b' : e.on ? '' : BIG ? 's' : 'm', x.ln);
   r.addSpacer();
-  if (x.nm) who(r, e, m, rh);
+  if (x.del) {
+    const on = x.del === 2, w = Math.ceil(m.sub * 4.3) + 18, g = B(r, w + 6, rh); g.centerAlignContent(); g.addSpacer();
+    const b = B(g, on ? w : Math.ceil(m.sub * 2) + 18, Math.min(rh - 2, BIG ? 34 : 28)); b.cornerRadius = 8; b.centerAlignContent();
+    if (on) b.backgroundColor = C.red; else { b.borderWidth = 1; b.borderColor = C.red; }
+    X(b, on ? '정말 삭제' : '삭제', m.sub, on ? C.onBlue : C.red, 'b'); hit(g, on ? '정말 삭제' : '삭제', 'x|' + xid(e));
+  } else if (x.nm) who(r, e, m, rh);
   if (e.ok && ACT === 'btn' && !x.dot) { r.addSpacer(6); r.addButton(e.on ? '취소' : '완료', { id: kid(e, !e.on) }); }
   if (x.detail && !e.on && (e.p || e.m)) { const d = B(p, 0, m.dh); d.addSpacer(m.lw + tw); X(d, [e.p, e.m].filter(Boolean).join(' · '), m.sub, C.dim); d.addSpacer(); }
 }
@@ -325,9 +353,16 @@ function countText(list, word) { const l = undone(list); return list.length ? (l
 function countColor(list) { return undone(list) ? C.blue : C.green; }
 // 맨 아랫줄(큰 크기): 왼쪽에 읽은 시각과 조용한 새로고침, 오른쪽 끝에 '+ 일정'. 엄지가 닿는 자리에 하나만 파랗게 채우고 새로고침과 떼어 잘못 누르지 않게 한다
 // s: 등록 창에 미리 채울 날짜(비우면 오늘). 위젯은 글자를 못 받아서 웹 달력의 등록 창을 바로 연다
-function foot(p, m, s) {
+// dl: 1 '삭제' 단추를 같이, 2 삭제 모드(안내와 '그만')
+function foot(p, m, s, dl) {
   const r = B(p, 0, m.fh), n = notice(), day = new Date(D.at + KST).toISOString().slice(0, 10), fz = BIG ? 14 : 12;
   r.centerAlignContent();
+  if (dl === 2) {
+    const t = X(r, st.ask ? '한 번 더 누르면 지워집니다' : '지울 일정 옆 삭제를 누르세요', fz + 1, C.red, 'b'); t.minimumScaleFactor = .7; r.addSpacer();
+    const az = BIG ? 17 : 15, q = B(r, Math.round(az * 3) + 32, m.fh); q.cornerRadius = m.fh / 2; q.borderWidth = 1; q.borderColor = C.line; q.backgroundColor = C.chip; q.centerAlignContent();
+    X(q, '그만', az, C.ink, 'b'); q.setAction('삭제 그만', { id: 'q|0' });
+    return m.fh;
+  }
   const t = n ? X(r, hm(st.msgAt) + ' ' + n, fz, C.warn, 'b')
     : D.old ? X(r, '연결 안 됨 ' + (ymd(0) === day ? '' : md(day) + ' ') + hm(D.at) + ' 자료', fz, C.warn, 'b')
     : X(r, hm(D.at) + ' · ' + VER, fz, C.dim);
@@ -337,6 +372,11 @@ function foot(p, m, s) {
     const b = B(r, fz * 4 + 26, m.fh); b.centerAlignContent(); b.addSpacer();
     const g = B(b, fz * 4 + 16, fz + 10); g.cornerRadius = fz / 2 + 5; g.borderWidth = 1; g.borderColor = C.line; g.centerAlignContent();
     X(g, '새로고침', fz, BIG ? C.ink : C.dim, 'm'); b.addSpacer(); hit(b, '새로고침', 'r');
+    if (dl === 1 && !n && !D.old) {
+      const c = B(r, fz * 2 + 22, m.fh); c.centerAlignContent(); c.addSpacer();
+      const k = B(c, fz * 2 + 16, fz + 10); k.cornerRadius = fz / 2 + 5; k.borderWidth = 1; k.borderColor = C.line; k.centerAlignContent();
+      X(k, '삭제', fz, BIG ? C.ink : C.dim, 'm'); c.addSpacer(); hit(c, '삭제할 일정 고르기', 'q|1');
+    }
   } else if (ACT === 'btn' && typeof r.addRefreshButton === 'function') r.addRefreshButton('새로고침');
   r.addSpacer();
   if (ACT !== 'none') {
@@ -699,38 +739,40 @@ function grid(p, cw, chh, kind, g0, rows, hs) {
 }
 // 그날 전체 보기: 달력 대신 위젯 전체에 그날 일정을 적는다. 다 들어갈 때까지 글자를 줄이고, 그래도 넘치면 쪽을 나눈다
 function vDay(p, iw, ih, m, s) {
-  const list = EV(s), n = list.length, hol = (HOLI[s] || []).join(', '), fz = BIG ? 15 : 13, back = 'm|' + MO;
+  const own1 = EV(s).filter(e => e.ok), del = delMode() && own1.length > 0;   // 삭제 모드에서는 내 일정만
+  const list = del ? own1 : EV(s), n = list.length, hol = (HOLI[s] || []).join(', '), fz = BIG ? 15 : 13, back = 'm|' + MO;
   const r = B(p, 0, m.top); r.centerAlignContent();
   pill(r, '‹ 달력', fz * 5, m.top - 4, '', fz); r.addSpacer(9); hit(r, '달력으로', back);   // 맨 윗줄 어디를 눌러도 돌아간다
   X(r, (s === T ? '오늘 ' : '') + full(s), BIG ? 17 : XL ? 17 : 15, s !== T && isRed(s) ? C.red : C.ink, 'b'); r.addSpacer();
-  if (n) X(r, undone(list) ? undone(list) + '건 남음' : '모두 완료', m.sub, countColor(list), 'b');
+  if (del) X(r, '내 일정 ' + n + '건', m.sub, C.red, 'b');
+  else if (n) X(r, undone(list) ? undone(list) + '건 남음' : '모두 완료', m.sub, countColor(list), 'b');
   p.addSpacer(6);
   let room = ih - m.top - 6 - m.fh - 10;
   if (hol) { const h = B(p, 0, m.nh); h.centerAlignContent(); X(h, hol, m.sub, C.red, 'b'); h.addSpacer(); room -= m.nh; }
   if (!n) { noteRow(p, '일정 없음', m); room -= m.nh; }
-  const lv = BIG ? [[m.fs, m.rh], [m.fs - 2, m.rh - 4], [14, 24]] : XL ? [[14, 26], [13, 23], [12, 20]] : [[13, 24], [12, 20]];
+  const lv = del ? (BIG ? [[m.fs, 42], [m.fs, 34], [m.fs - 2, 30]] : [[14, 36], [14, 30], [13, 26]]) : BIG ? [[m.fs, m.rh], [m.fs - 2, m.rh - 4], [14, 24]] : XL ? [[14, 26], [13, 23], [12, 20]] : [[13, 24], [12, 20]];
   const z = lv.filter(v => n * v[1] <= room)[0] || lv[lv.length - 1], q = Object.assign({}, m, { fs: z[0], rh: z[1], box: z[0] + 5, lw: z[0] + 14 });
   const ph = BIG ? 34 : 30, many = n * q.rh > room, per = many ? Math.max(1, Math.floor((room - ph) / q.rh)) : Math.max(1, n), pages = Math.ceil(n / per);
   const pg = Math.max(0, Math.min(pages - 1, st.pg || 0)), L = list.slice(pg * per, pg * per + per), tw = timeW(L, q);
   let spare = room - (many ? ph : 0) - L.length * q.rh;
   const it = L.map((e, i) => {
-    const nm = !i || L[i - 1].c !== e.c || L[i - 1].on !== e.on, w = iw - q.lw - (tw || (e.h ? Math.ceil(wid(e.h, q.fs)) + 5 : 0)) - (nm ? q.sub * 3 + 14 : 8);
-    return { nm: nm, tw: tw, ln: 1, want: Math.min(3, Math.ceil(wid(e.t + (e.b > s ? ' (~00/00)' : ''), q.fs) / w)) };
+    const nm = !i || L[i - 1].c !== e.c || L[i - 1].on !== e.on, w = iw - q.lw - (tw || (e.h ? Math.ceil(wid(e.h, q.fs)) + 5 : 0)) - (del ? q.sub * 4.3 + 32 : nm ? q.sub * 3 + 14 : 8);
+    return { del: del ? (st.ask === xid(e) ? 2 : 1) : 0, dot: del, nm: nm, tw: tw, ln: 1, want: Math.min(3, Math.ceil(wid(e.t + (e.b > s ? ' (~00/00)' : ''), q.fs) / w)) };
   });
   // 남는 높이는 잘리는 제목을 두 줄, 세 줄로 늘리는 데 먼저 쓰고, 그다음 장소·메모에 쓴다
   for (let k = 2; k <= 3; k++) it.forEach(x => { if (x.want >= k && x.ln === k - 1 && spare >= q.fs + 4) { x.ln = k; spare -= q.fs + 4; } });
   L.forEach((e, i) => { if (!e.on && (e.p || e.m) && spare >= q.dh) { it[i].detail = true; spare -= q.dh; } });
   L.forEach((e, i) => evRow(p, e, q, it[i], s));
   if (many) {
-    const b = B(p, 0, ph), go = (t, k) => pill(b, t, fz * 5 + 6, ph - 4, 'd|' + s + '|' + MO + '|' + k, fz); b.centerAlignContent();
+    const b = B(p, 0, ph), go = (t, k) => pill(b, t, fz * 5 + 6, ph - 4, (del ? 'q|2|' + k : 'd|' + s + '|' + MO + '|' + k), fz); b.centerAlignContent();
     X(b, (pg + 1) + ' / ' + pages + '쪽', fz, C.dim, 'b'); b.addSpacer();
     if (pg) { go('‹ 이전', pg - 1); if (pg < pages - 1) b.addSpacer(8); }
     if (pg < pages - 1) go('다음 ›', pg + 1);
   }
-  if (spare >= 44) {   // 남는 자리도 돌아가기 버튼으로
+  if (spare >= 44 && !del) {   // 남는 자리도 돌아가기 버튼으로
     const b = B(p, 0, Math.floor(spare)); b.centerAlignContent(); b.addSpacer(); X(b, '‹ 달력으로 돌아가기', fz, C.dim, 's'); b.addSpacer(); hit(b, '달력으로 돌아가기', back);
   }
-  p.addSpacer(); foot(p, m, s);
+  p.addSpacer(); foot(p, m, s, del ? 2 : own1.length ? 1 : 0);
 }
 function vCal(p, iw, ih, m) {
   const cm = MO || T.slice(0, 7);
@@ -870,7 +912,7 @@ async function make(fam, param, action) {
   index(o.mine && o.mode !== '사람별');
   const w = new ListWidget(); w.url = APP; w.backgroundColor = C.bg;
   const next = Date.parse(ymd(1) + 'T00:00:30Z') - KST;   // 자정이 지나면 바로 새 날짜로
-  const home = nav && live() && (MO || st.day) ? st.selAt + 20 * 6e4 + 5e3 : next;   // 넘겨 보던 화면은 20분 뒤 이번 달로
+  const home = nav && live() && (MO || st.day) ? (delMode() ? st.del + 121e3 : st.selAt + 20 * 6e4 + 5e3) : next;   // 넘겨 보던 화면은 20분 뒤 이번 달로
   w.refreshAfterDate = new Date(Math.min(NOW + (notice() ? 3 : 15) * 6e4, next, home));
   if (fam.indexOf('accessory') === 0) { vLock(w, fam); return w; }
   const d = dims(fam, o), px = fam === 'small' ? 12 : 14, py = fam === 'small' || fam === 'medium' ? 12 : XL ? 16 : 14;
