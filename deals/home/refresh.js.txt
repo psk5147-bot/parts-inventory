@@ -1,0 +1,16 @@
+try {
+  const r = await fetch('https://claude.ai/api/organizations');
+  const orgs = r.ok ? await r.json() : null;
+  if (!Array.isArray(orgs)) { console.log('USAGEERR LOGIN'); }
+  else {
+    const has = c => orgs.find(o => (o.capabilities || []).includes(c));
+    const org = has('claude_max') || has('claude_pro');
+    if (!org) console.log('USAGEERR NOPLAN');
+    else {
+      const ur = await fetch(`https://claude.ai/api/organizations/${org.uuid}/usage`);
+      if (!ur.ok) console.log('USAGEERR HTTP' + ur.status);
+      else { const u = await ur.json(), d = u.maple_sundial || {};
+        console.log('USAGEJSON' + JSON.stringify({ updatedAt: new Date().toISOString(), plan: org.capabilities.includes('claude_max') ? 'Max' : 'Pro', sessionPct: u.five_hour?.utilization_precise ?? u.five_hour?.utilization ?? 0, sessionResetsAt: u.five_hour?.resets_at ?? '', weeklyPct: u.seven_day?.utilization_precise ?? u.seven_day?.utilization ?? 0, weeklyResetsAt: u.seven_day?.resets_at ?? '', duetDayRemaining: d.daily_remaining_dollars ?? null, duetDayLimit: d.daily_limit_dollars ?? null, duetDayResetsAt: d.daily_resets_at ?? null, duetWeekUsed: d.used_dollars ?? null, duetWeekLimit: d.limit_dollars ?? null })); }
+    }
+  }
+} catch { console.log('USAGEERR NET'); }

