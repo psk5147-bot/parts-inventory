@@ -3,6 +3,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 Add-Type @"
 using System;using System.Runtime.InteropServices;
 public class HwW{[DllImport("user32.dll")]public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int g,uint f);
+[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);
 [DllImport("user32.dll")]public static extern int GetWindowLong(IntPtr h,int i);[DllImport("user32.dll")]public static extern int SetWindowLong(IntPtr h,int i,int v);}
 "@
 $own=$false; $mutex=New-Object Threading.Mutex($true,'HwacheonUsage',[ref]$own); if(-not $own){exit}
@@ -57,5 +58,5 @@ $Bar.Add_MouseLeftButtonDown({ $a=$w.Left; $w.DragMove(); if([math]::Abs($w.Left
 $tm=New-Object Windows.Threading.DispatcherTimer; $tm.Interval=[timespan]::FromSeconds(2)
 $tm.Add_Tick({ try{ End-Read; $gap= if((Test-Path "$D\error.txt") -and (Get-Item "$D\error.txt").Length -gt 3){120}else{600}
  if(((Get-Date)-$script:last).TotalSeconds -gt $gap){ Start-Read }
- $h=(New-Object Windows.Interop.WindowInteropHelper $w).Handle; [void][HwW]::SetWindowPos($h,[IntPtr](-1),0,0,0,0,0x13) }catch{} })
+ $h=(New-Object Windows.Interop.WindowInteropHelper $w).Handle; if([HwW]::FindWindow([NullString]::Value,'HWLEAVE') -eq [IntPtr]::Zero){ [void][HwW]::SetWindowPos($h,[IntPtr](-1),0,0,0,0,0x13) } }catch{} })
 Show-Data; Start-Read; $tm.Start(); [void]$w.ShowDialog()

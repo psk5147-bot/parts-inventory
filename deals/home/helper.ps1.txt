@@ -1,0 +1,101 @@
+﻿# 화천 도우미 (윈도우판, 2026-12-30). 맥미니의 나가기, 자리 비움, 창배치, 정리와 같은 일을 한다. 앱 안의 글이나 비밀번호는 읽지 않는다.
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type -IgnoreWarnings -WarningAction SilentlyContinue -ReferencedAssemblies System.Windows.Forms,System.Drawing,System.Core -TypeDefinition @"
+using System;using System.Collections.Generic;using System.Diagnostics;using System.Drawing;using System.IO;using System.Linq;using System.Runtime.InteropServices;using System.Text;using System.Windows.Forms;
+[Guid("5CDF2C82-841E-4546-9722-0CF74078229A"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]interface IVol{int a();int b();int GetCount(out int n);int c(float f,IntPtr g);int d(float f,IntPtr g);int e(out float f);int f(out float f);int g(uint i,float f,IntPtr g);int h(uint i,float f,IntPtr g);int i(uint i,out float f);int j(uint i,out float f);int SetMute([MarshalAs(UnmanagedType.Bool)]bool m,IntPtr g);int GetMute([MarshalAs(UnmanagedType.Bool)]out bool m);}
+[Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]interface IMeter{int GetPeak(out float f);}
+[Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]interface IDev{int Activate(ref Guid id,int ctx,IntPtr p,[MarshalAs(UnmanagedType.IUnknown)]out object o);}
+[Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]interface IEnum{int a(int f,int m,out IntPtr d);int GetDefault(int flow,int role,out IDev d);}
+[ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]class MMEnum{}
+public static class Snd{
+ static object Get(Type t){IDev d;((IEnum)(new MMEnum())).GetDefault(0,1,out d);Guid g=t.GUID;object o;d.Activate(ref g,23,IntPtr.Zero,out o);return o;}
+ public static bool Muted(){try{bool m;((IVol)Get(typeof(IVol))).GetMute(out m);return m;}catch{return false;}}
+ public static void Mute(bool m){try{((IVol)Get(typeof(IVol))).SetMute(m,IntPtr.Zero);}catch{}}
+ public static float Peak(){try{float f;((IMeter)Get(typeof(IMeter))).GetPeak(out f);return f;}catch{return 0;}}}
+public class Black:Form{public Black(Rectangle r){Text="HWLEAVE";FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;ShowInTaskbar=false;BackColor=Color.Black;Opacity=0.99;TopMost=true;Bounds=r;}
+ protected override bool ShowWithoutActivation{get{return true;}}
+ protected override CreateParams CreateParams{get{CreateParams c=base.CreateParams;c.ExStyle|=0x08000000|0x80|0x20|0x8;return c;}}}
+public class W{public IntPtr h;public string t,c,p;public Rectangle r;public bool min;}
+public class Helper:ApplicationContext{
+ [DllImport("user32.dll")]static extern bool SetProcessDPIAware();
+ delegate bool EP(IntPtr h,IntPtr l);[DllImport("user32.dll")]static extern bool EnumWindows(EP p,IntPtr l);[DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);[DllImport("user32.dll")]static extern bool IsIconic(IntPtr h);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetWindowText(IntPtr h,StringBuilder s,int n);[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassName(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);[StructLayout(LayoutKind.Sequential)]struct R{public int l,t,r,b;}[DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out R r);
+ [DllImport("dwmapi.dll")]static extern int DwmGetWindowAttribute(IntPtr h,int a,out R r,int n);[DllImport("dwmapi.dll")]static extern int DwmGetWindowAttribute(IntPtr h,int a,out int r,int n);
+ [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int g,uint f);[DllImport("user32.dll")]static extern bool ShowWindow(IntPtr h,int c);[DllImport("user32.dll")]static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")]static extern IntPtr GetWindow(IntPtr h,uint c);
+ struct LI{public uint cb;public uint t;}[DllImport("user32.dll")]static extern bool GetLastInputInfo(ref LI l);
+ [DllImport("powrprof.dll")]static extern uint CallNtPowerInformation(int l,IntPtr i,int il,out uint o,int ol);
+ string home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),D=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)+"\\hwacheon\\helper";
+ List<Black> wins=new List<Black>();int hold=0,n=0;bool armed=true,wasMuted,keepSnd;double grace=2.5;Point p0;DateTime t0,rest=DateTime.MinValue,quiet=DateTime.MinValue,heard=DateTime.MinValue,tidyAt=DateTime.MinValue;
+ List<string> tidyMsg;List<W> tidyT;Dictionary<IntPtr,int> done=new Dictionary<IntPtr,int>();HashSet<IntPtr> rooms=new HashSet<IntPtr>();bool first=true;
+ System.Windows.Forms.Timer tm=new System.Windows.Forms.Timer();
+ public static void Go(){SetProcessDPIAware();Application.Run(new Helper());}
+ void Log(string s){try{string f=D+"\\log.txt";if(File.Exists(f)&&new FileInfo(f).Length>300000)File.Delete(f);File.AppendAllText(f,DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ")+s+"\r\n",new UTF8Encoding(true));}catch{}}
+ Helper(){Log("시작, 화면 "+Screen.AllScreens.Length+"개");tm.Interval=250;tm.Tick+=delegate{try{Tick();}catch(Exception e){Log("오류 "+e.Message);}};tm.Start();
+  Application.ApplicationExit+=delegate{if(wins.Count>0)Back();};}
+ double Idle(){LI l=new LI();l.cb=8;GetLastInputInfo(ref l);return unchecked((uint)Environment.TickCount-l.t)/1000.0;}
+ bool Video(){uint s;CallNtPowerInformation(16,IntPtr.Zero,0,out s,4);return (s&2)!=0;}
+ bool Corner(){Rectangle f=Screen.AllScreens.OrderByDescending(s=>s.Bounds.Right).First().Bounds;Point p=Cursor.Position;return p.X>=f.Right-5&&p.X<=f.Right+1&&p.Y>=f.Bottom-5&&p.Y<=f.Bottom+1;}
+ bool Flag(){string f=home+"\\hwacheon-leave.flag";if(!File.Exists(f))return false;DateTime a=File.GetLastWriteTime(f);File.Delete(f);return (DateTime.Now-a).TotalSeconds<60;}
+ void Tick(){n++;
+  if(Flag()){if(wins.Count==0){grace=5;Log("나간다 신호");Leave(false);}return;}
+  if(wins.Count>0){Point p=Cursor.Position;if((DateTime.Now-t0).TotalSeconds<grace){p0=p;return;}if(Math.Abs(p.X-p0.X)>3||Math.Abs(p.Y-p0.Y)>3)Back();return;}
+  if(Corner()){hold++;if(hold>=8&&armed){armed=false;grace=2.5;Log("구석 신호");Leave(false);return;}}else{hold=0;armed=true;}
+  if(n%4==0){IdleCheck();Tidy();}
+  if(n%8==0)Layout(false);}
+ void IdleCheck(){double lim=270;string f=home+"\\hwacheon-idle.sec";double v;if(File.Exists(f)&&double.TryParse(File.ReadAllText(f).Trim(),out v)&&v>=5)lim=v;
+  if(Idle()<lim||File.Exists(home+"\\hwacheon-idle.off")){quiet=DateTime.MinValue;return;}
+  if((DateTime.Now-rest).TotalSeconds<lim){quiet=DateTime.MinValue;return;}
+  if(Snd.Peak()>0.0005f)heard=DateTime.Now;
+  if(Video()){rest=DateTime.Now;quiet=DateTime.MinValue;Log("자리 비움이지만 영상(또는 원격) 중이라 안 함");return;}
+  if(quiet==DateTime.MinValue){quiet=DateTime.Now;return;}
+  if((DateTime.Now-quiet).TotalSeconds<15)return;
+  quiet=DateTime.MinValue;grace=2.5;bool a=(DateTime.Now-heard).TotalSeconds<20;Log("자리 비움 "+(int)Idle()+"초"+(a?", 소리 나는 중이라 화면만":""));Leave(a);}
+ void Leave(bool k){keepSnd=k;wasMuted=Snd.Muted();if(!k)Snd.Mute(true);
+  foreach(Screen s in Screen.AllScreens){Black b=new Black(s.Bounds);b.Show();b.Bounds=s.Bounds;wins.Add(b);}
+  t0=DateTime.Now;p0=Cursor.Position;Log("나가기, 화면 "+wins.Count+"개, 전 음소거 "+wasMuted);if(!k)Pause();}
+ void Pause(){try{string x=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)+"\\Aside\\CLI\\current\\aside.exe";if(!File.Exists(x))return;
+  ProcessStartInfo i=new ProcessStartInfo(x,"repl --account u1 --agent other --title \"영상 멈춤\" --file \""+D+"\\pause.js\"");i.UseShellExecute=false;i.CreateNoWindow=true;Process.Start(i);}catch(Exception e){Log("영상 정지 실패 "+e.Message);}}
+ void Back(){foreach(Black b in wins)b.Close();wins.Clear();rest=DateTime.Now;if(!wasMuted&&!keepSnd)Snd.Mute(false);Log("돌아옴");}
+ List<W> List_(){List<W> o=new List<W>();EnumWindows(delegate(IntPtr h,IntPtr l){if(!IsWindowVisible(h))return true;StringBuilder t=new StringBuilder(300),c=new StringBuilder(99);GetWindowText(h,t,300);if(t.Length==0)return true;GetClassName(h,c,99);int ck=0;DwmGetWindowAttribute(h,14,out ck,4);if(ck!=0)return true;
+   uint p;GetWindowThreadProcessId(h,out p);W w=new W();w.h=h;w.t=t.ToString();w.c=c.ToString();w.min=IsIconic(h);try{w.p=Process.GetProcessById((int)p).ProcessName;}catch{w.p="";}
+   R r;if(DwmGetWindowAttribute(h,9,out r,16)!=0)GetWindowRect(h,out r);w.r=Rectangle.FromLTRB(r.l,r.t,r.r,r.b);o.Add(w);return true;},IntPtr.Zero);return o;}
+ bool Near(Rectangle a,Rectangle b){return Math.Abs(a.X-b.X)<=4&&Math.Abs(a.Y-b.Y)<=4&&Math.Abs(a.Right-b.Right)<=4&&Math.Abs(a.Bottom-b.Bottom)<=4;}
+ void Put(IntPtr h,Rectangle v){ShowWindow(h,4);R g,e;GetWindowRect(h,out g);if(DwmGetWindowAttribute(h,9,out e,16)!=0)e=g;
+  SetWindowPos(h,IntPtr.Zero,v.X-(e.l-g.l),v.Y-(e.t-g.t),v.Width+(e.l-g.l)+(g.r-e.r),v.Height+(e.t-g.t)+(g.b-e.b),0x14);}
+ void Want(string nm,W w,Rectangle v,bool max){int k;done.TryGetValue(w.h,out k);if(k>=99)return;
+  bool ok=Near(w.r,v);if(ok&&!w.min){done[w.h]=99;Log(nm+" 자리 맞음");return;}
+  if(k>=5){done[w.h]=99;Log(nm+" 못 맞춤 "+w.r+" 목표 "+v);return;}
+  if(max){ShowWindow(w.h,4);SetWindowPos(w.h,IntPtr.Zero,v.X+60,v.Y+60,v.Width-200,v.Height-200,0x14);ShowWindow(w.h,3);}else Put(w.h,v);done[w.h]=k+1;}
+ static bool Cal(W w){return w.p=="Aside"&&w.t.StartsWith("Google Calendar")&&!w.t.EndsWith(" - Aside");}
+ static bool Board(W w){return w.p=="Aside"&&w.t.Contains("새 매물판")&&!w.t.EndsWith(" - Aside");}
+ static bool Kk(W w){return w.p.StartsWith("KakaoTalk");}
+ void Layout(bool force){Screen[] a=Screen.AllScreens.OrderBy(s=>s.Bounds.X).ToArray();if(a.Length<2)return;Rectangle L=a[0].WorkingArea,Q=a[a.Length-1].WorkingArea;List<W> ws=List_();
+  if(force)done.Clear();
+  // 켠 지 오래된 뒤 도우미만 다시 살아났으면 이미 떠 있는 창은 건드리지 않는다
+  if(first){first=false;bool old=false;try{old=(DateTime.Now-Process.GetProcessesByName("explorer").Min(x=>x.StartTime)).TotalMinutes>6;}catch{}foreach(W w in ws){if(old)done[w.h]=99;if(old&&Kk(w))rooms.Add(w.h);}Log(old?"떠 있던 창은 그대로 둠":"켠 직후라 창을 맞춤");}
+  foreach(W w in ws){
+   if(Cal(w))Want("캘린더",w,L,true);
+   else if(Board(w))Want("새 매물판",w,new Rectangle(Q.X+780,Q.Y,Q.Width-780,Q.Height),false);
+   else if(Kk(w)&&w.t=="업무카톡")Want("업무카톡",w,new Rectangle(Q.X,Q.Y,380,Q.Height),false);
+   else if(Kk(w)&&w.t=="카카오톡"&&w.r.Height>450)Want("카톡목록",w,new Rectangle(Q.X+380,Q.Y,400,Q.Height),false);
+   else if(Kk(w)&&!w.min&&!rooms.Contains(w.h)){rooms.Add(w.h);
+    if(w.t!="KakaoTalkUI"&&w.t!="카카오톡"&&GetWindow(w.h,4)==IntPtr.Zero&&w.r.Width>=300&&w.r.Width<=800&&w.r.Height>=450&&!new[]{"설정","사진","동영상","프로필","로그인","파일","캘린더"}.Any(x=>w.t.Contains(x))){Put(w.h,new Rectangle(Q.X+380,Q.Y,380,Q.Height));Log("카톡방 붙임");}}}}
+ static readonly string[] KEEP={"aside","kakaotalk","kakaotalkui","explorer","claude","powershell","windowsterminal","notepad","remoting_native_messaging_host","textinputhost"};
+ void Tidy(){string f=home+"\\hwacheon-tidy.request",o=home+"\\hwacheon-tidy.result";
+  if(File.Exists(f)){string[] q=File.ReadAllLines(f,Encoding.UTF8).Select(x=>x.Trim().Trim('\uFEFF')).Where(x=>x.Length>0&&x!="정리").ToArray();File.Delete(f);if(File.Exists(o))File.Delete(o);
+   tidyMsg=new List<string>();tidyT=new List<W>();
+   foreach(string x in q){string y=x.ToLower().Replace(".exe","");if(KEEP.Contains(y)||y=="applicationframehost"){tidyMsg.Add("끄지 않는 앱: "+x);continue;}
+    List<W> m=List_().Where(w=>!KEEP.Contains(w.p.ToLower())&&((w.p.ToLower()==y)||w.t==x)).ToList();if(m.Count==0)tidyMsg.Add("켜져 있지 않음: "+x);foreach(W w in m){if(tidyT.Any(z=>z.h==w.h))continue;tidyT.Add(w);PostMessage(w.h,0x10,IntPtr.Zero,IntPtr.Zero);}}
+   List<W> l=List_();string sp=Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+   foreach(string s in Directory.GetFiles(sp,"*.lnk")){string b=Path.GetFileName(s);if((b.Contains("캘린더")&&!l.Any(Cal))||(b.Contains("매물판")&&!l.Any(Board))){try{Process.Start(s);tidyMsg.Add("다시 연 창: "+Path.GetFileNameWithoutExtension(s));}catch{}}}
+   Layout(true);tidyAt=DateTime.Now;Log("정리 요청 "+string.Join(", ",q));return;}
+  if(tidyMsg!=null&&(DateTime.Now-tidyAt).TotalSeconds>15){List<W> l=List_();List<string> r=new List<string>();r.Add("시각: "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+   r.Add("끈 앱: "+string.Join(", ",tidyT.Where(z=>!l.Any(w=>w.h==z.h)).Select(z=>z.t).DefaultIfEmpty("없음")));string st=string.Join(", ",tidyT.Where(z=>l.Any(w=>w.h==z.h)).Select(z=>z.t));if(st!="")r.Add("안 꺼진 앱(저장할 것이 있을 수 있음): "+st);
+   r.AddRange(tidyMsg);r.Add("보이는 창:");foreach(W w in l.Where(w=>w.p!="powershell"&&w.c!="Progman"&&w.p!="TextInputHost"))r.Add("- "+w.p+" / "+w.t+" / "+(w.min?"내려둠":w.r.X+","+w.r.Y+" "+w.r.Width+"x"+w.r.Height));
+   File.WriteAllLines(o,r.ToArray(),new UTF8Encoding(true));tidyMsg=null;Log("정리 끝");}}
+}
+"@
+$own=$false; $mutex=New-Object Threading.Mutex($true,'HwacheonHelper',[ref]$own); if(-not $own){exit}
+[Helper]::Go()

@@ -1,0 +1,15 @@
+// 2026-12-17: 나간다 = 유튜브처럼 '일시정지'만(음소거·끄기 아님, 사장님 정정). SOOP(아프리카) 라이브는 pause() 후 플레이어가 스스로 다시 재생하므로,
+// 사용자가 직접 누르기 전까지 자동 재생만 막는다. 소리 설정은 건드리지 않는다.
+const tabs = await listBrowserTabs(); let n = 0, mu = 0;
+// 2026-12-27: 음악 전용 사이트는 멈추지 않고 재생 중인 수만 센다
+const MUSIC = /^https?:\/\/([\w-]+\.)*(music\.youtube\.com|melon\.com|genie\.co\.kr|bugs\.co\.kr|vibe\.naver\.com|music-flo\.com|open\.spotify\.com|music\.apple\.com|soundcloud\.com)(\/|$)/;
+for (const t of tabs) { try { const p = await attachBrowserTab(t.targetId);
+  if (MUSIC.test(t.url || '')) { for (const f of p.frames()) { try { mu += await f.evaluate(() => [...document.querySelectorAll('video,audio')].filter(m => !m.paused && !m.muted).length); } catch (e) {} } continue; }
+  for (const f of p.frames()) { try { n += await f.evaluate(() => {
+    let c = 0;
+    if (!window.__asideHold) { window.__asideHold = true;
+      document.addEventListener('play', e => { if (!(navigator.userActivation && navigator.userActivation.isActive)) e.target.pause(); }, true); }
+    document.querySelectorAll('video,audio').forEach(m => { if (!m.paused) { c++; m.pause(); } });
+    return c; }); } catch (e) {} }
+} catch (e) {} }
+console.log('paused=' + n + ' music=' + mu);
