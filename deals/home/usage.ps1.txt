@@ -1,0 +1,61 @@
+﻿# 화천 클로드 사용량 (윈도우판, 2026-12-30). 맥미니 메뉴 막대 표시와 같은 자료. 비밀번호와 쿠키는 저장하지 않는다.
+Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+Add-Type @"
+using System;using System.Runtime.InteropServices;
+public class HwW{[DllImport("user32.dll")]public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int g,uint f);
+[DllImport("user32.dll")]public static extern int GetWindowLong(IntPtr h,int i);[DllImport("user32.dll")]public static extern int SetWindowLong(IntPtr h,int i,int v);}
+"@
+$own=$false; $mutex=New-Object Threading.Mutex($true,'HwacheonUsage',[ref]$own); if(-not $own){exit}
+$D="$env:LOCALAPPDATA\hwacheon\usage"; $exe="$env:LOCALAPPDATA\Aside\CLI\current\aside.exe"
+[xml]$x=@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="클로드 사용량" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight" FontFamily="Malgun Gothic" UseLayoutRounding="True">
+<StackPanel>
+<Border x:Name="Bar" Background="#F21E1E22" CornerRadius="0,0,8,8" BorderBrush="#66FFFFFF" BorderThickness="1,0,1,1" Padding="10,2,10,4" Cursor="Hand" HorizontalAlignment="Center">
+<StackPanel Orientation="Horizontal">
+<StackPanel Margin="0,0,14,0"><TextBlock x:Name="T1" Foreground="White" FontSize="12.5" FontWeight="Bold" Text="클로드 -"/><Border Background="#55FFFFFF" CornerRadius="1.5" Height="3" Width="74" HorizontalAlignment="Left"><Border x:Name="G1" CornerRadius="1.5" HorizontalAlignment="Left" Width="0" Background="#8FE89E"/></Border></StackPanel>
+<StackPanel><TextBlock x:Name="T2" Foreground="White" FontSize="12.5" FontWeight="Bold" Text="듀엣 -"/><Border Background="#55FFFFFF" CornerRadius="1.5" Height="3" Width="74" HorizontalAlignment="Left"><Border x:Name="G2" CornerRadius="1.5" HorizontalAlignment="Left" Width="0" Background="#8FE89E"/></Border></StackPanel>
+</StackPanel></Border>
+<Border x:Name="More" Visibility="Collapsed" Background="#F81E1E22" CornerRadius="10" BorderBrush="#66FFFFFF" BorderThickness="1" Padding="16,12" Margin="0,4,0,0"><TextBlock x:Name="Info" Foreground="White" FontSize="13" LineHeight="22"/></Border>
+</StackPanel></Window>
+'@
+$w=[Windows.Markup.XamlReader]::Load((New-Object Xml.XmlNodeReader $x))
+$Bar,$T1,$G1,$T2,$G2,$More,$Info='Bar','T1','G1','T2','G2','More','Info'|%{$w.FindName($_)}
+$script:proc=$null; $script:task=$null; $script:last=[datetime]::MinValue; $script:moved=$false; $script:cx=$null
+$posF="$D\pos.txt"; if(Test-Path $posF){ try{$script:cx=[double](Get-Content $posF -Raw)}catch{} }
+function Place{ $s=[Windows.SystemParameters]::PrimaryScreenWidth; if($null -eq $script:cx){$script:cx=$s/2}
+ $l=$script:cx-$w.ActualWidth/2; $w.Left=[math]::Max(0,[math]::Min($s-$w.ActualWidth,$l)); $w.Top=0 }
+function Brush($f){ $c=if($f -ge 0.8){'#FF5A4D'}elseif($f -ge 0.5){'#FF9E0A'}else{'#8FE89E'}; New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($c)) }
+function When($t){ if(-not $t){return '아직 안 씀'}; ([DateTimeOffset]::Parse($t,[Globalization.CultureInfo]::InvariantCulture)).LocalDateTime.ToString('M/d(ddd) HH:mm',[Globalization.CultureInfo]'ko-KR') }
+function Gauge($g,$f){ $f=[math]::Max(0,[math]::Min(1,$f)); $g.Width=[math]::Max(3,74*$f); $g.Background=(Brush $f) }
+function Show-Data{ $err=''; if(Test-Path "$D\error.txt"){$err=[IO.File]::ReadAllText("$D\error.txt",[Text.Encoding]::UTF8)}
+ if(-not (Test-Path "$D\widget.json")){ $Info.Text= if($err){$err}else{'읽는 중입니다.'}; return }
+ $u=[IO.File]::ReadAllText("$D\widget.json",[Text.Encoding]::UTF8)|ConvertFrom-Json
+ $T1.Text="클로드 $([math]::Round($u.weeklyPct))%"; Gauge $G1 ($u.weeklyPct/100)
+ $t="클로드 ($($u.plan))`n5시간 제한   $([math]::Round($u.sessionPct))% 사용   초기화 $(When $u.sessionResetsAt)`n주간 제한   $([math]::Round($u.weeklyPct))% 사용   초기화 $(When $u.weeklyResetsAt)"
+ if($u.duetDayLimit -gt 0){ $f=($u.duetDayLimit-$u.duetDayRemaining)/$u.duetDayLimit; $T2.Text="듀엣 $([math]::Round($f*100))%"; Gauge $G2 $f
+  $t+="`n`n듀엣`n오늘   `$$([math]::Round($u.duetDayRemaining,1)) 남음 / `$$($u.duetDayLimit)   초기화 $(When $u.duetDayResetsAt)" }else{ $T2.Text='듀엣 없음'; $G2.Width=0 }
+ if($u.duetWeekLimit -gt 0){ $t+="`n이번 주   `$$([math]::Round($u.duetWeekLimit-$u.duetWeekUsed)) 남음 / `$$($u.duetWeekLimit)" }
+ $t+="`n`n읽은 시각 $(When $u.updatedAt)"; if($err){$t+="`n$err"}; $Info.Text=$t
+ $Bar.Opacity= if($err){0.6}else{1} }
+function Start-Read{ if($script:proc){return}; $script:last=Get-Date
+ if(-not (Test-Path $exe)){ [IO.File]::WriteAllText("$D\error.txt",'Aside 명령 도구가 없습니다.'); return }
+ $p=New-Object Diagnostics.ProcessStartInfo; $p.FileName=$exe; $p.Arguments='repl --account u1 --agent other --title "사용량 새로고침" --file "'+$D+'\refresh.js"'
+ $p.UseShellExecute=$false; $p.CreateNoWindow=$true; $p.RedirectStandardOutput=$true; $p.StandardOutputEncoding=[Text.Encoding]::UTF8
+ try{ $script:proc=[Diagnostics.Process]::Start($p); $script:task=$script:proc.StandardOutput.ReadToEndAsync() }catch{ $script:proc=$null } }
+function End-Read{ if(-not $script:proc){return}
+ if(-not $script:task.IsCompleted){ if(((Get-Date)-$script:last).TotalSeconds -gt 90){ try{$script:proc.Kill()}catch{}; $script:proc=$null; [IO.File]::WriteAllText("$D\error.txt",'Aside가 응답하지 않습니다.'); Show-Data }; return }
+ $o=$script:task.Result; $script:proc.Dispose(); $script:proc=$null
+ if($o -match 'USAGEJSON(\{.*\})'){ [IO.File]::WriteAllText("$D\widget.json",$matches[1]); [IO.File]::WriteAllText("$D\error.txt",'') }
+ elseif($o -match 'USAGEERR LOGIN'){ [IO.File]::WriteAllText("$D\error.txt",'Aside에서 claude.ai에 로그인해 주세요.') }
+ elseif($o -match 'USAGEERR NOPLAN'){ [IO.File]::WriteAllText("$D\error.txt",'로그인된 claude.ai에 유료 구독이 없습니다.') }
+ else{ [IO.File]::WriteAllText("$D\error.txt",'지금은 못 읽었습니다. Aside가 켜져 있으면 잠시 뒤 다시 읽습니다.') }
+ Show-Data }
+$w.Add_SourceInitialized({ $h=(New-Object Windows.Interop.WindowInteropHelper $w).Handle; [void][HwW]::SetWindowLong($h,-20,([HwW]::GetWindowLong($h,-20) -bor 0x08000080)) })
+$w.Add_SizeChanged({ Place }); $w.Add_ContentRendered({ Place })
+# 끌면 옆으로 옮겨지고, 그냥 누르면 자세히
+$Bar.Add_MouseLeftButtonDown({ $a=$w.Left; $w.DragMove(); if([math]::Abs($w.Left-$a) -gt 4){ $script:cx=$w.Left+$w.ActualWidth/2; Set-Content $posF $script:cx; Place }else{ $w.Top=0; $w.Left=$a; $More.Visibility= if($More.IsVisible){'Collapsed'}else{'Visible'}; if($More.IsVisible){Start-Read} } })
+$tm=New-Object Windows.Threading.DispatcherTimer; $tm.Interval=[timespan]::FromSeconds(2)
+$tm.Add_Tick({ try{ End-Read; $gap= if((Test-Path "$D\error.txt") -and (Get-Item "$D\error.txt").Length -gt 3){120}else{600}
+ if(((Get-Date)-$script:last).TotalSeconds -gt $gap){ Start-Read }
+ $h=(New-Object Windows.Interop.WindowInteropHelper $w).Handle; [void][HwW]::SetWindowPos($h,[IntPtr](-1),0,0,0,0,0x13) }catch{} })
+Show-Data; Start-Read; $tm.Start(); [void]$w.ShowDialog()
