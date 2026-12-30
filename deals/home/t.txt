@@ -1,5 +1,5 @@
-Clear-Host; Remove-Item "$HOME\hwacheon-idle.sec" -ErrorAction SilentlyContinue
+﻿Clear-Host; Remove-Item "$HOME\hwacheon-idle.sec" -ErrorAction SilentlyContinue
 [IO.File]::WriteAllText("$HOME\hwacheon-tidy.request","계산기"); Start-Sleep 21
 Get-Content "$HOME\hwacheon-tidy.result" -Encoding UTF8; Get-Content "$env:LOCALAPPDATA\hwacheon\helper\log.txt" -Encoding UTF8 -Tail 9
 "idle.sec $(Test-Path "$HOME\hwacheon-idle.sec")"
-"END-T1"
+"END-T2"

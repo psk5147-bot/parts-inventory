@@ -1,8 +1,8 @@
-Clear-Host; $f="$HOME\.aside\u\1\AGENTS.md"; $e=New-Object Text.UTF8Encoding($false); $t=[IO.File]::ReadAllText($f,$e)
+﻿Clear-Host; $f="$HOME\.aside\u\1\AGENTS.md"; $e=New-Object Text.UTF8Encoding($false); $t=[IO.File]::ReadAllText($f,$e)
 $b="$HOME\Documents\aside-backup-20261230"; New-Item -ItemType Directory -Force $b | Out-Null; [IO.File]::WriteAllText("$b\AGENTS-before-helper.md",$t,$e)
 $wc=New-Object Net.WebClient; $wc.Encoding=$e; $n=$wc.DownloadString("https://psk5147-bot.github.io/parts-inventory/deals/home/rule-win.txt?$(Get-Random)")
 $m=[regex]::Matches($t,'(?ms)^## 윈도우 컴퓨터일 때만.*?(?=^## |\z)'); "before $($t.Length) section $($m.Count)"
 if($m.Count -eq 1 -and $n.StartsWith('## 윈도우')){ $o=$t.Substring(0,$m[0].Index)+$n+$t.Substring($m[0].Index+$m[0].Length); [IO.File]::WriteAllText($f,$o,$e) }
 $c=[IO.File]::ReadAllText($f,$e); "after $($c.Length) new $($c.Contains('hwacheon-tidy.result')) same-front $($c.Substring(0,$m[0].Index) -eq $t.Substring(0,$m[0].Index))"
 ($c -split "`n") | ? { $_ -like '## *' }
-"END-R1"
+"END-R2"
