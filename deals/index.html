@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="새 매물판">
-<meta name="hw-ver" content="20261228-33"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
+<meta name="hw-ver" content="20261230-35"><!-- 화면을 고쳐 올릴 때 이 값을 바꾼다(켜 둔 휴대폰 앱이 새 판을 알아채는 표시) -->
 <title>새 매물판</title><style>
 /* 새 매물판 휴대폰용 (2026-12-25). 자료는 로그인한 대표·문과장만 풀 수 있다. 설명: 사장님 맥 integrations/deal-board/README.md */
 @font-face{font-family:GS;src:url(GmarketSansBold.woff2) format("woff2");font-display:swap}
@@ -592,6 +592,8 @@ const shutAll = () => SHS.forEach(i => { $(i).hidden = true; });
 const shut = () => { if (shOpen()) { shutAll(); if (history.state && history.state.sh) history.back(); } };
 const sheet = i => { const was = shOpen(); SHS.forEach(j => { $(j).hidden = j !== i; }); if (!was) history.pushState({ sh: 1 }, ''); };
 $('wbtn').onclick = () => { if (ROLE !== 'moon') return; sheet('sh'); };
+// 문과장 집 컴퓨터(윈도우)만: 바로가기 주소에 ?flea=1 이 붙어 있으면 벼룩시장 글쓰기 두 칸이 휴대길(bossking0) 창을 여는 윈도우 연결(hwflea185:, hwflea186:)을 부른다(2026-12-30 사장님). 다른 기기는 그대로다
+try { if (!DAD && HWPC && /Windows/.test(navigator.userAgent)) { if (/[?&]flea=1(&|$)/.test(location.search)) localStorage.hwFleaApp = '1'; if (localStorage.hwFleaApp === '1') for (const n of ['185', '186']) { const a = $('w' + n); a.href = 'hwflea' + n + ':open'; a.removeAttribute('target'); } } } catch {}
 $('shx').onclick = $('dgx').onclick = shut; SHS.forEach(i => $(i).addEventListener('click', e => { if (e.target === $(i)) shut(); }));
 addEventListener('popstate', shutAll); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 // 당근 검색어 고르는 창의 네 칸(주소 형식과 새 창으로 여는 방식은 예전 당근 칸과 같다)
