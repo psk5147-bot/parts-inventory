@@ -1,0 +1,16 @@
+Clear-Host
+Add-Type @"
+using System;using System.Text;using System.Runtime.InteropServices;using System.Collections.Generic;
+public class E1{delegate bool P(IntPtr h,IntPtr l);[DllImport("user32.dll")]static extern bool EnumWindows(P p,IntPtr l);[DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetWindowText(IntPtr h,StringBuilder s,int n);[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassName(IntPtr h,StringBuilder s,int n);
+[DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);public struct R{public int l,t,r,b;}[DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out R r);
+public static List<string> L(){var o=new List<string>();EnumWindows((h,l)=>{if(!IsWindowVisible(h))return true;var t=new StringBuilder(200);GetWindowText(h,t,200);if(t.Length==0)return true;var c=new StringBuilder(99);GetClassName(h,c,99);uint p;GetWindowThreadProcessId(h,out p);R r;GetWindowRect(h,out r);
+string n="";try{n=System.Diagnostics.Process.GetProcessById((int)p).ProcessName;}catch{}string s=t.ToString();if(s.Length>45)s=s.Substring(0,45);o.Add(n+" | "+c+" | "+s+" | "+r.l+","+r.t+" "+(r.r-r.l)+"x"+(r.b-r.t));return true;},IntPtr.Zero);return o;}}
+"@
+[E1]::L()
+Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Screen]::AllScreens | % { "$($_.DeviceName) $($_.Bounds) $($_.Primary)" }
+'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | % { (Get-Item $_).Property }
+powercfg /q scheme_current sub_video videoidle | Select-Object -Last 3
+(Get-ItemProperty 'HKCU:\Control Panel\Desktop').ScreenSaveActive
+Select-String -Path "$HOME\.aside\u\1\AGENTS.md" -Pattern '^## ' -Encoding UTF8 | % { $_.Line }
+"END-D"
