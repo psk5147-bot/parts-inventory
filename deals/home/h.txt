@@ -12,4 +12,4 @@ Register-ScheduledTask -TaskName 'HwacheonHelper' -Action $a -Trigger $t -Settin
 Start-ScheduledTask HwacheonHelper; Start-Sleep 9
 Get-CimInstance Win32_Process -Filter "name='powershell.exe'" | ? { $_.CommandLine -like '*hwacheon\helper*' } | % { "on $($_.ProcessId)" }
 Get-Content "$d\log.txt" -Encoding UTF8 -Tail 14
-"END-H1"
+"END-H2"

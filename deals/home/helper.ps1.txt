@@ -69,7 +69,9 @@ public class Helper:ApplicationContext{
   if(k>=5){done[w.h]=99;Log(nm+" 못 맞춤 "+w.r+" 목표 "+v);return;}
   if(max){ShowWindow(w.h,4);SetWindowPos(w.h,IntPtr.Zero,v.X+60,v.Y+60,v.Width-200,v.Height-200,0x14);ShowWindow(w.h,3);}else Put(w.h,v);done[w.h]=k+1;}
  static bool Cal(W w){return w.p=="Aside"&&w.t.StartsWith("Google Calendar")&&!w.t.EndsWith(" - Aside");}
- static bool Board(W w){return w.p=="Aside"&&w.t.Contains("새 매물판")&&!w.t.EndsWith(" - Aside");}
+ static bool Board(W w){return w.p=="Aside"&&w.t.StartsWith("새 매물판");}
+ // 매물판 창에서 다른 탭을 보고 있을 수 있어, 그 자리에 Aside 창이 있으면 또 열지 않는다
+ static bool BoardSpot(W w){int q=Screen.AllScreens.Max(s=>s.Bounds.X);return Board(w)||(w.p=="Aside"&&!w.min&&w.t.EndsWith(" - Aside")&&w.r.X>=q+600);}
  static bool Kk(W w){return w.p.StartsWith("KakaoTalk");}
  void Layout(bool force){Screen[] a=Screen.AllScreens.OrderBy(s=>s.Bounds.X).ToArray();if(a.Length<2)return;Rectangle L=a[0].WorkingArea,Q=a[a.Length-1].WorkingArea;List<W> ws=List_();
   if(force)done.Clear();
@@ -89,7 +91,8 @@ public class Helper:ApplicationContext{
    foreach(string x in q){string y=x.ToLower().Replace(".exe","");if(KEEP.Contains(y)||y=="applicationframehost"){tidyMsg.Add("끄지 않는 앱: "+x);continue;}
     List<W> m=List_().Where(w=>!KEEP.Contains(w.p.ToLower())&&((w.p.ToLower()==y)||w.t==x)).ToList();if(m.Count==0)tidyMsg.Add("켜져 있지 않음: "+x);foreach(W w in m){if(tidyT.Any(z=>z.h==w.h))continue;tidyT.Add(w);PostMessage(w.h,0x10,IntPtr.Zero,IntPtr.Zero);}}
    List<W> l=List_();string sp=Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-   foreach(string s in Directory.GetFiles(sp,"*.lnk")){string b=Path.GetFileName(s);if((b.Contains("캘린더")&&!l.Any(Cal))||(b.Contains("매물판")&&!l.Any(Board))){try{Process.Start(s);tidyMsg.Add("다시 연 창: "+Path.GetFileNameWithoutExtension(s));}catch{}}}
+   foreach(string s in Directory.GetFiles(sp,"*.lnk")){string b=Path.GetFileName(s);if((b.Contains("캘린더")&&!l.Any(Cal))||(b.Contains("매물판")&&!l.Any(BoardSpot))){try{Process.Start(s);tidyMsg.Add("다시 연 창: "+Path.GetFileNameWithoutExtension(s));}catch{}}}
+   if(!l.Any(Board)&&l.Any(BoardSpot))tidyMsg.Add("오른쪽 Aside 창이 다른 탭을 보이고 있음: "+l.First(BoardSpot).t);
    Layout(true);tidyAt=DateTime.Now;Log("정리 요청 "+string.Join(", ",q));return;}
   if(tidyMsg!=null&&(DateTime.Now-tidyAt).TotalSeconds>15){List<W> l=List_();List<string> r=new List<string>();r.Add("시각: "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
    r.Add("끈 앱: "+string.Join(", ",tidyT.Where(z=>!l.Any(w=>w.h==z.h)).Select(z=>z.t).DefaultIfEmpty("없음")));string st=string.Join(", ",tidyT.Where(z=>l.Any(w=>w.h==z.h)).Select(z=>z.t));if(st!="")r.Add("안 꺼진 앱(저장할 것이 있을 수 있음): "+st);
