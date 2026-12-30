@@ -1,0 +1,4 @@
+﻿Clear-Host; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8
+& "$env:LOCALAPPDATA\Aside\CLI\current\aside.exe" exec --account u1 --permission full-access --timeout 4m "나간다" 2>&1 | Select-Object -Last 14
+Get-Content "$env:LOCALAPPDATA\hwacheon\helper\log.txt" -Encoding UTF8 -Tail 6
+"END-X1"
