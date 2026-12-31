@@ -65,7 +65,7 @@ header button{height:44px;min-width:44px;border-radius:10px}
 .z{padding:26px;text-align:center;color:#6a7079}
 </style></head><body>
 <header><button id="p" aria-label="지난달">◀</button><div id="m"></div><button id="q" aria-label="다음달">▶</button><button id="o">오늘</button></header>
-<div id="n"></div><div class="w"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span style="color:#d93025">일</span></div>
+<div id="n"></div><div class="w"><span style="color:#d93025">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div id="g"></div>
 <div id="al"><div id="ah"><b id="at"></b><button id="ax">닫기</button></div><div id="ae"></div><div id="ab"></div></div>
 <div id="pd"></div><div id="pk"></div>
@@ -82,7 +82,7 @@ function call(f,a,ok,bad){var c=new AbortController(),t=setTimeout(function(){c.
 var $=function(i){return document.getElementById(i)},seq=0,L=[],first,cnt,ym=today().slice(0,7),mem={};
 function today(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
 function add(s,n){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
-function dow(s){return (new Date(s+'T00:00:00Z').getUTCDay()+6)%7}
+function dow(s){return new Date(s+'T00:00:00Z').getUTCDay()}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function shift(n){var y=+ym.slice(0,4),m=+ym.slice(5)-1+n,d=new Date(Date.UTC(y,m,1));ym=d.toISOString().slice(0,7);load()}
 function of(s){return L.filter(function(e){return e.a<=s&&s<=e.b}).sort(function(a,b){return (b.c<0)-(a.c<0)||a.on-b.on||a.c-b.c||a.at-b.at})}
@@ -96,7 +96,7 @@ function load(k){k=+k||0;var q=++seq,f=ym+'-01';first=add(f,-dow(f));var last=ne
  call('month',[first,cnt],function(r){if(q!=seq)return;if(L.some(function(e){return e.busy})){say('');return}W=r.w;try{localStorage.setItem(PX+'W',JSON.stringify(W))}catch(e){}var op=L.filter(function(e){return e.open}).map(function(e){return e.id+e.a});L=r.e;L.forEach(function(e){if(op.indexOf(e.id+e.a)>=0)e.open=true});keep();say(W.length?'꾹 누르면 잠깐 보기, 톡 누르면 들어가기':'보기만 되는 주소입니다',!W.length);draw();jump=null;quick()},function(e){if(q!=seq)return;if(e.stop){L=[];draw();say('막힌 주소입니다. 새 주소를 받아 주세요',1);return}if(k<4){say('다시 연결하는 중');setTimeout(function(){if(q==seq)load(k+1)},800*(k+1))}else say('연결이 안 됩니다. "오늘"을 누르면 다시 불러옵니다',1)})}
 function keep(){mem[ym]=L;try{localStorage.setItem(PX+ym,JSON.stringify(L.map(function(e){var o={};for(var k in e)if(k!='busy'&&k!='open')o[k]=e[k];return o})))}catch(e){}}
 function draw(){var g=$('g');g.textContent='';var fit=Math.max(1,Math.floor((g.clientHeight/(cnt/7)-27)/15)),t=today();
- for(var i=0;i<cnt;i++)(function(s){var v=of(s),c=el('button','c'+(s.slice(0,7)!=ym?' out':'')+(dow(s)==6||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':''));
+ for(var i=0;i<cnt;i++)(function(s){var v=of(s),c=el('button','c'+(s.slice(0,7)!=ym?' out':'')+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':''));
   c.setAttribute('aria-label',+s.slice(5,7)+'월 '+(+s.slice(8))+'일, 일정 '+v.length+'개');c.appendChild(el('span','d',+s.slice(8)));
   var show=v.length>fit?fit-1:v.length;v.slice(0,show).forEach(function(e){var x=el('span','e'+(e.on?' on':''),(e.on?'✓':'')+e.t);x.style.background=e.color;c.appendChild(x)});
   if(v.length>show)c.appendChild(el('span','x','+'+(v.length-show)));
@@ -104,12 +104,12 @@ function draw(){var g=$('g');g.textContent='';var fit=Math.max(1,Math.floor((g.c
  if(all)list()}
 // 톡: 그달 일정을 날짜별로 모두 펼친다(누른 날이 맨 위). 체크, 수정, 삭제, 추가는 모두 여기서 한다
 var all=false,held=false,hold=0,to=null,jump=null;
-function name(s){return +s.slice(5,7)+'월 '+(+s.slice(8))+'일 ('+'월화수목금토일'[dow(s)]+')'}
+function name(s){return +s.slice(5,7)+'월 '+(+s.slice(8))+'일 ('+'일월화수목금토'[dow(s)]+')'}
 function list(){var b=$('ab'),y=b.scrollTop,n=0,t=today(),G={},an=null,off=0;
  [].forEach.call(b.children,function(g){if(g.dataset.d&&g.offsetTop<=y){an=g.dataset.d;off=y-g.offsetTop}});b.textContent='';
  for(var i=0;i<cnt;i++)(function(s){var v=of(s),inm=s.slice(0,7)==ym;if(s!=to&&(!v.length||!inm))return;
   var left=v.filter(function(e){return e.c>=0&&!e.on}).length;if(inm)n+=left;
-  var h=el('div','dh'+(dow(s)==6||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':'')),x=el('span','',name(s));
+  var h=el('div','dh'+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':'')),x=el('span','',name(s));
   x.appendChild(el('small','',(s==t?'오늘 · ':'')+(left?'남은 일 '+left:v.some(function(e){return e.c>=0})?'모두 완료':'')));h.appendChild(x);
   if(W.length){var p=el('button','','+ 일정');p.setAttribute('aria-label',name(s)+' 일정 추가');p.onclick=function(){form(null,s)};h.appendChild(p)}
   var g=el('div');g.dataset.d=s;G[s]=g;g.appendChild(h);b.appendChild(g);

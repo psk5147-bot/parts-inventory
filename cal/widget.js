@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '11판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '12판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -75,11 +75,11 @@ function slim(e) {
 function live() { return NOW - st.selAt < 20 * 6e4 && NOW >= st.selAt; }   // 고른 날·달은 20분 동안만
 function moAdd(mo, n) { const k = +mo.slice(0, 4) * 12 + +mo.slice(5) - 1 + n; return Math.floor(k / 12) + '-' + ('0' + (k % 12 + 1)).slice(-2); }
 function goMo(x) { st.mo = /^\d{4}-(0[1-9]|1[0-2])$/.test(x || '') && x !== T.slice(0, 7) && Math.abs(diff(T, x + '-15')) < 800 ? x : ''; st.selAt = NOW; st.pg = 0; }
-// W: 지난 7일부터 21일(오늘, 일주일, 밀린 일). M: 이번 달 달력 6주(월요일 시작)
+// W: 지난 7일부터 21일(오늘, 일주일, 밀린 일). M: 이번 달 달력 6주(일요일 시작)
 function range(kind, mo) {
   if (kind === 'W') return [addDays(T, -7), 21];
   const first = (kind === 'M' ? T.slice(0, 7) : mo || MO) + '-01';
-  return [addDays(first, -((dow(first) + 6) % 7)), 42];
+  return [addDays(first, -dow(first)), 42];
 }
 function keep(kind, g, j) {
   if (!j || !j.ok || !j.r || !Array.isArray(j.r.e)) throw new Error('bad');
@@ -673,7 +673,7 @@ function vPeople(p, iw, ih, m) {
   matrix(p, iw, room, XL ? days : days.slice(0, 4), m);
   p.addSpacer(); foot(p, m);
 }
-// 한 달 달력(월요일 시작). kind: mini 숫자만 / dots 사람 색 점 / chips 제목(한 일정을 두 줄까지)
+// 한 달 달력(일요일 시작). kind: mini 숫자만 / dots 사람 색 점 / chips 제목(한 일정을 두 줄까지)
 // 제목 칸 달력의 주별 높이: 일정이 적은 주는 낮게 잡아 남는 높이를 아래 목록에 준다. want는 그 주 제목을 다 적는 데 드는 높이
 function calRows(cw, cap, g0, rows) {
   const w = cw - 2, two = t => brk(t, w * 1.13, 9)[1] ? 2 : 1, out = [];
@@ -687,7 +687,7 @@ function calRows(cw, cap, g0, rows) {
 function grid(p, cw, chh, kind, g0, rows, hs) {
   const gp = kind === 'mini' ? 0 : Math.max(0, Math.min(5, Math.floor((IW - cw * 7) / 6)));   // 남는 폭은 칸 사이에 나눠 오른쪽 끝을 맞춘다
   const hh = kind === 'mini' ? 15 : BIG ? 20 : 17, hd = p.addStack();
-  '월화수목금토일'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 6 ? C.red : C.dim, 's'); });
+  '일월화수목금토'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 0 ? C.red : C.dim, 's'); });
   const nf = kind === 'mini' ? 12 : BIG ? 16 : 13, mon = MO || T.slice(0, 7);
   let total = hh;
   for (let r = 0; r < rows; r++) {
@@ -777,7 +777,7 @@ function vDay(p, iw, ih, m, s) {
 function vCal(p, iw, ih, m) {
   const cm = MO || T.slice(0, 7);
   if (ACT === 'act' && (FAM === 'large' || XL) && live() && st.day && st.day >= D.s && st.day < addDays(D.s, D.n)) return vDay(p, iw, ih, m, st.day);
-  const first = cm + '-01', off = (dow(first) + 6) % 7, nd = new Date(Date.UTC(+cm.slice(0, 4), +cm.slice(5), 0)).getUTCDate();
+  const first = cm + '-01', off = dow(first), nd = new Date(Date.UTC(+cm.slice(0, 4), +cm.slice(5), 0)).getUTCDate();
   const rows = Math.ceil((off + nd) / 7), g0 = addDays(first, -off), list = EV(T);
   if (FAM === 'small' || FAM === 'medium') {
     const cw = FAM === 'small' ? Math.floor(iw / 7) : 20, gw = cw * 7, th = 20;
