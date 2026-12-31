@@ -20,7 +20,7 @@ const FAMS = [['small', '작은 칸 (2x2)', 'presentSmall'], ['medium', '가로 
 
 function dyn(a, b) { return Color.dynamic(new Color(a), new Color(b)); }
 const C = { bg: dyn('#ffffff', '#1c1c1e'), ink: dyn('#1c1e21', '#f2f2f4'), dim: dyn('#646a73', '#9a9fa8'), line: dyn('#e3e6ea', '#38383b'), chip: dyn('#eef0f3', '#2c2d30'),
-  blue: dyn('#1a6ee0', '#5b9dff'), green: dyn('#1b7f45', '#5fcf8c'), red: dyn('#cc2a20', '#ff6b5e'), warn: dyn('#b45309', '#ffb35c'), off: dyn('#b9bfc8', '#5a5f68'), onBlue: dyn('#ffffff', '#0f1420') };
+  blue: dyn('#1763c9', '#5b9dff'), green: dyn('#1b7f45', '#5fcf8c'), red: dyn('#cc2a20', '#ff6b5e'), warn: dyn('#b45309', '#ffb35c'), off: dyn('#b9bfc8', '#5a5f68'), onBlue: dyn('#ffffff', '#0f1420') };
 const CT = TX.map(x => dyn(x[0], x[1])), CD = DT.map(x => dyn(x[0], x[1])), CI = TI.map(x => dyn(x[0], x[1]));
 
 // ---------- 날짜 (한국 시간 고정) ----------
@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '12판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '13판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -193,6 +193,7 @@ function index(mine) {
 function EV(s) { return BY[s] || []; }
 function undone(l) { return l.filter(e => !e.on).length; }
 function isRed(s) { return dow(s) === 0 || !!HOLI[s]; }
+function dcol(s, base) { return isRed(s) ? C.red : dow(s) === 6 ? C.blue : base; }   // 일요일·휴일 빨강, 토요일 파랑
 function title(e, s) { return (e.h ? e.h + ' ' : '') + e.t + (s && e.b > s ? ' (~' + md(e.b) + ')' : ''); }
 function uniq(items) { const seen = {}; return items.filter(x => { const k = x.e.c + '|' + x.e.id + '|' + x.e.at; if (seen[k]) return false; seen[k] = 1; return true; }); }
 // 오늘부터 n일 동안 남은 일(며칠짜리는 한 번만)
@@ -291,7 +292,7 @@ function hit(b, name, id) { if (!b.backgroundColor) b.backgroundColor = C.bg; b.
 function pill(p, s, w, h, id, fz, name) { const b = B(p, w, h); b.cornerRadius = 7; b.borderWidth = 1; b.borderColor = C.line; b.centerAlignContent(); b.backgroundColor = C.chip; X(b, s, fz, C.ink, 'b'); if (id) b.setAction(name || s, { id: id }); }
 function secHead(p, sec, m) {
   const r = B(p, 0, m.hh); r.centerAlignContent();
-  X(r, sec.label, m.hf, sec.col || (sec.red ? C.red : sec.s === T ? C.ink : C.dim), 'b');
+  X(r, sec.label, m.hf, sec.col || (sec.red ? C.red : sec.s === T ? C.ink : sec.s && dow(sec.s) === 6 ? C.blue : C.dim), 'b');
   if (sec.holi) { r.addSpacer(6); X(r, sec.holi, m.sub, C.red, 'b'); }
   r.addSpacer();
   if (sec.right) X(r, sec.right, m.sub, C.dim);
@@ -397,11 +398,11 @@ function strip(p, iw) {
   const cw = Math.floor(iw / 7), h = BIG ? 56 : 50, r = B(p, cw * 7, h);
   for (let i = 0; i < 7; i++) {
     const s = addDays(T, i), c = B(r, cw, h, true); c.centerAlignContent();
-    X(c, WD[dow(s)], BIG ? 14 : 12, isRed(s) ? C.red : C.dim, i ? '' : 'b');
+    X(c, WD[dow(s)], BIG ? 14 : 12, dcol(s, C.dim), i ? '' : 'b');
     c.addSpacer(2);
     const n = B(c, BIG ? 32 : 28, BIG ? 24 : 21); n.cornerRadius = 7; n.centerAlignContent();
     if (!i) n.backgroundColor = C.blue;
-    X(n, dnum(s), BIG ? 16 : 14, i ? (isRed(s) ? C.red : C.ink) : C.onBlue, 'b');
+    X(n, dnum(s), BIG ? 16 : 14, i ? dcol(s, C.ink) : C.onBlue, 'b');
     c.addSpacer(3);
     dots(c, EV(s), cw, 7, 6);
   }
@@ -498,7 +499,7 @@ function week(p, iw, room, days, m) {
       if (i) { p.addSpacer(3); rule(p, iw); p.addSpacer(3); }
       let L = Math.min(d.need, cap);
       const r = p.addStack(), lb = B(r, lbw, L * lh, true), l0 = B(lb, lbw, lh); l0.centerAlignContent();
-      X(l0, dnum(d.s) + '일 ' + WD[dow(d.s)], fs, isRed(d.s) ? C.red : C.ink, 'b'); l0.addSpacer(); lb.addSpacer();
+      X(l0, dnum(d.s) + '일 ' + WD[dow(d.s)], fs, dcol(d.s, C.ink), 'b'); l0.addSpacer(); lb.addSpacer();
       const col = B(r, w, L * lh, true), note = (s, c, wt) => { const g = B(col, w, lh); g.centerAlignContent(); X(g, s, fs, c, wt); g.addSpacer(); };
       if (d.hol) { note(d.hol, C.red, 'b'); L--; }
       if (!d.un.length && d.ev.length && L > 0) note('모두 완료 ' + d.ev.length + '건', C.dim);
@@ -532,7 +533,7 @@ function week(p, iw, room, days, m) {
   head(n, left(n));
   L.rows.forEach(x => {
     const d = x.d, h = x.h + add, r = B(p, 0, h); r.centerAlignContent();
-    const lb = B(r, lbw, h); lb.centerAlignContent(); X(lb, dnum(d.s) + '일 ' + WD[dow(d.s)], fs, isRed(d.s) ? C.red : C.ink, 'b'); lb.addSpacer();
+    const lb = B(r, lbw, h); lb.centerAlignContent(); X(lb, dnum(d.s) + '일 ' + WD[dow(d.s)], fs, dcol(d.s, C.ink), 'b'); lb.addSpacer();
     const ds = B(r, L.dw, h); ds.centerAlignContent(); ds.addSpacer();
     d.cs.forEach(c => { dot(ds, 6, CD[c]); ds.addSpacer(2); }); ds.addSpacer(2);
     if (x.hw) { const hb = B(r, x.hw, h); hb.centerAlignContent(); X(hb, d.hol, fs, C.red, 'b'); hb.addSpacer(); r.addSpacer(6); }
@@ -629,8 +630,8 @@ function matrix(p, iw, avail, days, m) {
     const r = p.addStack();
     if (lw) {
       const l = B(r, lw, h, true); l.addSpacer(5);
-      X(l, i ? WD[dow(s)] : '오늘', f.fs + 1, i ? (isRed(s) ? C.red : C.ink) : C.blue, 'b');
-      X(l, dnum(s) + '일', 12, isRed(s) && i ? C.red : C.dim);
+      X(l, i ? WD[dow(s)] : '오늘', f.fs + 1, i ? dcol(s, C.ink) : C.blue, 'b');
+      X(l, dnum(s) + '일', 12, i ? dcol(s, C.dim) : C.dim);
       l.addSpacer();
     }
     P.forEach((q, j) => {
@@ -687,7 +688,7 @@ function calRows(cw, cap, g0, rows) {
 function grid(p, cw, chh, kind, g0, rows, hs) {
   const gp = kind === 'mini' ? 0 : Math.max(0, Math.min(5, Math.floor((IW - cw * 7) / 6)));   // 남는 폭은 칸 사이에 나눠 오른쪽 끝을 맞춘다
   const hh = kind === 'mini' ? 15 : BIG ? 20 : 17, hd = p.addStack();
-  '일월화수목금토'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 0 ? C.red : C.dim, 's'); });
+  '일월화수목금토'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 0 ? C.red : i === 6 ? C.blue : C.dim, 's'); });
   const nf = kind === 'mini' ? 12 : BIG ? 16 : 13, mon = MO || T.slice(0, 7);
   let total = hh;
   for (let r = 0; r < rows; r++) {
@@ -697,7 +698,7 @@ function grid(p, cw, chh, kind, g0, rows, hs) {
     for (let i = 0; i < 7; i++) {
       if (i && gp) row.addSpacer(gp);
       const s = addDays(g0, r * 7 + i), ev = EV(s), inM = s.slice(0, 7) === mon, c = B(row, cw, chh, kind !== 'mini');
-      const col = s === T ? C.onBlue : !inM ? C.off : isRed(s) ? C.red : C.ink;
+      const col = s === T ? C.onBlue : !inM ? C.off : dcol(s, C.ink);
       if (kind === 'mini') {
         const n = B(c, cw - 2, chh); n.cornerRadius = 5; n.centerAlignContent();
         if (s === T) n.backgroundColor = C.blue; else if (undone(ev)) n.backgroundColor = C.chip;
@@ -743,7 +744,7 @@ function vDay(p, iw, ih, m, s) {
   const list = del ? own1 : EV(s), n = list.length, hol = (HOLI[s] || []).join(', '), fz = BIG ? 15 : 13, back = 'm|' + MO;
   const r = B(p, 0, m.top); r.centerAlignContent();
   pill(r, '‹ 달력', fz * 5, m.top - 4, '', fz); r.addSpacer(9); hit(r, '달력으로', back);   // 맨 윗줄 어디를 눌러도 돌아간다
-  X(r, (s === T ? '오늘 ' : '') + full(s), BIG ? 17 : XL ? 17 : 15, s !== T && isRed(s) ? C.red : C.ink, 'b'); r.addSpacer();
+  X(r, (s === T ? '오늘 ' : '') + full(s), BIG ? 17 : XL ? 17 : 15, s !== T ? dcol(s, C.ink) : C.ink, 'b'); r.addSpacer();
   if (del) X(r, '내 일정 ' + n + '건', m.sub, C.red, 'b');
   else if (n) X(r, undone(list) ? undone(list) + '건 남음' : '모두 완료', m.sub, countColor(list), 'b');
   p.addSpacer(6);

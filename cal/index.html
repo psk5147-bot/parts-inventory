@@ -17,7 +17,7 @@ header button{height:44px;min-width:44px;border-radius:10px}
 .c{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;overflow:hidden;border-right:1px solid #eceef1;border-bottom:1px solid #eceef1;padding:2px 1px;position:relative;vertical-align:top}
 .c:nth-child(7n){border-right:0}
 .d{flex:none;display:block;width:22px;height:22px;line-height:22px;margin:0 auto 1px;text-align:center;font-size:13px;border-radius:50%}
-.out .d{color:#a9afb8}.out .e{opacity:.55}.sun .d{color:#d93025}.now .d{background:#1a73e8;color:#fff}
+.out .d{color:#a9afb8}.out .e{opacity:.55}.sat .d{color:#1a6ee0}.sun .d{color:#d93025}.now .d{background:#1a73e8;color:#fff}
 .e{flex:none;display:block;font-size:10px;line-height:14px;height:14px;margin-bottom:1px;padding:0 2px;border-radius:3px;overflow:hidden;white-space:nowrap}
 .e.on{opacity:.5}
 .x{display:block;font-size:10px;line-height:13px;text-align:center;color:#4a5058;font-weight:700}
@@ -48,7 +48,7 @@ header button{height:44px;min-width:44px;border-radius:10px}
 #al{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:4}#al.show{display:flex}
 #ah{flex:none;display:flex;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid #e1e4e8}#ah b{flex:1;font-size:20px}#ah small{font-size:13px;color:#5a616b;margin-left:8px;font-weight:600}#ah button{height:44px;padding:0 16px;border-radius:10px;border:1px solid #c9ced6;font-size:15px}
 #ab{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(24px + env(safe-area-inset-bottom));position:relative}
-.dh{display:block;width:100%;text-align:left;font-size:17px;font-weight:700;padding:14px 4px 6px;position:sticky;top:0;background:#fff;z-index:1}.dh.sun{color:#d93025}.dh.now{color:#1a73e8}.dh small{font-size:13px;color:#5a616b;margin-left:8px;font-weight:600}
+.dh{display:block;width:100%;text-align:left;font-size:17px;font-weight:700;padding:14px 4px 6px;position:sticky;top:0;background:#fff;z-index:1}.dh.sat{color:#1a6ee0}.dh.sun{color:#d93025}.dh.now{color:#1a73e8}.dh small{font-size:13px;color:#5a616b;margin-left:8px;font-weight:600}
 #ab .r{margin-bottom:4px}#ab .k{min-height:42px;width:48px}#ab .k i{width:26px;height:26px;line-height:21px}#ab .t{padding-top:9px;padding-bottom:9px}
 .dh{display:flex;align-items:center}.dh span{flex:1}.dh button{height:34px;padding:0 12px;border-radius:9px;border:1px solid #c9ced6;font-size:14px;color:#1a73e8;font-weight:700}
 #ae{flex:none;color:#c5221f;font-size:14px;text-align:center}#ae:not(:empty){padding:8px}
@@ -65,7 +65,7 @@ header button{height:44px;min-width:44px;border-radius:10px}
 .z{padding:26px;text-align:center;color:#6a7079}
 </style></head><body>
 <header><button id="p" aria-label="지난달">◀</button><div id="m"></div><button id="q" aria-label="다음달">▶</button><button id="o">오늘</button></header>
-<div id="n"></div><div class="w"><span style="color:#d93025">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+<div id="n"></div><div class="w"><span style="color:#d93025">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#1a6ee0">토</span></div>
 <div id="g"></div>
 <div id="al"><div id="ah"><b id="at"></b><button id="ax">닫기</button></div><div id="ae"></div><div id="ab"></div></div>
 <div id="pd"></div><div id="pk"></div>
@@ -96,7 +96,7 @@ function load(k){k=+k||0;var q=++seq,f=ym+'-01';first=add(f,-dow(f));var last=ne
  call('month',[first,cnt],function(r){if(q!=seq)return;if(L.some(function(e){return e.busy})){say('');return}W=r.w;try{localStorage.setItem(PX+'W',JSON.stringify(W))}catch(e){}var op=L.filter(function(e){return e.open}).map(function(e){return e.id+e.a});L=r.e;L.forEach(function(e){if(op.indexOf(e.id+e.a)>=0)e.open=true});keep();say(W.length?'꾹 누르면 잠깐 보기, 톡 누르면 들어가기':'보기만 되는 주소입니다',!W.length);draw();jump=null;quick()},function(e){if(q!=seq)return;if(e.stop){L=[];draw();say('막힌 주소입니다. 새 주소를 받아 주세요',1);return}if(k<4){say('다시 연결하는 중');setTimeout(function(){if(q==seq)load(k+1)},800*(k+1))}else say('연결이 안 됩니다. "오늘"을 누르면 다시 불러옵니다',1)})}
 function keep(){mem[ym]=L;try{localStorage.setItem(PX+ym,JSON.stringify(L.map(function(e){var o={};for(var k in e)if(k!='busy'&&k!='open')o[k]=e[k];return o})))}catch(e){}}
 function draw(){var g=$('g');g.textContent='';var fit=Math.max(1,Math.floor((g.clientHeight/(cnt/7)-27)/15)),t=today();
- for(var i=0;i<cnt;i++)(function(s){var v=of(s),c=el('button','c'+(s.slice(0,7)!=ym?' out':'')+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':''));
+ for(var i=0;i<cnt;i++)(function(s){var v=of(s),c=el('button','c'+(s.slice(0,7)!=ym?' out':'')+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':dow(s)==6?' sat':'')+(s==t?' now':''));
   c.setAttribute('aria-label',+s.slice(5,7)+'월 '+(+s.slice(8))+'일, 일정 '+v.length+'개');c.appendChild(el('span','d',+s.slice(8)));
   var show=v.length>fit?fit-1:v.length;v.slice(0,show).forEach(function(e){var x=el('span','e'+(e.on?' on':''),(e.on?'✓':'')+e.t);x.style.background=e.color;c.appendChild(x)});
   if(v.length>show)c.appendChild(el('span','x','+'+(v.length-show)));
@@ -109,7 +109,7 @@ function list(){var b=$('ab'),y=b.scrollTop,n=0,t=today(),G={},an=null,off=0;
  [].forEach.call(b.children,function(g){if(g.dataset.d&&g.offsetTop<=y){an=g.dataset.d;off=y-g.offsetTop}});b.textContent='';
  for(var i=0;i<cnt;i++)(function(s){var v=of(s),inm=s.slice(0,7)==ym;if(s!=to&&(!v.length||!inm))return;
   var left=v.filter(function(e){return e.c>=0&&!e.on}).length;if(inm)n+=left;
-  var h=el('div','dh'+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':'')+(s==t?' now':'')),x=el('span','',name(s));
+  var h=el('div','dh'+(dow(s)==0||v.some(function(e){return e.c<0&&/공휴일/.test(e.m)})?' sun':dow(s)==6?' sat':'')+(s==t?' now':'')),x=el('span','',name(s));
   x.appendChild(el('small','',(s==t?'오늘 · ':'')+(left?'남은 일 '+left:v.some(function(e){return e.c>=0})?'모두 완료':'')));h.appendChild(x);
   if(W.length){var p=el('button','','+ 일정');p.setAttribute('aria-label',name(s)+' 일정 추가');p.onclick=function(){form(null,s)};h.appendChild(p)}
   var g=el('div');g.dataset.d=s;G[s]=g;g.appendChild(h);b.appendChild(g);
