@@ -20,7 +20,7 @@ const FAMS = [['small', '작은 칸 (2x2)', 'presentSmall'], ['medium', '가로 
 
 function dyn(a, b) { return Color.dynamic(new Color(a), new Color(b)); }
 const C = { bg: dyn('#ffffff', '#1c1c1e'), ink: dyn('#1c1e21', '#f2f2f4'), dim: dyn('#646a73', '#9a9fa8'), line: dyn('#e3e6ea', '#38383b'), chip: dyn('#eef0f3', '#2c2d30'),
-  blue: dyn('#1763c9', '#5b9dff'), green: dyn('#1b7f45', '#5fcf8c'), red: dyn('#cc2a20', '#ff6b5e'), warn: dyn('#b45309', '#ffb35c'), off: dyn('#b9bfc8', '#5a5f68'), onBlue: dyn('#ffffff', '#0f1420') };
+  blue: dyn('#1763c9', '#5b9dff'), green: dyn('#1b7f45', '#5fcf8c'), red: dyn('#dd0000', '#ff5c4f'), sat: dyn('#0046f0', '#5b9dff'), warn: dyn('#b45309', '#ffb35c'), off: dyn('#b9bfc8', '#5a5f68'), onBlue: dyn('#ffffff', '#0f1420') };
 const CT = TX.map(x => dyn(x[0], x[1])), CD = DT.map(x => dyn(x[0], x[1])), CI = TI.map(x => dyn(x[0], x[1]));
 
 // ---------- 날짜 (한국 시간 고정) ----------
@@ -43,7 +43,7 @@ const fm = FileManager.local();
 function fp(n) { return fm.joinPath(fm.documentsDirectory(), 'work-cal-' + n + '.json'); }
 function rd(n) { try { const f = fp(n); return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (x) { return null; } }
 function wr(n, v) { try { fm.writeString(fp(n), JSON.stringify(v)); } catch (x) {} }
-const VER = '13판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
+const VER = '14판';   // 아래 줄에 보인다. 폰에 새 파일이 갔는지 확인용. 고칠 때마다 올린다
 // 실행 기록(최근 40줄). 폰에서 무슨 일이 있었는지 맥에서 보려고 iCloud의 Scriptable 폴더에도 남긴다. 일정 내용·열쇠는 적지 않는다
 function log(m) {
   try {
@@ -193,7 +193,7 @@ function index(mine) {
 function EV(s) { return BY[s] || []; }
 function undone(l) { return l.filter(e => !e.on).length; }
 function isRed(s) { return dow(s) === 0 || !!HOLI[s]; }
-function dcol(s, base) { return isRed(s) ? C.red : dow(s) === 6 ? C.blue : base; }   // 일요일·휴일 빨강, 토요일 파랑
+function dcol(s, base) { return isRed(s) ? C.red : dow(s) === 6 ? C.sat : base; }   // 일요일·휴일 빨강, 토요일 파랑
 function title(e, s) { return (e.h ? e.h + ' ' : '') + e.t + (s && e.b > s ? ' (~' + md(e.b) + ')' : ''); }
 function uniq(items) { const seen = {}; return items.filter(x => { const k = x.e.c + '|' + x.e.id + '|' + x.e.at; if (seen[k]) return false; seen[k] = 1; return true; }); }
 // 오늘부터 n일 동안 남은 일(며칠짜리는 한 번만)
@@ -292,7 +292,7 @@ function hit(b, name, id) { if (!b.backgroundColor) b.backgroundColor = C.bg; b.
 function pill(p, s, w, h, id, fz, name) { const b = B(p, w, h); b.cornerRadius = 7; b.borderWidth = 1; b.borderColor = C.line; b.centerAlignContent(); b.backgroundColor = C.chip; X(b, s, fz, C.ink, 'b'); if (id) b.setAction(name || s, { id: id }); }
 function secHead(p, sec, m) {
   const r = B(p, 0, m.hh); r.centerAlignContent();
-  X(r, sec.label, m.hf, sec.col || (sec.red ? C.red : sec.s === T ? C.ink : sec.s && dow(sec.s) === 6 ? C.blue : C.dim), 'b');
+  X(r, sec.label, m.hf, sec.col || (sec.red ? C.red : sec.s === T ? C.ink : sec.s && dow(sec.s) === 6 ? C.sat : C.dim), 'b');
   if (sec.holi) { r.addSpacer(6); X(r, sec.holi, m.sub, C.red, 'b'); }
   r.addSpacer();
   if (sec.right) X(r, sec.right, m.sub, C.dim);
@@ -688,7 +688,7 @@ function calRows(cw, cap, g0, rows) {
 function grid(p, cw, chh, kind, g0, rows, hs) {
   const gp = kind === 'mini' ? 0 : Math.max(0, Math.min(5, Math.floor((IW - cw * 7) / 6)));   // 남는 폭은 칸 사이에 나눠 오른쪽 끝을 맞춘다
   const hh = kind === 'mini' ? 15 : BIG ? 20 : 17, hd = p.addStack();
-  '일월화수목금토'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 0 ? C.red : i === 6 ? C.blue : C.dim, 's'); });
+  '일월화수목금토'.split('').forEach((d, i) => { if (i && gp) hd.addSpacer(gp); const c = B(hd, cw, hh); c.centerAlignContent(); X(c, d, kind === 'mini' ? 11 : BIG ? 14 : 12, i === 0 ? C.red : i === 6 ? C.sat : C.dim, i % 6 ? 's' : 'b'); });
   const nf = kind === 'mini' ? 12 : BIG ? 16 : 13, mon = MO || T.slice(0, 7);
   let total = hh;
   for (let r = 0; r < rows; r++) {
