@@ -27,12 +27,13 @@ function Place{ $s=[Windows.SystemParameters]::PrimaryScreenWidth; if($null -eq 
  $l=$script:cx-$w.ActualWidth/2; $w.Left=[math]::Max(0,[math]::Min($s-$w.ActualWidth,$l)); $w.Top=0 }
 function Brush($f){ $c=if($f -ge 0.8){'#FF5A4D'}elseif($f -ge 0.5){'#FF9E0A'}else{'#8FE89E'}; New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($c)) }
 function When($t){ if(-not $t){return '아직 안 씀'}; ([DateTimeOffset]::Parse($t,[Globalization.CultureInfo]::InvariantCulture)).LocalDateTime.ToString('M/d(ddd) HH:mm',[Globalization.CultureInfo]'ko-KR') }
+function Up($v){ [int][math]::Max(0,[math]::Ceiling([double]$v-0.001)) }
 function Gauge($g,$f){ $f=[math]::Max(0,[math]::Min(1,$f)); $g.Width=[math]::Max(3,74*$f); $g.Background=(Brush $f) }
 function Show-Data{ $err=''; if(Test-Path "$D\error.txt"){$err=[IO.File]::ReadAllText("$D\error.txt",[Text.Encoding]::UTF8)}
  if(-not (Test-Path "$D\widget.json")){ $Info.Text= if($err){$err}else{'읽는 중입니다.'}; return }
  $u=[IO.File]::ReadAllText("$D\widget.json",[Text.Encoding]::UTF8)|ConvertFrom-Json
- $T1.Text="클로드 $([math]::Round($u.weeklyPct))%"; Gauge $G1 ($u.weeklyPct/100)
- $t="클로드 ($($u.plan))`n5시간 제한   $([math]::Round($u.sessionPct))% 사용   초기화 $(When $u.sessionResetsAt)`n주간 제한   $([math]::Round($u.weeklyPct))% 사용   초기화 $(When $u.weeklyResetsAt)"
+ $T1.Text="클로드 $((Up $u.weeklyPct))%"; Gauge $G1 ($u.weeklyPct/100)
+ $t="클로드 ($($u.plan))`n5시간 제한   $((Up $u.sessionPct))% 사용   초기화 $(When $u.sessionResetsAt)`n주간 제한   $((Up $u.weeklyPct))% 사용   초기화 $(When $u.weeklyResetsAt)"
  if($u.duetDayLimit -gt 0){ $f=($u.duetDayLimit-$u.duetDayRemaining)/$u.duetDayLimit; $T2.Text="듀엣 $([math]::Round($f*100))%"; Gauge $G2 $f
   $t+="`n`n듀엣`n오늘   `$$([math]::Round($u.duetDayRemaining,1)) 남음 / `$$($u.duetDayLimit)   초기화 $(When $u.duetDayResetsAt)" }else{ $T2.Text='듀엣 없음'; $G2.Width=0 }
  if($u.duetWeekLimit -gt 0){ $t+="`n이번 주   `$$([math]::Round($u.duetWeekLimit-$u.duetWeekUsed)) 남음 / `$$($u.duetWeekLimit)" }
@@ -56,7 +57,7 @@ $w.Add_SizeChanged({ Place }); $w.Add_ContentRendered({ Place })
 # 끌면 옆으로 옮겨지고, 그냥 누르면 자세히
 $Bar.Add_MouseLeftButtonDown({ $a=$w.Left; $w.DragMove(); if([math]::Abs($w.Left-$a) -gt 4){ $script:cx=$w.Left+$w.ActualWidth/2; Set-Content $posF $script:cx; Place }else{ $w.Top=0; $w.Left=$a; $More.Visibility= if($More.IsVisible){'Collapsed'}else{'Visible'}; if($More.IsVisible){Start-Read} } })
 $tm=New-Object Windows.Threading.DispatcherTimer; $tm.Interval=[timespan]::FromSeconds(2)
-$tm.Add_Tick({ try{ End-Read; $gap= if((Test-Path "$D\error.txt") -and (Get-Item "$D\error.txt").Length -gt 3){120}else{600}
+$tm.Add_Tick({ try{ End-Read; $gap=120
  if(((Get-Date)-$script:last).TotalSeconds -gt $gap){ Start-Read }
  $h=(New-Object Windows.Interop.WindowInteropHelper $w).Handle; if([HwW]::FindWindow([NullString]::Value,'HWLEAVE') -eq [IntPtr]::Zero){ [void][HwW]::SetWindowPos($h,[IntPtr](-1),0,0,0,0,0x13) } }catch{} })
 Show-Data; Start-Read; $tm.Start(); [void]$w.ShowDialog()
